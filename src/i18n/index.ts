@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import uz from './uz.json';
 import ru from './ru.json';
 
-const savedLang = localStorage.getItem('app_language') || 'ru';
+const savedLang = localStorage.getItem('app_language') || 'uz';
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -11,7 +11,7 @@ i18n.use(initReactI18next).init({
     ru: { translation: ru },
   },
   lng: savedLang,
-  fallbackLng: 'ru',
+  fallbackLng: 'uz',
   interpolation: {
     escapeValue: false,
   },

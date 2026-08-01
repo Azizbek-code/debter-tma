@@ -115,7 +115,7 @@ function CustomersPage() {
           </div>
         ) : (
           filtered.map((customer) => {
-            const avatarColors = ['#2563EB', '#1D4ED8', '#3B82F6', '#1E40AF', '#2563EB'];
+            const avatarColors = ['#2563EB', '#1D4ED8', '#3B82F6', '#1E40AF', '#7C3AED', '#0D9488', '#DB2777'];
             const colorIdx = customer.name.charCodeAt(0) % avatarColors.length;
             return (
               <button

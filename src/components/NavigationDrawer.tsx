@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -9,6 +10,26 @@ interface NavigationDrawerProps {
 function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', onKeyDown);
+
+    panelRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
 
   function handleNav(path: string) {
     navigate(path);
@@ -19,9 +40,16 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative w-[280px] max-w-[80vw] bg-white dark:bg-dark-bg h-full overflow-y-auto animate-slide-in-left shadow-elevated">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menyu"
+        tabIndex={-1}
+        className="relative w-[280px] max-w-[80vw] bg-white dark:bg-dark-bg h-full overflow-y-auto animate-slide-in-left shadow-elevated outline-none"
+      >
         {/* Header */}
         <div className="px-6 pt-12 pb-6">
           <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center mb-4">
