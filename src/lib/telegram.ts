@@ -108,15 +108,27 @@ export function getColorScheme(): 'light' | 'dark' {
   return tg?.colorScheme || 'light';
 }
 
+let currentBackButtonCallback: (() => void) | null = null;
+
 export function showBackButton(callback: () => void): void {
   if (tg?.BackButton) {
+    if (currentBackButtonCallback) {
+      tg.BackButton.offClick(currentBackButtonCallback);
+    }
+    currentBackButtonCallback = callback;
     tg.BackButton.onClick(callback);
     tg.BackButton.show();
   }
 }
 
 export function hideBackButton(): void {
-  tg?.BackButton?.hide();
+  if (tg?.BackButton) {
+    if (currentBackButtonCallback) {
+      tg.BackButton.offClick(currentBackButtonCallback);
+      currentBackButtonCallback = null;
+    }
+    tg.BackButton.hide();
+  }
 }
 
 export default tg;

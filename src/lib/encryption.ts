@@ -258,8 +258,8 @@ export async function registerKeys(passphrase: string): Promise<void> {
   // Encrypt private key with passphrase for server-side recovery
   const encryptedPrivateKey = await encryptPrivateKey(privateKey, passphrase);
 
-  // Upload to server
-  await fetch('/api/encryption/keys', {
+  const apiBase = import.meta.env.VITE_API_URL || '/api';
+  await fetch(`${apiBase}/encryption/keys`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -279,7 +279,8 @@ export async function registerKeys(passphrase: string): Promise<void> {
  * and store locally.
  */
 export async function recoverKeys(passphrase: string): Promise<void> {
-  const response = await fetch('/api/encryption/keys/recover', {
+  const apiBase = import.meta.env.VITE_API_URL || '/api';
+  const response = await fetch(`${apiBase}/encryption/keys/recover`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

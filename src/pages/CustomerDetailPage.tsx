@@ -25,12 +25,9 @@ function CustomerDetailPage() {
 
   async function loadData(customerId: string) {
     try {
-      const [customerData, txData] = await Promise.all([
-        api.getCustomerDetail(customerId),
-        api.getCustomerTransactions(customerId),
-      ]);
-      setCustomer(customerData);
-      setTransactions(txData);
+      const detail = await api.getCustomerDetail(customerId);
+      setCustomer(detail);
+      setTransactions(detail.transactions || []);
     } catch {
       // Handle error
     } finally {

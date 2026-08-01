@@ -16,13 +16,15 @@ function ExportPage() {
         : await api.exportCustomers(format);
 
       const url = URL.createObjectURL(blob);
+
       const a = document.createElement('a');
       a.href = url;
       a.download = `${type}_${new Date().toISOString().slice(0, 10)}.${format}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
       hapticNotification('success');
     } catch {
       hapticNotification('error');

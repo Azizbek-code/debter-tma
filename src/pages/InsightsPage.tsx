@@ -113,16 +113,16 @@ function InsightsPage() {
                 {t('insights.riskDistribution')}
               </h3>
               <div className="flex rounded-full overflow-hidden h-2.5 mb-4">
-                {riskData.summary.critical > 0 && (
+                {riskData.customers.length > 0 && riskData.summary.critical > 0 && (
                   <div className="bg-red-500" style={{ width: `${(riskData.summary.critical / riskData.customers.length) * 100}%` }} />
                 )}
-                {riskData.summary.high > 0 && (
+                {riskData.customers.length > 0 && riskData.summary.high > 0 && (
                   <div className="bg-orange-400" style={{ width: `${(riskData.summary.high / riskData.customers.length) * 100}%` }} />
                 )}
-                {riskData.summary.medium > 0 && (
+                {riskData.customers.length > 0 && riskData.summary.medium > 0 && (
                   <div className="bg-amber-400" style={{ width: `${(riskData.summary.medium / riskData.customers.length) * 100}%` }} />
                 )}
-                {riskData.summary.low > 0 && (
+                {riskData.customers.length > 0 && riskData.summary.low > 0 && (
                   <div className="bg-emerald-500" style={{ width: `${(riskData.summary.low / riskData.customers.length) * 100}%` }} />
                 )}
               </div>

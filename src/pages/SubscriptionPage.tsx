@@ -18,14 +18,13 @@ function SubscriptionPage() {
 
   async function loadData() {
     try {
-      const [plansData, usageData, subData] = await Promise.all([
+      const [plansData, usageData] = await Promise.all([
         api.getPlans().catch(() => []),
         api.getUsage().catch(() => null),
-        api.getMySubscription().catch(() => null),
       ]);
       setPlans(plansData);
       setUsage(usageData);
-      if (subData?.plan) setCurrentPlan(subData.plan.name);
+      if (usageData?.plan) setCurrentPlan(usageData.plan);
     } finally {
       setLoading(false);
     }
@@ -79,13 +78,13 @@ function SubscriptionPage() {
               <div className="flex justify-between text-[13px] mb-1">
                 <span className="text-text-hint">Mijozlar</span>
                 <span className="font-medium text-text-primary dark:text-white">
-                  {usage.customers_count} / {usage.limits.max_customers === -1 ? '∞' : usage.limits.max_customers}
+                  {usage.usage.customers_count} / {usage.limits.max_customers === -1 ? '∞' : usage.limits.max_customers}
                 </span>
               </div>
               <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary rounded-full transition-all"
-                  style={{ width: `${usage.limits.max_customers === -1 ? 5 : getUsagePercent(usage.customers_count, usage.limits.max_customers)}%` }}
+                  style={{ width: `${usage.limits.max_customers === -1 ? 5 : getUsagePercent(usage.usage.customers_count, usage.limits.max_customers)}%` }}
                 />
               </div>
             </div>
@@ -94,13 +93,13 @@ function SubscriptionPage() {
               <div className="flex justify-between text-[13px] mb-1">
                 <span className="text-text-hint">Tranzaksiyalar (oylik)</span>
                 <span className="font-medium text-text-primary dark:text-white">
-                  {usage.transactions_count} / {usage.limits.max_transactions_monthly === -1 ? '∞' : usage.limits.max_transactions_monthly}
+                  {usage.usage.transactions_count} / {usage.limits.max_transactions_monthly === -1 ? '∞' : usage.limits.max_transactions_monthly}
                 </span>
               </div>
               <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
                 <div
                   className="h-full bg-success rounded-full transition-all"
-                  style={{ width: `${usage.limits.max_transactions_monthly === -1 ? 5 : getUsagePercent(usage.transactions_count, usage.limits.max_transactions_monthly)}%` }}
+                  style={{ width: `${usage.limits.max_transactions_monthly === -1 ? 5 : getUsagePercent(usage.usage.transactions_count, usage.limits.max_transactions_monthly)}%` }}
                 />
               </div>
             </div>
@@ -109,13 +108,13 @@ function SubscriptionPage() {
               <div className="flex justify-between text-[13px] mb-1">
                 <span className="text-text-hint">AI chaqiruvlar (oylik)</span>
                 <span className="font-medium text-text-primary dark:text-white">
-                  {usage.ai_calls_count} / {usage.limits.max_ai_calls_monthly === -1 ? '∞' : usage.limits.max_ai_calls_monthly}
+                  {usage.usage.ai_calls_count} / {usage.limits.max_ai_calls_monthly === -1 ? '∞' : usage.limits.max_ai_calls_monthly}
                 </span>
               </div>
               <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
                 <div
                   className="h-full bg-warning rounded-full transition-all"
-                  style={{ width: `${usage.limits.max_ai_calls_monthly === -1 ? 5 : getUsagePercent(usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}%` }}
+                  style={{ width: `${usage.limits.max_ai_calls_monthly === -1 ? 5 : getUsagePercent(usage.usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}%` }}
                 />
               </div>
             </div>

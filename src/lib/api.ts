@@ -208,21 +208,39 @@ export interface SubscriptionPlan {
 }
 
 export interface UserSubscription {
-  plan: SubscriptionPlan;
-  status: 'active' | 'expired' | 'cancelled' | 'past_due';
-  started_at: string;
-  expires_at: string;
-}
-
-export interface UsageInfo {
-  customers_count: number;
-  transactions_count: number;
-  ai_calls_count: number;
+  plan: string;
   limits: {
     max_customers: number;
     max_transactions_monthly: number;
     max_ai_calls_monthly: number;
   };
+  usage: {
+    customers_count: number;
+    transactions_count: number;
+    ai_calls_count: number;
+  };
+  features: string[];
+  subscription?: {
+    id: string;
+    status: string;
+    billing_period: string;
+    current_period_end: string;
+  };
+}
+
+export interface UsageInfo {
+  usage: {
+    customers_count: number;
+    transactions_count: number;
+    ai_calls_count: number;
+  };
+  limits: {
+    max_customers: number;
+    max_transactions_monthly: number;
+    max_ai_calls_monthly: number;
+  };
+  plan: string;
+  features: string[];
 }
 
 export interface Reminder {

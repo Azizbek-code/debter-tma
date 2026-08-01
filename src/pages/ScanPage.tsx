@@ -84,7 +84,20 @@ function ScanPage() {
     e.target.value = '';
   }
 
-  function handleSave() {
+  async function handleSave() {
+    if (!results || results.length === 0) return;
+    try {
+      const entries = results.map(r => ({
+        customer_name: r.customerName,
+        amount: r.amount,
+        type: (r.type || 'debt') as 'debt' | 'payment',
+        description: r.description || undefined,
+      }));
+      await api.confirmBatch(entries);
+      hapticNotification('success');
+    } catch {
+      hapticNotification('error');
+    }
     setResults(null);
     navigate('/customers');
   }
