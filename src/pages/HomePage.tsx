@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, DashboardData, VoiceCandidate } from '../lib/api';
+import { api, DashboardData, VoiceCandidate, Customer } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import LoadingSpinner from '../components/LoadingSpinner';
 
-type VoiceStep = 'idle' | 'recording' | 'processing' | 'select_customer' | 'result';
+type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
 
 function HomePage() {
   const { t } = useTranslation();
@@ -18,18 +18,18 @@ function HomePage() {
   // Voice recording state
   const [voiceStep, setVoiceStep] = useState<VoiceStep>('idle');
   const [transcript, setTranscript] = useState('');
-  const [voiceResult, setVoiceResult] = useState<{
-    customer?: string;
-    amount?: number;
-    type?: string;
-    resolution?: string;
-    candidates?: VoiceCandidate[];
-    matched_customer?: VoiceCandidate;
-    action_taken?: boolean;
-  } | null>(null);
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+
+  // Editable voice result
+  const [customerQuery, setCustomerQuery] = useState('');
+  const [selectedCustomer, setSelectedCustomer] = useState<VoiceCandidate | null>(null);
+  const [newCustomerName, setNewCustomerName] = useState<string | null>(null);
+  const [customerSuggestions, setCustomerSuggestions] = useState<Customer[]>([]);
+  const [amountInput, setAmountInput] = useState('');
+  const [typeInput, setTypeInput] = useState<'debt' | 'payment'>('debt');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     loadDashboard();
@@ -97,14 +97,12 @@ function HomePage() {
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        setAudioBlob(blob);
         await processAudio(blob);
       };
 
       mediaRecorderRef.current = mediaRecorder;
       mediaRecorder.start();
       setVoiceStep('recording');
-      setVoiceResult(null);
       setTranscript('');
     } catch {
       hapticNotification('error');
@@ -125,20 +123,25 @@ function HomePage() {
       if (res.extracted) {
         setTranscript(res.transcription || '');
         const extracted = res.extracted;
-        setVoiceResult({
-          customer: extracted.matched_customer?.name || extracted.customer_name,
-          amount: extracted.amount,
-          type: extracted.type,
-          resolution: extracted.resolution,
-          candidates: extracted.candidates,
-          matched_customer: extracted.matched_customer,
-        });
 
-        if (extracted.resolution === 'multiple' && extracted.candidates && extracted.candidates.length > 1) {
-          setVoiceStep('select_customer');
+        setAmountInput(extracted.amount ? String(extracted.amount) : '');
+        setTypeInput(extracted.type === 'payment' ? 'payment' : 'debt');
+        setSaved(false);
+        setSaving(false);
+
+        if (extracted.matched_customer && (extracted.resolution === 'exact' || extracted.resolution === 'fuzzy')) {
+          setSelectedCustomer(extracted.matched_customer);
+          setNewCustomerName(null);
+          setCustomerQuery(extracted.matched_customer.name);
         } else {
-          setVoiceStep('result');
+          setSelectedCustomer(null);
+          setCustomerQuery(extracted.customer_name || '');
+          setNewCustomerName(extracted.resolution === 'not_found' ? (extracted.customer_name || null) : null);
         }
+
+        loadCustomerSuggestions();
+
+        setVoiceStep('result');
         hapticNotification('success');
       } else {
         setTranscript(res.transcription || "Ma'lumot aniqlanmadi");
@@ -150,38 +153,67 @@ function HomePage() {
     }
   }
 
-  async function selectCustomer(customer: VoiceCandidate) {
-    hapticImpact('medium');
-    setVoiceResult(prev => prev ? { ...prev, customer: customer.name, matched_customer: customer, resolution: 'exact' } : null);
-    setVoiceStep('result');
-
-    if (audioBlob && voiceResult?.amount) {
-      try {
-        const res = await api.voiceExecute(audioBlob, customer.id);
-        if (res.action_taken) {
-          setVoiceResult(prev => prev ? { ...prev, action_taken: true } : null);
-          hapticNotification('success');
-        }
-      } catch { /* silent */ }
+  async function loadCustomerSuggestions() {
+    try {
+      const customers = await api.getCustomers();
+      setCustomerSuggestions(customers);
+    } catch {
+      setCustomerSuggestions([]);
     }
   }
 
+  function handleCustomerQueryChange(value: string) {
+    setCustomerQuery(value);
+    setSelectedCustomer(null);
+    setNewCustomerName(value.trim() ? value.trim() : null);
+  }
+
+  function pickCustomer(customer: Customer) {
+    setSelectedCustomer({ id: customer.id, name: customer.name, phone: customer.phone });
+    setNewCustomerName(null);
+    setCustomerQuery(customer.name);
+  }
+
   async function handleConfirm() {
-    if (voiceResult?.matched_customer && audioBlob && voiceResult.amount && !voiceResult.action_taken) {
-      try {
-        await api.voiceExecute(audioBlob, voiceResult.matched_customer.id);
-        hapticNotification('success');
-      } catch { /* silent */ }
+    const amount = parseFloat(amountInput.replace(/[\s,]+/g, ''));
+    if (!amount || amount <= 0) {
+      setTranscript("Summani to'g'ri kiriting");
+      return;
     }
-    resetVoice();
-    loadDashboard();
+    if (!selectedCustomer && !newCustomerName) {
+      setTranscript("Mijozni tanlang yoki yangi mijoz ismini kiriting");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await api.confirmVoice({
+        customer_id: selectedCustomer?.id,
+        new_customer_name: selectedCustomer ? undefined : (newCustomerName || undefined),
+        amount,
+        type: typeInput,
+        transcription: transcript || undefined,
+      });
+      setSaved(true);
+      hapticNotification('success');
+      loadDashboard();
+    } catch (e: any) {
+      setTranscript(e?.message || "Saqlashda xatolik yuz berdi");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function resetVoice() {
     setVoiceStep('idle');
     setTranscript('');
-    setVoiceResult(null);
-    setAudioBlob(null);
+    setCustomerQuery('');
+    setSelectedCustomer(null);
+    setNewCustomerName(null);
+    setAmountInput('');
+    setTypeInput('debt');
+    setSaved(false);
+    setSaving(false);
   }
 
   if (loading) return <LoadingSpinner />;
@@ -278,38 +310,7 @@ function HomePage() {
         </p>
       </section>
 
-      {/* Voice Result — Inline */}
-      {voiceStep === 'select_customer' && voiceResult?.candidates && (
-        <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-3 animate-fade-in">
-          <div className="bg-amber-50 dark:bg-amber-900/10 rounded-xl p-3">
-            <p className="text-[14px] font-medium text-amber-800 dark:text-amber-300">
-              Qaysi "{voiceResult.customer}" ga yozaylik?
-            </p>
-          </div>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
-            {voiceResult.candidates.map((candidate) => (
-              <button
-                key={candidate.id}
-                onClick={() => selectCustomer(candidate)}
-                className="w-full flex items-center gap-3 p-3 bg-surface-card dark:bg-dark-input rounded-xl active:scale-[0.97] transition-transform"
-              >
-                <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                  <span className="text-[14px] font-semibold text-primary">{candidate.name.charAt(0)}</span>
-                </div>
-                <div className="text-left flex-1">
-                  <p className="font-medium text-[14px] text-text-primary dark:text-white">{candidate.name}</p>
-                  {candidate.phone && <p className="text-[12px] text-text-hint">{candidate.phone}</p>}
-                </div>
-                <span className="material-symbols-outlined text-text-hint/50 text-lg">chevron_right</span>
-              </button>
-            ))}
-          </div>
-          <button onClick={resetVoice} className="w-full py-2 text-[13px] text-text-hint font-medium">
-            Bekor qilish
-          </button>
-        </section>
-      )}
-
+      {/* Voice Result — Editable Confirmation */}
       {voiceStep === 'result' && (
         <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-4 animate-fade-in">
           {transcript && (
@@ -319,37 +320,98 @@ function HomePage() {
             </div>
           )}
 
-          {voiceResult && (voiceResult.customer || voiceResult.amount) && (
-            <div className="grid grid-cols-2 gap-3 pt-3 border-t border-border/50 dark:border-dark-border/50">
-              {voiceResult.customer && (
-                <div>
-                  <p className="text-[11px] text-text-hint uppercase">Mijoz</p>
-                  <p className="text-[16px] font-semibold text-text-primary dark:text-white mt-0.5">{voiceResult.customer}</p>
+          {/* Customer selector */}
+          <div>
+            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Mijoz</p>
+            <input
+              value={customerQuery}
+              onChange={(e) => handleCustomerQueryChange(e.target.value)}
+              placeholder="Ismni kiriting..."
+              className="w-full px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none border border-transparent focus:border-primary/40"
+            />
+            {!selectedCustomer && customerQuery && (
+              <div className="mt-2 space-y-1.5 max-h-44 overflow-y-auto">
+                {customerSuggestions
+                  .filter((c) => c.name.toLowerCase().includes(customerQuery.toLowerCase()))
+                  .slice(0, 6)
+                  .map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => pickCustomer(c)}
+                      className="w-full flex items-center gap-3 p-3 bg-surface-card dark:bg-dark-input rounded-xl active:scale-[0.97] transition-transform"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span className="text-[13px] font-semibold text-primary">{c.name.charAt(0)}</span>
+                      </div>
+                      <div className="text-left flex-1">
+                        <p className="font-medium text-[13px] text-text-primary dark:text-white">{c.name}</p>
+                        {c.phone && <p className="text-[11px] text-text-hint">{c.phone}</p>}
+                      </div>
+                    </button>
+                  ))}
+                {newCustomerName && (
+                  <div className="flex items-center gap-3 p-3 bg-primary/10 rounded-xl">
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-primary text-base">person_add</span>
+                    </div>
+                    <p className="font-medium text-[13px] text-primary">Yangi mijoz: {newCustomerName}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            {selectedCustomer && (
+              <div className="mt-2 flex items-center justify-between p-3 bg-primary/10 rounded-xl">
+                <div className="flex items-center gap-2.5">
+                  <span className="material-symbols-outlined text-primary text-lg">person</span>
+                  <p className="text-[14px] font-semibold text-text-primary dark:text-white">{selectedCustomer.name}</p>
                 </div>
-              )}
-              {voiceResult.amount && (
-                <div>
-                  <p className="text-[11px] text-text-hint uppercase">Summa</p>
-                  <p className="text-[16px] font-bold text-primary tabular-nums mt-0.5">
-                    {formatMoney(voiceResult.amount)} UZS
-                  </p>
-                </div>
-              )}
-              {voiceResult.type && (
-                <div className="col-span-2">
-                  <span className={`inline-block px-3 py-1 rounded-full text-[12px] font-medium ${
-                    voiceResult.type === 'payment'
-                      ? 'bg-success-bg text-success-text'
-                      : 'bg-error-bg text-error-dark'
-                  }`}>
-                    {voiceResult.type === 'payment' ? "To'lov" : 'Qarz'}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
+                <button onClick={() => handleCustomerQueryChange('')} className="text-[12px] text-text-hint">
+                  O'zgartirish
+                </button>
+              </div>
+            )}
+          </div>
 
-          {voiceResult?.action_taken && (
+          {/* Amount */}
+          <div>
+            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Summa</p>
+            <input
+              value={amountInput}
+              onChange={(e) => setAmountInput(e.target.value)}
+              inputMode="numeric"
+              placeholder="0"
+              className="w-full px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[16px] font-semibold tabular-nums text-text-primary dark:text-white outline-none border border-transparent focus:border-primary/40"
+            />
+          </div>
+
+          {/* Type toggle */}
+          <div>
+            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Turi</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setTypeInput('debt')}
+                className={`py-3 rounded-xl font-medium text-[14px] transition-all ${
+                  typeInput === 'debt'
+                    ? 'bg-error-bg text-error-dark'
+                    : 'bg-surface-card dark:bg-dark-input text-text-hint'
+                }`}
+              >
+                Qarz
+              </button>
+              <button
+                onClick={() => setTypeInput('payment')}
+                className={`py-3 rounded-xl font-medium text-[14px] transition-all ${
+                  typeInput === 'payment'
+                    ? 'bg-success-bg text-success-text'
+                    : 'bg-surface-card dark:bg-dark-input text-text-hint'
+                }`}
+              >
+                To'lov
+              </button>
+            </div>
+          </div>
+
+          {saved && (
             <div className="flex items-center gap-2 text-success">
               <span className="material-symbols-outlined text-sm">check_circle</span>
               <span className="text-[13px] font-medium">Saqlandi!</span>
@@ -359,15 +421,21 @@ function HomePage() {
           <div className="flex gap-3 pt-2">
             <button
               onClick={resetVoice}
-              className="flex-1 py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform"
+              disabled={saving}
+              className="flex-1 py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform disabled:opacity-50"
             >
               Bekor qilish
             </button>
             <button
               onClick={handleConfirm}
-              className="flex-1 py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform flex items-center justify-center gap-2"
+              disabled={saving}
+              className="flex-1 py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              <span className="material-symbols-outlined text-lg">check</span>
+              {saving ? (
+                <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+              ) : (
+                <span className="material-symbols-outlined text-lg">check</span>
+              )}
               Tasdiqlash
             </button>
           </div>

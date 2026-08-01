@@ -367,6 +367,12 @@ export const api = {
     return uploadFile<VoiceResponse>('/ai/voice-execute', formData);
   },
 
+  confirmVoice: (data: { customer_id?: string; new_customer_name?: string; amount: number; type: 'debt' | 'payment'; transcription?: string }) =>
+    request<{ transaction: Transaction; action_taken: boolean }>('/ai/voice-confirm', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
   scanReceipt: async (imageBlob: Blob): Promise<any> => {
     const formData = new FormData();
     formData.append('image', imageBlob, 'receipt.jpg');
