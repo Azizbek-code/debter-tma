@@ -83,11 +83,19 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
           <div className="border-t border-border dark:border-dark-border my-2 mx-2" />
 
+          <button onClick={() => handleNav('/profile')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
+            <span className="material-symbols-outlined text-text-hint text-[22px]">person</span>
+            <div>
+              <p className="font-medium text-[15px] text-text-primary dark:text-white">Profil</p>
+              <p className="text-[12px] text-text-hint">Shaxsiy ma'lumotlar</p>
+            </div>
+          </button>
+
           <button onClick={() => handleNav('/settings')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
             <span className="material-symbols-outlined text-text-hint text-[22px]">settings</span>
             <div>
               <p className="font-medium text-[15px] text-text-primary dark:text-white">Sozlamalar</p>
-              <p className="text-[12px] text-text-hint">Profil va xavfsizlik</p>
+              <p className="text-[12px] text-text-hint">Xavfsizlik va sinxronizatsiya</p>
             </div>
           </button>
         </div>

@@ -143,6 +143,15 @@ export const api = {
       body: JSON.stringify({ initData: getInitData() }),
     }),
 
+  // Profile
+  getProfile: () => request<any>('/settings/profile'),
+
+  updateProfile: (data: { full_name?: string; phone?: string; business_name?: string }) =>
+    request<any>('/settings/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
   // Dashboard
   getDashboard: () => request<DashboardData>('/dashboard'),
 

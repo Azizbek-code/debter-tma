@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 interface HeaderProps {
@@ -7,6 +7,7 @@ interface HeaderProps {
 
 function Header({ onMenuClick }: HeaderProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   function getTitle(): string {
@@ -18,6 +19,8 @@ function Header({ onMenuClick }: HeaderProps) {
       case '/settings': return t('header.settings');
       case '/scan': return t('header.scan');
       case '/add': return t('header.add');
+      case '/profile': return 'Profil';
+      case '/reputation': return 'Reputatsiya';
       default: return 'Debter';
     }
   }
@@ -37,12 +40,12 @@ function Header({ onMenuClick }: HeaderProps) {
         {getTitle()}
       </h1>
 
-      <div className="relative">
-        <button className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all">
-          <span className="material-symbols-outlined text-text-hint text-[22px]">notifications</span>
-        </button>
-        <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full" />
-      </div>
+      <button
+        onClick={() => navigate('/profile')}
+        className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all"
+      >
+        <span className="material-symbols-outlined text-text-primary dark:text-white text-[22px]">person</span>
+      </button>
     </header>
   );
 }

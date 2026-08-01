@@ -9,6 +9,7 @@ import AddTransactionPage from './pages/AddTransactionPage';
 import AIChatPage from './pages/AIChatPage';
 import ScanPage from './pages/ScanPage';
 import ReputationPage from './pages/ReputationPage';
+import ProfilePage from './pages/ProfilePage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
@@ -33,6 +34,7 @@ function App() {
         <Route path="/ai" element={<AIChatPage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/reputation" element={<ReputationPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
       <BottomNav />
       <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
