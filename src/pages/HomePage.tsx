@@ -30,6 +30,7 @@ function HomePage() {
   const [typeInput, setTypeInput] = useState<'debt' | 'payment'>('debt');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
 
   useEffect(() => {
     loadDashboard();
@@ -166,6 +167,7 @@ function HomePage() {
     setCustomerQuery(value);
     setSelectedCustomer(null);
     setNewCustomerName(value.trim() ? value.trim() : null);
+    setVoiceError('');
   }
 
   function pickCustomer(customer: Customer) {
@@ -177,15 +179,16 @@ function HomePage() {
   async function handleConfirm() {
     const amount = parseFloat(amountInput.replace(/[\s,]+/g, ''));
     if (!amount || amount <= 0) {
-      setTranscript("Summani to'g'ri kiriting");
+      setVoiceError("Summani to'g'ri kiriting");
       return;
     }
     if (!selectedCustomer && !newCustomerName) {
-      setTranscript("Mijozni tanlang yoki yangi mijoz ismini kiriting");
+      setVoiceError("Mijozni tanlang yoki yangi mijoz ismini kiriting");
       return;
     }
 
     setSaving(true);
+    setVoiceError('');
     try {
       await api.confirmVoice({
         customer_id: selectedCustomer?.id,
@@ -198,7 +201,7 @@ function HomePage() {
       hapticNotification('success');
       loadDashboard();
     } catch (e: any) {
-      setTranscript(e?.message || "Saqlashda xatolik yuz berdi");
+      setVoiceError(e?.message || "Saqlashda xatolik yuz berdi");
     } finally {
       setSaving(false);
     }
@@ -207,6 +210,7 @@ function HomePage() {
   function resetVoice() {
     setVoiceStep('idle');
     setTranscript('');
+    setVoiceError('');
     setCustomerQuery('');
     setSelectedCustomer(null);
     setNewCustomerName(null);
@@ -377,11 +381,22 @@ function HomePage() {
             <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Summa</p>
             <input
               value={amountInput}
-              onChange={(e) => setAmountInput(e.target.value)}
+              onChange={(e) => {
+                setAmountInput(e.target.value.replace(/[^0-9]/g, ''));
+                setVoiceError('');
+              }}
               inputMode="numeric"
+              pattern="[0-9]*"
               placeholder="0"
-              className="w-full px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[16px] font-semibold tabular-nums text-text-primary dark:text-white outline-none border border-transparent focus:border-primary/40"
+              className={`w-full px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[16px] font-semibold tabular-nums text-text-primary dark:text-white outline-none border ${
+                amountInput && parseInt(amountInput, 10) <= 0
+                  ? 'border-error/40'
+                  : 'border-transparent focus:border-primary/40'
+              }`}
             />
+            {amountInput && parseInt(amountInput, 10) <= 0 && (
+              <p className="text-[12px] font-medium text-error mt-1">Summa 0 dan katta bo'lishi kerak</p>
+            )}
           </div>
 
           {/* Type toggle */}
@@ -389,7 +404,7 @@ function HomePage() {
             <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Turi</p>
             <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={() => setTypeInput('debt')}
+                onClick={() => { setTypeInput('debt'); setVoiceError(''); }}
                 className={`py-3 rounded-xl font-medium text-[14px] transition-all ${
                   typeInput === 'debt'
                     ? 'bg-error-bg text-error-dark'
@@ -399,7 +414,7 @@ function HomePage() {
                 Qarz
               </button>
               <button
-                onClick={() => setTypeInput('payment')}
+                onClick={() => { setTypeInput('payment'); setVoiceError(''); }}
                 className={`py-3 rounded-xl font-medium text-[14px] transition-all ${
                   typeInput === 'payment'
                     ? 'bg-success-bg text-success-text'
@@ -410,6 +425,13 @@ function HomePage() {
               </button>
             </div>
           </div>
+
+          {voiceError && (
+            <div className="flex items-start gap-2 bg-error-bg rounded-xl p-3 animate-fade-in">
+              <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+              <span className="text-[13px] font-medium text-error-dark leading-relaxed">{voiceError}</span>
+            </div>
+          )}
 
           {saved && (
             <div className="flex items-center gap-2 text-success">

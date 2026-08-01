@@ -2,26 +2,34 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, InsightData, InsightsResponse, CustomerInsight } from '../lib/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 function InsightsPage() {
   const { t } = useTranslation();
   const [data, setData] = useState<InsightData | null>(null);
   const [riskData, setRiskData] = useState<InsightsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [activeTab, setActiveTab] = useState<'overview' | 'risk'>('overview');
 
   useEffect(() => {
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
 
   async function loadData() {
     try {
+      setLoading(true);
       const [insights, customerInsights] = await Promise.all([
         api.getInsights().catch(() => null),
         api.getCustomerInsights().catch(() => null),
       ]);
       if (insights) setData(insights);
       if (customerInsights) setRiskData(customerInsights);
+      setError(!insights && !customerInsights);
+    } catch {
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -79,7 +87,14 @@ function InsightsPage() {
         </button>
       </div>
 
-      {activeTab === 'overview' && (
+      {error ? (
+        <ErrorState
+          message="Tahlil ma'lumotlarini yuklashda xatolik yuz berdi"
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      ) : (
+        <>
+          {activeTab === 'overview' && (
         <>
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 gap-3">
@@ -254,6 +269,8 @@ function InsightsPage() {
               <p className="text-[14px] text-text-hint mt-3">{t('insights.noData')}</p>
             </div>
           )}
+          </>
+        )}
         </>
       )}
     </div>

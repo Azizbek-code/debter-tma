@@ -1,20 +1,28 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ReputationScore } from '../lib/api';
+import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 export default function ReputationPage() {
   const { t } = useTranslation();
   const [consent, setConsent] = useState<boolean | null>(null);
   const [score, setScore] = useState<ReputationScore | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [toggling, setToggling] = useState(false);
+  const [toggleError, setToggleError] = useState('');
 
   useEffect(() => {
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
 
   async function loadData() {
     try {
+      setLoading(true);
+      setError(false);
       const [consentRes, scoreRes] = await Promise.all([
         api.getMyConsent(),
         api.getMyReputation(),
@@ -22,7 +30,7 @@ export default function ReputationPage() {
       setConsent(consentRes.consent_given);
       setScore(scoreRes);
     } catch {
-      setConsent(false);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -31,34 +39,45 @@ export default function ReputationPage() {
   async function toggleConsent() {
     if (consent === null) return;
     setToggling(true);
+    setToggleError('');
     try {
       const res = await api.setConsent(!consent);
       setConsent(res.consent_given);
       const scoreRes = await api.getMyReputation();
       setScore(scoreRes);
-    } catch {
-      // ignore
+    } catch (e: any) {
+      setToggleError(e?.message || "Sozlamani saqlashda xatolik yuz berdi");
     } finally {
       setToggling(false);
     }
   }
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-10 h-10 border-[3px] border-primary/15 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
+      {error ? (
+        <ErrorState
+          message="Reputatsiya ma'lumotlarini yuklashda xatolik yuz berdi"
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      ) : (
+        <>
       <div>
         <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('reputation.title')}</h1>
         <p className="text-[14px] text-text-hint mt-1">
           {t('reputation.subtitle')}
         </p>
       </div>
+
+      {toggleError && (
+        <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+          <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+          <span className="text-[13px] font-medium text-error-dark leading-relaxed">{toggleError}</span>
+        </div>
+      )}
 
       {/* Consent Toggle */}
       <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
@@ -145,6 +164,8 @@ export default function ReputationPage() {
             {t('reputation.disabledHint')}
           </p>
         </div>
+      )}
+        </>
       )}
     </div>
   );

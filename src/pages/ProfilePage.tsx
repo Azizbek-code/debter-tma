@@ -22,6 +22,8 @@ function ProfilePage() {
   const [stats, setStats] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', business_name: '' });
 
   useEffect(() => {
@@ -49,13 +51,18 @@ function ProfilePage() {
   }
 
   async function handleSave() {
+    setSaving(true);
+    setSaveError('');
     try {
       await api.updateProfile(editForm);
       setProfile(prev => prev ? { ...prev, ...editForm } : null);
       setEditing(false);
       hapticNotification('success');
-    } catch {
+    } catch (e: any) {
+      setSaveError(e?.message || "Ma'lumotlarni saqlashda xatolik yuz berdi");
       hapticNotification('error');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -156,11 +163,19 @@ function ProfilePage() {
             />
           </div>
 
+          {saveError && (
+            <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+              <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+              <span className="text-[13px] font-medium text-error-dark leading-relaxed">{saveError}</span>
+            </div>
+          )}
+
           <button
             onClick={handleSave}
-            className="w-full py-3.5 bg-primary text-white font-medium text-[15px] rounded-xl shadow-button active:scale-[0.97] transition-transform"
+            disabled={saving}
+            className="w-full py-3.5 bg-primary text-white font-medium text-[15px] rounded-xl shadow-button active:scale-[0.97] transition-transform disabled:opacity-50"
           >
-            Saqlash
+            {saving ? 'Saqlanmoqda...' : 'Saqlash'}
           </button>
         </section>
       )}

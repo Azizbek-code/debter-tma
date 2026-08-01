@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import CustomersPage from './pages/CustomersPage';
 import CustomerDetailPage from './pages/CustomerDetailPage';
@@ -17,9 +17,30 @@ import ExportPage from './pages/ExportPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
+import { showBackButton, hideBackButton } from './lib/telegram';
+
+const TAB_ROOTS = ['/', '/scan', '/customers', '/ai', '/insights'];
 
 function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isTabRoot = TAB_ROOTS.includes(location.pathname);
+
+  useEffect(() => {
+    if (isTabRoot) {
+      hideBackButton();
+      return;
+    }
+
+    const goBack = () => {
+      if (window.history.length > 1) navigate(-1);
+      else navigate('/');
+    };
+    showBackButton(goBack);
+    return () => hideBackButton();
+  }, [isTabRoot, navigate]);
 
   return (
     <div className="min-h-screen bg-surface-bg dark:bg-dark-bg text-text-primary dark:text-white pb-20">

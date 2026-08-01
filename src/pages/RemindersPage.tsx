@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api, Reminder, Customer } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 function RemindersPage() {
-  const navigate = useNavigate();
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [sending, setSending] = useState<string | null>(null);
 
@@ -21,16 +21,19 @@ function RemindersPage() {
 
   useEffect(() => {
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
 
   async function loadData() {
     try {
+      setLoading(true);
       const [remData, custData] = await Promise.all([
-        api.getReminders().catch(() => []),
-        api.getCustomers().catch(() => []),
+        api.getReminders().catch(() => null),
+        api.getCustomers().catch(() => null),
       ]);
-      setReminders(remData);
-      setCustomers(custData);
+      if (remData) setReminders(remData);
+      if (custData) setCustomers(custData);
+      setError(!remData && !custData);
     } finally {
       setLoading(false);
     }
@@ -117,13 +120,20 @@ function RemindersPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-primary mb-2 active:scale-[0.97] transition-transform"
-      >
-        <span className="material-symbols-outlined text-xl">arrow_back</span>
-        <span className="text-[14px] font-medium">Orqaga</span>
-      </button>
+      {error && (
+        <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+          <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+          <span className="text-[13px] font-medium text-error-dark leading-relaxed">
+            Ma'lumotlarni yuklashda xatolik yuz berdi
+          </span>
+          <button
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="ml-auto shrink-0 text-[13px] font-semibold text-error"
+          >
+            Qayta urinish
+          </button>
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <h1 className="font-bold text-xl text-text-primary dark:text-white">Eslatmalar</h1>

@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 
 function ExportPage() {
-  const navigate = useNavigate();
   const [exporting, setExporting] = useState<string | null>(null);
+  const [exportError, setExportError] = useState('');
+  const [exportSuccess, setExportSuccess] = useState('');
 
   async function handleExport(type: 'transactions' | 'customers', format: 'csv' | 'xlsx') {
     const key = `${type}-${format}`;
     setExporting(key);
+    setExportError('');
+    setExportSuccess('');
     try {
       const blob = type === 'transactions'
         ? await api.exportTransactions(format)
@@ -25,8 +27,10 @@ function ExportPage() {
       document.body.removeChild(a);
 
       setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setExportSuccess(`${type === 'transactions' ? 'Tranzaksiyalar' : 'Mijozlar'} — ${format.toUpperCase()} fayli yuklab olindi`);
       hapticNotification('success');
     } catch {
+      setExportError("Faylni yuklab olishda xatolik yuz berdi. Qaytadan urinib ko'ring.");
       hapticNotification('error');
     } finally {
       setExporting(null);
@@ -35,16 +39,22 @@ function ExportPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-primary mb-2 active:scale-[0.97] transition-transform"
-      >
-        <span className="material-symbols-outlined text-xl">arrow_back</span>
-        <span className="text-[14px] font-medium">Orqaga</span>
-      </button>
-
       <h1 className="font-bold text-xl text-text-primary dark:text-white">Eksport</h1>
       <p className="text-[14px] text-text-hint">Ma'lumotlarni yuklab oling</p>
+
+      {exportError && (
+        <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+          <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+          <span className="text-[13px] font-medium text-error-dark leading-relaxed">{exportError}</span>
+        </div>
+      )}
+
+      {exportSuccess && (
+        <div className="flex items-start gap-2 bg-success-bg rounded-2xl p-3.5 animate-fade-in">
+          <span className="material-symbols-outlined text-success text-lg mt-0.5">check_circle</span>
+          <span className="text-[13px] font-medium text-success-text leading-relaxed">{exportSuccess}</span>
+        </div>
+      )}
 
       {/* Transactions Export */}
       <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">

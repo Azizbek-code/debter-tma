@@ -6,6 +6,7 @@ import { hapticNotification } from '../lib/telegram';
 function AddCustomerPage() {
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -17,6 +18,7 @@ function AddCustomerPage() {
     if (!form.name.trim()) return;
 
     setSubmitting(true);
+    setError('');
     try {
       const customer = await api.createCustomer({
         name: form.name.trim(),
@@ -25,7 +27,8 @@ function AddCustomerPage() {
       });
       hapticNotification('success');
       navigate(`/customers/${customer.id}`);
-    } catch {
+    } catch (err: any) {
+      setError(err?.message || "Saqlashda xatolik yuz berdi. Qaytadan urinib ko'ring.");
       hapticNotification('error');
     } finally {
       setSubmitting(false);
@@ -34,14 +37,6 @@ function AddCustomerPage() {
 
   return (
     <div className="px-5 pt-5 pb-28">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-primary mb-5 active:scale-[0.97] transition-transform"
-      >
-        <span className="material-symbols-outlined text-xl">arrow_back</span>
-        <span className="text-[14px] font-medium">Orqaga</span>
-      </button>
-
       <h1 className="font-bold text-xl text-text-primary dark:text-white mb-6">Yangi mijoz</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -83,6 +78,13 @@ function AddCustomerPage() {
             />
           </div>
         </div>
+
+        {error && (
+          <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+            <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+            <span className="text-[13px] font-medium text-error-dark leading-relaxed">{error}</span>
+          </div>
+        )}
 
         <button
           type="submit"

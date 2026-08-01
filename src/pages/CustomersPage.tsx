@@ -5,26 +5,37 @@ import { api, Customer } from '../lib/api';
 import { hapticSelection } from '../lib/telegram';
 import { cacheCustomers, getCachedCustomers } from '../lib/offline';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 function CustomersPage() {
   const { t } = useTranslation();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     loadCustomers();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
 
   async function loadCustomers() {
     try {
+      setLoading(true);
       const data = await api.getCustomers();
       setCustomers(data);
       cacheCustomers(data);
+      setError(false);
     } catch {
       const cached = await getCachedCustomers();
-      if (cached.length > 0) setCustomers(cached);
+      if (cached.length > 0) {
+        setCustomers(cached);
+        setError(false);
+      } else {
+        setError(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -90,7 +101,13 @@ function CustomersPage() {
       </button>
 
       {/* Customer List */}
-      <div className="space-y-2">
+      {error && customers.length === 0 ? (
+        <ErrorState
+          message="Mijozlar ro'yxatini yuklashda xatolik yuz berdi"
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      ) : (
+        <div className="space-y-2">
         {filtered.length === 0 ? (
           <div className="text-center py-16">
             <span className="material-symbols-outlined text-text-hint/40 text-4xl">person_search</span>
@@ -141,7 +158,8 @@ function CustomersPage() {
             );
           })
         )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

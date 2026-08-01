@@ -1,30 +1,37 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api, SubscriptionPlan, UsageInfo } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 function SubscriptionPage() {
-  const navigate = useNavigate();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [usage, setUsage] = useState<UsageInfo | null>(null);
   const [currentPlan, setCurrentPlan] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [subscribing, setSubscribing] = useState<string | null>(null);
+  const [subscribeError, setSubscribeError] = useState('');
 
   useEffect(() => {
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
 
   async function loadData() {
     try {
+      setLoading(true);
       const [plansData, usageData] = await Promise.all([
-        api.getPlans().catch(() => []),
+        api.getPlans().catch(() => null),
         api.getUsage().catch(() => null),
       ]);
-      setPlans(plansData);
-      setUsage(usageData);
-      if (usageData?.plan) setCurrentPlan(usageData.plan);
+      if (plansData) setPlans(plansData);
+      if (usageData) {
+        setUsage(usageData);
+        if (usageData.plan) setCurrentPlan(usageData.plan);
+      }
+      setError(!plansData && !usageData);
     } finally {
       setLoading(false);
     }
@@ -32,11 +39,13 @@ function SubscriptionPage() {
 
   async function handleSubscribe(planId: string) {
     setSubscribing(planId);
+    setSubscribeError('');
     try {
       await api.subscribe(planId);
       hapticNotification('success');
       await loadData();
-    } catch {
+    } catch (e: any) {
+      setSubscribeError(e?.message || "Obunani yangilashda xatolik yuz berdi");
       hapticNotification('error');
     } finally {
       setSubscribing(null);
@@ -58,14 +67,13 @@ function SubscriptionPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-primary mb-2 active:scale-[0.97] transition-transform"
-      >
-        <span className="material-symbols-outlined text-xl">arrow_back</span>
-        <span className="text-[14px] font-medium">Orqaga</span>
-      </button>
-
+      {error ? (
+        <ErrorState
+          message="Obuna ma'lumotlarini yuklashda xatolik yuz berdi"
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      ) : (
+        <>
       <h1 className="font-bold text-xl text-text-primary dark:text-white">Obuna rejalari</h1>
 
       {/* Usage Stats */}
@@ -124,6 +132,12 @@ function SubscriptionPage() {
 
       {/* Plans */}
       <section className="space-y-3">
+        {subscribeError && (
+          <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+            <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+            <span className="text-[13px] font-medium text-error-dark leading-relaxed">{subscribeError}</span>
+          </div>
+        )}
         {plans.map((plan) => {
           const isCurrent = plan.name === currentPlan;
           const isPro = plan.name === 'pro';
@@ -195,6 +209,8 @@ function SubscriptionPage() {
           );
         })}
       </section>
+        </>
+      )}
     </div>
   );
 }

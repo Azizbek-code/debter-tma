@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
-import { showBackButton, hideBackButton } from '../lib/telegram';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 function CustomerDetailPage() {
   const { t } = useTranslation();
@@ -12,24 +12,26 @@ function CustomerDetailPage() {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    const goBack = () => navigate(-1);
-    showBackButton(goBack);
-    return () => hideBackButton();
-  }, [navigate]);
-
-  useEffect(() => {
-    if (id) loadData(id);
-  }, [id]);
+    if (id) {
+      setError(false);
+      loadData(id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, reloadKey]);
 
   async function loadData(customerId: string) {
     try {
+      setLoading(true);
       const detail = await api.getCustomerDetail(customerId);
       setCustomer(detail);
       setTransactions(detail.transactions || []);
+      setError(false);
     } catch {
-      // Handle error
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -63,6 +65,14 @@ function CustomerDetailPage() {
   if (loading) return <LoadingSpinner />;
 
   if (!customer) {
+    if (error) {
+      return (
+        <ErrorState
+          message="Mijoz ma'lumotlarini yuklashda xatolik yuz berdi"
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      );
+    }
     return (
       <div className="px-5 pt-12 text-center">
         <span className="material-symbols-outlined text-text-hint/40 text-4xl">person_off</span>

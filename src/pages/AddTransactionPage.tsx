@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, Customer } from '../lib/api';
 import { addPendingTransaction } from '../lib/offline';
-import { showBackButton, hideBackButton, hapticNotification } from '../lib/telegram';
+import { hapticNotification } from '../lib/telegram';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 function AddTransactionPage() {
   const { t } = useTranslation();
@@ -15,7 +16,10 @@ function AddTransactionPage() {
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const [customerId, setCustomerId] = useState(preselectedCustomer || '');
   const [type, setType] = useState<'debt' | 'payment'>(preselectedType || 'debt');
@@ -24,29 +28,48 @@ function AddTransactionPage() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    const goBack = () => navigate(-1);
-    showBackButton(goBack);
     loadCustomers();
-    return () => hideBackButton();
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const onViewportChange = () => {
+      const diff = window.innerHeight - vv.height;
+      setKeyboardHeight(Math.max(0, diff));
+    };
+
+    vv.addEventListener('resize', onViewportChange);
+    vv.addEventListener('scroll', onViewportChange);
+    return () => {
+      vv.removeEventListener('resize', onViewportChange);
+      vv.removeEventListener('scroll', onViewportChange);
+    };
+  }, []);
 
   async function loadCustomers() {
     try {
+      setLoading(true);
       const data = await api.getCustomers();
       setCustomers(data);
+      setError(false);
     } catch {
-      // offline
+      setError(true);
     } finally {
       setLoading(false);
     }
   }
 
+  const amountValid = /^\d+$/.test(amount) && parseInt(amount, 10) > 0;
+  const showAmountError = amount.length > 0 && !amountValid;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!customerId || !amount) return;
+    if (!customerId || !amountValid) return;
 
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) return;
+    const parsedAmount = parseInt(amount, 10);
 
     setSubmitting(true);
     try {
@@ -92,8 +115,26 @@ function AddTransactionPage() {
 
   if (loading) return <LoadingSpinner />;
 
+  if (error && customers.length === 0) {
+    return (
+      <div className="px-5 pt-5">
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-1 text-primary mb-5 active:scale-[0.97] transition-transform"
+        >
+          <span className="material-symbols-outlined text-xl">arrow_back</span>
+          <span className="text-[14px] font-medium">{t('addTransaction.back')}</span>
+        </button>
+        <ErrorState
+          message="Mijozlar ro'yxatini yuklashda xatolik yuz berdi"
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="px-5 pt-5 pb-32">
+    <div className="px-5 pt-5 pb-32" style={{ paddingBottom: keyboardHeight + 128 }}>
       {/* Back button */}
       <button
         onClick={() => navigate(-1)}
@@ -192,16 +233,22 @@ function AddTransactionPage() {
           </label>
           <div className="relative">
             <input
-              type="number"
+              type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               placeholder="0"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full h-14 px-4 pr-16 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[28px] font-bold tabular-nums outline-none focus:ring-2 focus:ring-primary/20"
+              onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))}
+              className={`w-full h-14 px-4 pr-16 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[28px] font-bold tabular-nums outline-none focus:ring-2 ${
+                showAmountError ? 'ring-2 ring-error/40' : 'focus:ring-primary/20'
+              }`}
               required
             />
             <span className="absolute right-4 top-4.5 text-[13px] font-medium text-text-hint">UZS</span>
           </div>
+          {showAmountError && (
+            <p className="text-[12px] font-medium text-error mt-1">Faqat 0 dan katta son kiriting</p>
+          )}
 
           {/* Quick amounts */}
           <div className="flex flex-wrap gap-2">
@@ -241,10 +288,13 @@ function AddTransactionPage() {
         )}
 
         {/* Submit */}
-        <div className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-white/80 dark:bg-dark-bg/80 backdrop-blur-xl border-t border-border/30 dark:border-dark-border/30 z-40">
+        <div
+          className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-white/80 dark:bg-dark-bg/80 backdrop-blur-xl border-t border-border/30 dark:border-dark-border/30 z-40"
+          style={keyboardHeight > 0 ? { bottom: keyboardHeight + 80 } : undefined}
+        >
           <button
             type="submit"
-            disabled={submitting || !customerId || !amount}
+            disabled={submitting || !customerId || !amountValid}
             className={`w-full h-[52px] rounded-2xl font-semibold text-[16px] text-white flex items-center justify-center gap-2 active:scale-[0.97] transition-all disabled:opacity-40 shadow-button ${
               type === 'debt' ? 'bg-error' : 'bg-primary'
             }`}
