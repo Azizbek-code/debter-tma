@@ -1,0 +1,270 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { api, Customer } from '../lib/api';
+import { addPendingTransaction } from '../lib/offline';
+import { showBackButton, hideBackButton, hapticNotification } from '../lib/telegram';
+import LoadingSpinner from '../components/LoadingSpinner';
+
+function AddTransactionPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const preselectedCustomer = searchParams.get('customer');
+  const preselectedType = searchParams.get('type') as 'debt' | 'payment' | null;
+
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [customerId, setCustomerId] = useState(preselectedCustomer || '');
+  const [type, setType] = useState<'debt' | 'payment'>(preselectedType || 'debt');
+  const [amount, setAmount] = useState('');
+  const [description, setDescription] = useState('');
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    const goBack = () => navigate(-1);
+    showBackButton(goBack);
+    loadCustomers();
+    return () => hideBackButton();
+  }, [navigate]);
+
+  async function loadCustomers() {
+    try {
+      const data = await api.getCustomers();
+      setCustomers(data);
+    } catch {
+      // offline
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!customerId || !amount) return;
+
+    const parsedAmount = parseFloat(amount);
+    if (isNaN(parsedAmount) || parsedAmount <= 0) return;
+
+    setSubmitting(true);
+    try {
+      if (navigator.onLine) {
+        await api.addTransaction({
+          customer_id: customerId,
+          type,
+          amount: parsedAmount,
+          description: description || undefined,
+        });
+      } else {
+        await addPendingTransaction({
+          customer_id: customerId,
+          type,
+          amount: parsedAmount,
+          description: description || undefined,
+        });
+      }
+      hapticNotification('success');
+      navigate(-1);
+    } catch {
+      await addPendingTransaction({
+        customer_id: customerId,
+        type,
+        amount: parsedAmount,
+        description: description || undefined,
+      });
+      hapticNotification('success');
+      navigate(-1);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const filteredCustomers = search
+    ? customers.filter(c =>
+        c.name.toLowerCase().includes(search.toLowerCase()) ||
+        c.phone?.includes(search)
+      )
+    : customers;
+
+  const selectedCustomer = customers.find(c => c.id === customerId);
+
+  if (loading) return <LoadingSpinner />;
+
+  return (
+    <div className="px-5 pt-5 pb-32">
+      {/* Back button */}
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-1 text-primary mb-5 active:scale-[0.97] transition-transform"
+      >
+        <span className="material-symbols-outlined text-xl">arrow_back</span>
+        <span className="text-[14px] font-medium">{t('addTransaction.back')}</span>
+      </button>
+
+      <h1 className="font-bold text-xl text-text-primary dark:text-white mb-6">
+        {type === 'debt' ? t('addTransaction.addDebtTitle') : t('addTransaction.addPaymentTitle')}
+      </h1>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Type Toggle */}
+        <div className="flex bg-surface-card dark:bg-dark-card rounded-2xl p-1.5">
+          <button
+            type="button"
+            onClick={() => setType('debt')}
+            className={`flex-1 py-3 rounded-xl text-[14px] font-medium transition-all active:scale-[0.97] ${
+              type === 'debt'
+                ? 'bg-error text-white shadow-sm'
+                : 'text-text-hint'
+            }`}
+          >
+            {t('addTransaction.debtTab')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setType('payment')}
+            className={`flex-1 py-3 rounded-xl text-[14px] font-medium transition-all active:scale-[0.97] ${
+              type === 'payment'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-text-hint'
+            }`}
+          >
+            {t('addTransaction.paymentTab')}
+          </button>
+        </div>
+
+        {/* Customer Selection */}
+        <div className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-3 shadow-card">
+          <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
+            {t('addTransaction.customerLabel')} <span className="text-error">*</span>
+          </label>
+
+          {selectedCustomer ? (
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                  <span className="text-[14px] font-semibold text-white">
+                    {selectedCustomer.name.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <span className="font-medium text-[15px] text-text-primary dark:text-white">{selectedCustomer.name}</span>
+              </div>
+              <button type="button" onClick={() => setCustomerId('')} className="text-[13px] font-medium text-primary">
+                {t('addTransaction.changeCustomer')}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-3 text-text-hint text-lg">search</span>
+                <input
+                  type="text"
+                  placeholder={t('addTransaction.searchCustomer')}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full h-11 pl-10 pr-4 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[14px] outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div className="max-h-40 overflow-y-auto space-y-0.5">
+                {filteredCustomers.slice(0, 10).map(c => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => { setCustomerId(c.id); setSearch(''); }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl active:bg-surface-card transition-colors text-left"
+                  >
+                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                      <span className="text-[12px] font-semibold text-primary">{c.name.charAt(0)}</span>
+                    </div>
+                    <span className="text-[14px] font-medium text-text-primary dark:text-white">{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Amount */}
+        <div className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-3 shadow-card">
+          <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
+            {t('addTransaction.amountLabel')} <span className="text-error">*</span>
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder="0"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="w-full h-14 px-4 pr-16 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[28px] font-bold tabular-nums outline-none focus:ring-2 focus:ring-primary/20"
+              required
+            />
+            <span className="absolute right-4 top-4.5 text-[13px] font-medium text-text-hint">UZS</span>
+          </div>
+
+          {/* Quick amounts */}
+          <div className="flex flex-wrap gap-2">
+            {[10000, 50000, 100000, 500000, 1000000].map(q => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setAmount(q.toString())}
+                className="px-3 py-1.5 bg-surface-card dark:bg-dark-input rounded-lg text-[13px] font-medium tabular-nums text-text-secondary active:bg-primary active:text-white transition-colors"
+              >
+                {q >= 1000000 ? `${q/1000000}M` : `${q/1000}k`}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-2 shadow-card">
+          <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
+            {t('addTransaction.descriptionLabel')}
+          </label>
+          <input
+            type="text"
+            placeholder={t('addTransaction.descriptionPlaceholder')}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full h-12 px-4 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[15px] outline-none focus:ring-2 focus:ring-primary/20"
+          />
+        </div>
+
+        {/* Offline indicator */}
+        {!navigator.onLine && (
+          <div className="bg-error-bg rounded-2xl p-4 flex items-center gap-3">
+            <span className="material-symbols-outlined text-error">wifi_off</span>
+            <p className="text-[13px] font-medium text-error-dark">{t('addTransaction.offlineWarning')}</p>
+          </div>
+        )}
+
+        {/* Submit */}
+        <div className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-white/80 dark:bg-dark-bg/80 backdrop-blur-xl border-t border-border/30 dark:border-dark-border/30 z-40">
+          <button
+            type="submit"
+            disabled={submitting || !customerId || !amount}
+            className={`w-full h-[52px] rounded-2xl font-semibold text-[16px] text-white flex items-center justify-center gap-2 active:scale-[0.97] transition-all disabled:opacity-40 shadow-button ${
+              type === 'debt' ? 'bg-error' : 'bg-primary'
+            }`}
+          >
+            {submitting ? (
+              <>
+                <span className="material-symbols-outlined animate-spin text-lg">sync</span>
+                {t('addTransaction.saving')}
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-lg">{type === 'debt' ? 'add' : 'payments'}</span>
+                {type === 'debt' ? t('addTransaction.submitDebt') : t('addTransaction.submitPayment')}
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default AddTransactionPage;

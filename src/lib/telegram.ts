@@ -1,0 +1,122 @@
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp: TelegramWebApp;
+    };
+  }
+}
+
+interface TelegramWebApp {
+  initData: string;
+  initDataUnsafe: {
+    user?: {
+      id: number;
+      first_name: string;
+      last_name?: string;
+      username?: string;
+      language_code?: string;
+    };
+    start_param?: string;
+  };
+  version: string;
+  platform: string;
+  colorScheme: 'light' | 'dark';
+  themeParams: Record<string, string>;
+  isExpanded: boolean;
+  viewportHeight: number;
+  viewportStableHeight: number;
+  ready: () => void;
+  expand: () => void;
+  close: () => void;
+  enableClosingConfirmation: () => void;
+  disableClosingConfirmation: () => void;
+  MainButton: {
+    text: string;
+    color: string;
+    textColor: string;
+    isVisible: boolean;
+    isActive: boolean;
+    show: () => void;
+    hide: () => void;
+    enable: () => void;
+    disable: () => void;
+    setText: (text: string) => void;
+    onClick: (callback: () => void) => void;
+    offClick: (callback: () => void) => void;
+  };
+  BackButton: {
+    isVisible: boolean;
+    show: () => void;
+    hide: () => void;
+    onClick: (callback: () => void) => void;
+    offClick: (callback: () => void) => void;
+  };
+  HapticFeedback: {
+    impactOccurred: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void;
+    notificationOccurred: (type: 'error' | 'success' | 'warning') => void;
+    selectionChanged: () => void;
+  };
+  setHeaderColor: (color: string) => void;
+  setBackgroundColor: (color: string) => void;
+}
+
+const tg = window.Telegram?.WebApp;
+
+export function initTelegram(): void {
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.enableClosingConfirmation();
+  }
+}
+
+export function hapticImpact(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' = 'medium'): void {
+  try {
+    tg?.HapticFeedback?.impactOccurred(style);
+  } catch {
+    // Haptic not available
+  }
+}
+
+export function hapticNotification(type: 'error' | 'success' | 'warning'): void {
+  try {
+    tg?.HapticFeedback?.notificationOccurred(type);
+  } catch {
+    // Haptic not available
+  }
+}
+
+export function hapticSelection(): void {
+  try {
+    tg?.HapticFeedback?.selectionChanged();
+  } catch {
+    // Haptic not available
+  }
+}
+
+export function closeTelegram(): void {
+  tg?.close();
+}
+
+export function getUserName(): string {
+  const user = tg?.initDataUnsafe?.user;
+  if (!user) return 'Foydalanuvchi';
+  return user.first_name + (user.last_name ? ` ${user.last_name}` : '');
+}
+
+export function getColorScheme(): 'light' | 'dark' {
+  return tg?.colorScheme || 'light';
+}
+
+export function showBackButton(callback: () => void): void {
+  if (tg?.BackButton) {
+    tg.BackButton.onClick(callback);
+    tg.BackButton.show();
+  }
+}
+
+export function hideBackButton(): void {
+  tg?.BackButton?.hide();
+}
+
+export default tg;

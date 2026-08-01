@@ -1,0 +1,50 @@
+import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+
+interface HeaderProps {
+  onMenuClick: () => void;
+}
+
+function Header({ onMenuClick }: HeaderProps) {
+  const location = useLocation();
+  const { t } = useTranslation();
+
+  function getTitle(): string {
+    switch (location.pathname) {
+      case '/': return 'Debter';
+      case '/customers': return t('header.customers');
+      case '/ai': return t('header.ai');
+      case '/insights': return t('header.insights');
+      case '/settings': return t('header.settings');
+      case '/scan': return t('header.scan');
+      case '/add': return t('header.add');
+      default: return 'Debter';
+    }
+  }
+
+  if (location.pathname === '/scan') return null;
+
+  return (
+    <header className="sticky top-0 z-30 flex items-center justify-between h-14 px-5 bg-white/80 dark:bg-dark-bg/80 backdrop-blur-xl border-b border-border/40 dark:border-dark-border/40">
+      <button
+        onClick={onMenuClick}
+        className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all"
+      >
+        <span className="material-symbols-outlined text-text-primary dark:text-white text-[22px]">menu</span>
+      </button>
+
+      <h1 className="font-semibold text-[17px] text-text-primary dark:text-white tracking-tight">
+        {getTitle()}
+      </h1>
+
+      <div className="relative">
+        <button className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all">
+          <span className="material-symbols-outlined text-text-hint text-[22px]">notifications</span>
+        </button>
+        <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full" />
+      </div>
+    </header>
+  );
+}
+
+export default Header;

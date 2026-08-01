@@ -1,0 +1,151 @@
+import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, ReputationScore } from '../lib/api';
+
+export default function ReputationPage() {
+  const { t } = useTranslation();
+  const [consent, setConsent] = useState<boolean | null>(null);
+  const [score, setScore] = useState<ReputationScore | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [toggling, setToggling] = useState(false);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  async function loadData() {
+    try {
+      const [consentRes, scoreRes] = await Promise.all([
+        api.getMyConsent(),
+        api.getMyReputation(),
+      ]);
+      setConsent(consentRes.data.consent_given);
+      setScore(scoreRes.data);
+    } catch {
+      setConsent(false);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function toggleConsent() {
+    if (consent === null) return;
+    setToggling(true);
+    try {
+      const res = await api.setConsent(!consent);
+      setConsent(res.data.consent_given);
+      const scoreRes = await api.getMyReputation();
+      setScore(scoreRes.data);
+    } catch {
+      // ignore
+    } finally {
+      setToggling(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-10 h-10 border-[3px] border-primary/15 border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-5 pt-5 pb-28 space-y-5">
+      <div>
+        <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('reputation.title')}</h1>
+        <p className="text-[14px] text-text-hint mt-1">
+          {t('reputation.subtitle')}
+        </p>
+      </div>
+
+      {/* Consent Toggle */}
+      <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+        <div className="flex items-center justify-between">
+          <div className="flex-1 pr-4">
+            <p className="font-medium text-[15px] text-text-primary dark:text-white">{t('reputation.programTitle')}</p>
+            <p className="text-[13px] text-text-hint mt-1">
+              {t('reputation.programDescription')}
+            </p>
+          </div>
+          <button
+            onClick={toggleConsent}
+            disabled={toggling}
+            className={`relative w-12 h-7 rounded-full transition-colors ${
+              consent ? 'bg-primary' : 'bg-surface-muted dark:bg-dark-input'
+            } ${toggling ? 'opacity-50' : ''}`}
+          >
+            <span
+              className={`absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow-sm transition-transform ${
+                consent ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* Score Display */}
+      {consent && score && (
+        <div className="space-y-4">
+          {score.available ? (
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-6 shadow-card text-center">
+              <div className="relative w-28 h-28 mx-auto mb-4">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="7" className="text-surface-card dark:text-dark-input" />
+                  <circle
+                    cx="50" cy="50" r="42" fill="none"
+                    stroke={score.score! >= 70 ? '#10B981' : score.score! >= 40 ? '#F59E0B' : '#EF4444'}
+                    strokeWidth="7"
+                    strokeDasharray={`${(score.score! / 100) * 264} 264`}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-[28px] font-bold text-text-primary dark:text-white tabular-nums">{Math.round(score.score!)}</span>
+                </div>
+              </div>
+              <p className="text-[15px] font-medium text-text-primary dark:text-white">
+                {score.score! >= 70 ? t('reputation.highTrust') : score.score! >= 40 ? t('reputation.mediumTrust') : t('reputation.lowTrust')}
+              </p>
+              <p className="text-[13px] text-text-hint mt-2">
+                {t('reputation.shopHistory', { count: score.shops_count })}
+              </p>
+              {score.calculated_at && (
+                <p className="text-[12px] text-text-hint mt-1">
+                  {t('reputation.lastUpdated', { date: new Date(score.calculated_at).toLocaleDateString('uz-UZ') })}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-8 text-center">
+              <div className="w-14 h-14 bg-surface-muted dark:bg-dark-input rounded-full flex items-center justify-center mx-auto mb-3">
+                <span className="material-symbols-outlined text-text-hint text-2xl">help</span>
+              </div>
+              <p className="text-[15px] font-medium text-text-primary dark:text-white">
+                {score.reason === 'insufficient_history'
+                  ? t('reputation.insufficientData')
+                  : t('reputation.notCalculated')}
+              </p>
+              <p className="text-[13px] text-text-hint mt-1">
+                {score.reason === 'insufficient_history'
+                  ? t('reputation.insufficientDataHint')
+                  : t('reputation.notCalculatedHint')}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Info when consent is off */}
+      {!consent && (
+        <div className="bg-primary-50 dark:bg-primary/10 rounded-2xl p-5">
+          <p className="text-[14px] text-primary font-medium">{t('reputation.disabled')}</p>
+          <p className="text-[13px] text-primary/70 mt-1">
+            {t('reputation.disabledHint')}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
