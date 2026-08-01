@@ -1,0 +1,203 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api, SubscriptionPlan, UsageInfo } from '../lib/api';
+import { hapticNotification } from '../lib/telegram';
+import LoadingSpinner from '../components/LoadingSpinner';
+
+function SubscriptionPage() {
+  const navigate = useNavigate();
+  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [usage, setUsage] = useState<UsageInfo | null>(null);
+  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [subscribing, setSubscribing] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  async function loadData() {
+    try {
+      const [plansData, usageData, subData] = await Promise.all([
+        api.getPlans().catch(() => []),
+        api.getUsage().catch(() => null),
+        api.getMySubscription().catch(() => null),
+      ]);
+      setPlans(plansData);
+      setUsage(usageData);
+      if (subData?.plan) setCurrentPlan(subData.plan.name);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSubscribe(planId: string) {
+    setSubscribing(planId);
+    try {
+      await api.subscribe(planId);
+      hapticNotification('success');
+      await loadData();
+    } catch {
+      hapticNotification('error');
+    } finally {
+      setSubscribing(null);
+    }
+  }
+
+  function formatPrice(price: string): string {
+    const num = parseInt(price);
+    if (num === 0) return "Bepul";
+    return new Intl.NumberFormat('uz-UZ').format(num) + " so'm";
+  }
+
+  function getUsagePercent(used: number, max: number): number {
+    if (max <= 0) return 0;
+    return Math.min(100, Math.round((used / max) * 100));
+  }
+
+  if (loading) return <LoadingSpinner />;
+
+  return (
+    <div className="px-5 pt-5 pb-28 space-y-5">
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-1 text-primary mb-2 active:scale-[0.97] transition-transform"
+      >
+        <span className="material-symbols-outlined text-xl">arrow_back</span>
+        <span className="text-[14px] font-medium">Orqaga</span>
+      </button>
+
+      <h1 className="font-bold text-xl text-text-primary dark:text-white">Obuna rejalari</h1>
+
+      {/* Usage Stats */}
+      {usage && (
+        <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-4">
+          <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">Joriy foydalanish</h3>
+
+          <div className="space-y-3">
+            <div>
+              <div className="flex justify-between text-[13px] mb-1">
+                <span className="text-text-hint">Mijozlar</span>
+                <span className="font-medium text-text-primary dark:text-white">
+                  {usage.customers_count} / {usage.limits.max_customers === -1 ? '∞' : usage.limits.max_customers}
+                </span>
+              </div>
+              <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary rounded-full transition-all"
+                  style={{ width: `${usage.limits.max_customers === -1 ? 5 : getUsagePercent(usage.customers_count, usage.limits.max_customers)}%` }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-[13px] mb-1">
+                <span className="text-text-hint">Tranzaksiyalar (oylik)</span>
+                <span className="font-medium text-text-primary dark:text-white">
+                  {usage.transactions_count} / {usage.limits.max_transactions_monthly === -1 ? '∞' : usage.limits.max_transactions_monthly}
+                </span>
+              </div>
+              <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-success rounded-full transition-all"
+                  style={{ width: `${usage.limits.max_transactions_monthly === -1 ? 5 : getUsagePercent(usage.transactions_count, usage.limits.max_transactions_monthly)}%` }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-[13px] mb-1">
+                <span className="text-text-hint">AI chaqiruvlar (oylik)</span>
+                <span className="font-medium text-text-primary dark:text-white">
+                  {usage.ai_calls_count} / {usage.limits.max_ai_calls_monthly === -1 ? '∞' : usage.limits.max_ai_calls_monthly}
+                </span>
+              </div>
+              <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-warning rounded-full transition-all"
+                  style={{ width: `${usage.limits.max_ai_calls_monthly === -1 ? 5 : getUsagePercent(usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Plans */}
+      <section className="space-y-3">
+        {plans.map((plan) => {
+          const isCurrent = plan.name === currentPlan;
+          const isPro = plan.name === 'pro';
+
+          return (
+            <div
+              key={plan.id}
+              className={`bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border-2 transition-all ${
+                isCurrent ? 'border-primary' : isPro ? 'border-primary/30' : 'border-transparent'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="font-bold text-[17px] text-text-primary dark:text-white">
+                    {plan.display_name}
+                  </h3>
+                  <p className="text-[13px] text-text-hint mt-0.5">
+                    {formatPrice(plan.price_monthly)}/oy
+                  </p>
+                </div>
+                {isCurrent && (
+                  <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-primary text-white">
+                    Joriy
+                  </span>
+                )}
+                {isPro && !isCurrent && (
+                  <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary">
+                    Tavsiya
+                  </span>
+                )}
+              </div>
+
+              {/* Features */}
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                  <span className="material-symbols-outlined text-primary text-[16px]">people</span>
+                  <span>{plan.max_customers === -1 ? 'Cheksiz' : plan.max_customers} mijoz</span>
+                </div>
+                <div className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                  <span className="material-symbols-outlined text-primary text-[16px]">receipt_long</span>
+                  <span>{plan.max_transactions_monthly === -1 ? 'Cheksiz' : plan.max_transactions_monthly} tranzaksiya/oy</span>
+                </div>
+                <div className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                  <span className="material-symbols-outlined text-primary text-[16px]">smart_toy</span>
+                  <span>{plan.max_ai_calls_monthly === -1 ? 'Cheksiz' : plan.max_ai_calls_monthly} AI chaqiruv/oy</span>
+                </div>
+                {plan.features?.map((feature, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                    <span className="material-symbols-outlined text-success text-[16px]">check_circle</span>
+                    <span>{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              {!isCurrent && (
+                <button
+                  onClick={() => handleSubscribe(plan.id)}
+                  disabled={subscribing === plan.id}
+                  className={`w-full py-3 rounded-xl font-medium text-[14px] active:scale-[0.97] transition-all disabled:opacity-50 ${
+                    isPro
+                      ? 'bg-primary text-white shadow-button'
+                      : 'bg-surface-card dark:bg-dark-input text-text-primary dark:text-white'
+                  }`}
+                >
+                  {subscribing === plan.id ? 'Yuklanmoqda...' : 'Tanlash'}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </section>
+    </div>
+  );
+}
+
+export default SubscriptionPage;

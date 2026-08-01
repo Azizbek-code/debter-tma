@@ -21,6 +21,10 @@ function Header({ onMenuClick }: HeaderProps) {
       case '/add': return t('header.add');
       case '/profile': return 'Profil';
       case '/reputation': return 'Reputatsiya';
+      case '/subscription': return 'Obuna';
+      case '/reminders': return 'Eslatmalar';
+      case '/export': return 'Eksport';
+      case '/add-customer': return 'Yangi mijoz';
       default: return 'Debter';
     }
   }

@@ -141,9 +141,12 @@ export async function syncPendingTransactions(): Promise<number> {
   const pending = await getPendingTransactions();
   let synced = 0;
 
+  const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
   for (const tx of pending) {
     try {
-      const response = await fetch('/api/transactions', {
+      const endpoint = tx.type === 'payment' ? '/debts/payment' : '/debts';
+      const response = await fetch(`${API_BASE}${endpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -151,7 +154,6 @@ export async function syncPendingTransactions(): Promise<number> {
         },
         body: JSON.stringify({
           customer_id: tx.customer_id,
-          type: tx.type,
           amount: tx.amount,
           description: tx.description,
         }),
@@ -162,7 +164,6 @@ export async function syncPendingTransactions(): Promise<number> {
         synced++;
       }
     } catch {
-      // Will retry next sync
       break;
     }
   }

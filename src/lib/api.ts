@@ -21,6 +21,15 @@ function getHeaders(): HeadersInit {
   return headers;
 }
 
+function getAuthHeaders(): HeadersInit {
+  const headers: HeadersInit = {};
+  const initData = getInitData();
+  if (initData) {
+    headers['Authorization'] = `tma ${initData}`;
+  }
+  return headers;
+}
+
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${endpoint}`;
 
@@ -39,13 +48,35 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   const json = await response.json();
 
-  // Backend wraps responses in {success, data, meta} — unwrap if present
   if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
     return json.data as T;
   }
 
   return json as T;
 }
+
+async function uploadFile<T>(endpoint: string, formData: FormData): Promise<T> {
+  const url = `${API_BASE}${endpoint}`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Xatolik yuz berdi' }));
+    throw new Error(error.message || `HTTP ${response.status}`);
+  }
+
+  const json = await response.json();
+  if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+    return json.data as T;
+  }
+  return json as T;
+}
+
+// ==================== INTERFACES ====================
 
 export interface DashboardData {
   total_debt: number;
@@ -54,13 +85,39 @@ export interface DashboardData {
   today_transactions?: number;
 }
 
+export interface DashboardStats {
+  total_revenue: number;
+  outstanding_debt: number;
+  customer_count: number;
+  pending_reminders: number;
+}
+
+export interface DailyPayment {
+  date: string;
+  payments: number;
+  debts: number;
+}
+
+export interface RecentActivity {
+  id: string;
+  amount: number;
+  type: 'debt' | 'payment';
+  description?: string;
+  created_at: string;
+  source?: string;
+  customer_name: string;
+}
+
 export interface Customer {
   id: string;
   name: string;
   phone?: string;
+  email?: string;
+  notes?: string;
   total_debt: number;
   total_paid: number;
   last_transaction?: string;
+  created_at?: string;
 }
 
 export interface Transaction {
@@ -70,6 +127,7 @@ export interface Transaction {
   amount: number;
   description?: string;
   created_at: string;
+  source?: string;
 }
 
 export interface InsightData {
@@ -135,80 +193,152 @@ export interface ConsentResponse {
   consent_given: boolean;
 }
 
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  display_name: string;
+  price_monthly: string;
+  price_yearly: string;
+  currency: string;
+  max_customers: number;
+  max_transactions_monthly: number;
+  max_ai_calls_monthly: number;
+  features: string[];
+  is_active: boolean;
+}
+
+export interface UserSubscription {
+  plan: SubscriptionPlan;
+  status: 'active' | 'expired' | 'cancelled' | 'past_due';
+  started_at: string;
+  expires_at: string;
+}
+
+export interface UsageInfo {
+  customers_count: number;
+  transactions_count: number;
+  ai_calls_count: number;
+  limits: {
+    max_customers: number;
+    max_transactions_monthly: number;
+    max_ai_calls_monthly: number;
+  };
+}
+
+export interface Reminder {
+  id: string;
+  customer_id: string;
+  customer_name?: string;
+  message: string;
+  channel: 'telegram' | 'sms' | 'whatsapp';
+  status: 'pending' | 'sent' | 'failed';
+  scheduled_time: string;
+  sent_at?: string;
+}
+
+// ==================== API ====================
+
 export const api = {
-  // Auth
+  // ===== AUTH =====
   telegramLogin: () =>
     request<{ token: string }>('/auth/telegram-login', {
       method: 'POST',
       body: JSON.stringify({ initData: getInitData() }),
     }),
 
-  // Profile
+  // ===== PROFILE & SETTINGS =====
   getProfile: () => request<any>('/settings/profile'),
 
-  updateProfile: (data: { full_name?: string; phone?: string; business_name?: string }) =>
+  updateProfile: (data: { full_name?: string; phone?: string; business_name?: string; language?: string }) =>
     request<any>('/settings/preferences', {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
 
-  // Dashboard
+  // ===== DASHBOARD =====
   getDashboard: () => request<DashboardData>('/dashboard'),
 
-  // Customers
-  getCustomers: () => request<Customer[]>('/customers'),
+  getDashboardStats: () => request<DashboardStats>('/dashboard/stats'),
 
-  getCustomerDetail: (id: string) => request<Customer & { transactions?: Transaction[] }>(`/customers/${id}`),
+  getDailyPayments: (days = 30) => request<DailyPayment[]>(`/dashboard/daily-payments?days=${days}`),
+
+  getRecentActivity: (limit = 10) => request<RecentActivity[]>(`/dashboard/recent-activity?limit=${limit}`),
+
+  // ===== CUSTOMERS =====
+  getCustomers: (search?: string) =>
+    request<Customer[]>(`/customers${search ? `?search=${encodeURIComponent(search)}` : ''}`),
+
+  getCustomerDetail: (id: string) =>
+    request<Customer & { transactions?: Transaction[] }>(`/customers/${id}`),
 
   getCustomerTransactions: async (id: string): Promise<Transaction[]> => {
     const detail = await request<Customer & { transactions?: Transaction[] }>(`/customers/${id}`);
     return detail.transactions || [];
   },
 
-  // AI
+  createCustomer: (data: { name: string; phone?: string; email?: string; notes?: string }) =>
+    request<Customer>('/customers', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateCustomer: (id: string, data: { name?: string; phone?: string; email?: string; notes?: string }) =>
+    request<Customer>(`/customers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  deleteCustomer: (id: string) =>
+    request<void>(`/customers/${id}`, { method: 'DELETE' }),
+
+  inviteCustomer: (customerId: string) =>
+    request<{ message: string }>(`/customers/${customerId}/invite`, { method: 'POST' }),
+
+  // ===== TRANSACTIONS (DEBTS & PAYMENTS) =====
+  getTransactions: (params?: { customer_id?: string; type?: string; page?: number; limit?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.customer_id) query.set('customer_id', params.customer_id);
+    if (params?.type) query.set('type', params.type);
+    if (params?.page) query.set('page', params.page.toString());
+    if (params?.limit) query.set('limit', params.limit.toString());
+    const qs = query.toString();
+    return request<Transaction[]>(`/debts${qs ? `?${qs}` : ''}`);
+  },
+
+  createDebt: (data: { customer_id: string; amount: number; description?: string }) =>
+    request<Transaction>('/debts', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  createPayment: (data: { customer_id: string; amount: number; description?: string }) =>
+    request<Transaction>('/debts/payment', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  deleteTransaction: (id: string) =>
+    request<void>(`/debts/${id}`, { method: 'DELETE' }),
+
+  addTransaction: (data: { customer_id: string; type: 'debt' | 'payment'; amount: number; description?: string }) => {
+    if (data.type === 'payment') {
+      return request<Transaction>('/debts/payment', {
+        method: 'POST',
+        body: JSON.stringify({ customer_id: data.customer_id, amount: data.amount, description: data.description }),
+      });
+    }
+    return request<Transaction>('/debts', {
+      method: 'POST',
+      body: JSON.stringify({ customer_id: data.customer_id, amount: data.amount, description: data.description }),
+    });
+  },
+
+  // ===== AI =====
   sendVoice: async (audioBlob: Blob): Promise<VoiceResponse> => {
     const formData = new FormData();
     formData.append('audio', audioBlob, 'voice.webm');
-
-    const initData = getInitData();
-    const headers: HeadersInit = {};
-    if (initData) {
-      headers['Authorization'] = `tma ${initData}`;
-    }
-
-    const response = await fetch(`${API_BASE}/ai/voice`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
-    if (!response.ok) {
-      throw new Error('Ovozni qayta ishlashda xatolik');
-    }
-
-    const json = await response.json();
-    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-      return json.data as VoiceResponse;
-    }
-    return json as VoiceResponse;
+    return uploadFile<VoiceResponse>('/ai/voice', formData);
   },
-
-  // Transactions
-  addTransaction: (data: { customer_id: string; type: 'debt' | 'payment'; amount: number; description?: string }) =>
-    request<Transaction>('/tma/sync', {
-      method: 'POST',
-      body: JSON.stringify({
-        transactions: [{
-          client_id: `tma_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-          action: data.type === 'debt' ? 'create_debt' : 'create_payment',
-          payload: data,
-        }],
-      }),
-    }),
-
-  getInsights: () => request<InsightData>('/ai/financial-insight'),
-
-  getCustomerInsights: () => request<InsightsResponse>('/ai/customer-insights'),
 
   voiceExecute: async (audioBlob: Blob, selectedCustomerId?: string): Promise<VoiceResponse> => {
     const formData = new FormData();
@@ -216,83 +346,26 @@ export const api = {
     if (selectedCustomerId) {
       formData.append('selected_customer_id', selectedCustomerId);
     }
-
-    const initData = getInitData();
-    const headers: HeadersInit = {};
-    if (initData) {
-      headers['Authorization'] = `tma ${initData}`;
-    }
-
-    const response = await fetch(`${API_BASE}/ai/voice-execute`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
-    if (!response.ok) {
-      throw new Error('Ovozni qayta ishlashda xatolik');
-    }
-
-    const json = await response.json();
-    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-      return json.data as VoiceResponse;
-    }
-    return json as VoiceResponse;
+    return uploadFile<VoiceResponse>('/ai/voice-execute', formData);
   },
 
   scanReceipt: async (imageBlob: Blob): Promise<any> => {
     const formData = new FormData();
     formData.append('image', imageBlob, 'receipt.jpg');
-
-    const initData = getInitData();
-    const headers: HeadersInit = {};
-    if (initData) {
-      headers['Authorization'] = `tma ${initData}`;
-    }
-
-    const response = await fetch(`${API_BASE}/ai/scan-receipt`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
-    if (!response.ok) {
-      throw new Error('Rasmni tahlil qilishda xatolik');
-    }
-
-    const json = await response.json();
-    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-      return json.data;
-    }
-    return json;
+    return uploadFile('/ai/scan-receipt', formData);
   },
 
   scanLedger: async (imageBlob: Blob): Promise<any> => {
     const formData = new FormData();
     formData.append('image', imageBlob, 'ledger.jpg');
-
-    const initData = getInitData();
-    const headers: HeadersInit = {};
-    if (initData) {
-      headers['Authorization'] = `tma ${initData}`;
-    }
-
-    const response = await fetch(`${API_BASE}/ai/scan-ledger`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
-    if (!response.ok) {
-      throw new Error('Daftar rasmini tahlil qilishda xatolik');
-    }
-
-    const json = await response.json();
-    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-      return json.data;
-    }
-    return json;
+    return uploadFile('/ai/scan-ledger', formData);
   },
+
+  confirmBatch: (entries: Array<{ customer_id?: string; customer_name: string; amount: number; type: 'debt' | 'payment'; description?: string }>) =>
+    request<Transaction[]>('/ai/batch-confirm', {
+      method: 'POST',
+      body: JSON.stringify({ entries }),
+    }),
 
   chat: (message: string) =>
     request<ChatResponse>('/ai/chat-sync', {
@@ -300,28 +373,89 @@ export const api = {
       body: JSON.stringify({ message }),
     }),
 
-  // Customers - invite
-  inviteCustomer: (customerId: string) =>
-    request<{ message: string }>(`/customers/${customerId}/invite`, { method: 'POST' }),
+  getInsights: () => request<InsightData>('/ai/financial-insight'),
 
-  // Debtor portal link
+  getCustomerInsights: () => request<InsightsResponse>('/ai/customer-insights'),
+
+  generateReminder: (data: { customer_name: string; amount: number; days_overdue?: number }) =>
+    request<{ text: string }>('/ai/generate-reminder', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  // ===== REMINDERS =====
+  getReminders: () => request<Reminder[]>('/reminders'),
+
+  createReminder: (data: { customer_id: string; message: string; channel: 'telegram' | 'sms'; scheduled_time: string }) =>
+    request<Reminder>('/reminders', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  sendReminder: (id: string) =>
+    request<{ message: string }>(`/reminders/${id}/send`, { method: 'POST' }),
+
+  cancelReminder: (id: string) =>
+    request<void>(`/reminders/${id}/cancel`, { method: 'POST' }),
+
+  deleteReminder: (id: string) =>
+    request<void>(`/reminders/${id}`, { method: 'DELETE' }),
+
+  // ===== SUBSCRIPTION =====
+  getPlans: () => request<SubscriptionPlan[]>('/subscription/plans'),
+
+  getMySubscription: () => request<UserSubscription>('/subscription/me'),
+
+  getUsage: () => request<UsageInfo>('/subscription/usage'),
+
+  subscribe: (planId: string) =>
+    request<any>('/subscription/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ plan_id: planId }),
+    }),
+
+  // ===== DEBTOR PORTAL =====
   sendPortalLink: (customerId: string, channel: 'telegram' | 'sms') =>
-    request<{ message: string; data: { link: string } }>(`/debtor/send-link/${customerId}`, {
+    request<{ message: string; link?: string }>(`/debtor/send-link/${customerId}`, {
       method: 'POST',
       body: JSON.stringify({ channel }),
     }),
 
-  // Reputation
-  getMyReputation: () =>
-    request<{ data: ReputationScore }>('/reputation/my-score'),
+  getQrLink: () => request<{ link: string }>('/debtor/qr-link'),
 
-  getMyConsent: () =>
-    request<{ data: ConsentResponse }>('/reputation/consent'),
+  // ===== REPUTATION =====
+  getMyReputation: () => request<ReputationScore>('/reputation/my-score'),
+
+  getMyConsent: () => request<ConsentResponse>('/reputation/consent'),
 
   setConsent: (consent: boolean) =>
-    request<{ data: ConsentResponse }>('/reputation/consent', {
+    request<ConsentResponse>('/reputation/consent', {
       method: 'POST',
       body: JSON.stringify({ consent }),
+    }),
+
+  // ===== EXPORT =====
+  exportTransactions: (format: 'csv' | 'xlsx' = 'csv') => {
+    const url = `${API_BASE}/export/transactions?format=${format}`;
+    const initData = getInitData();
+    return fetch(url, {
+      headers: initData ? { 'Authorization': `tma ${initData}` } : {},
+    }).then(r => r.blob());
+  },
+
+  exportCustomers: (format: 'csv' | 'xlsx' = 'csv') => {
+    const url = `${API_BASE}/export/customers?format=${format}`;
+    const initData = getInitData();
+    return fetch(url, {
+      headers: initData ? { 'Authorization': `tma ${initData}` } : {},
+    }).then(r => r.blob());
+  },
+
+  // ===== NOTIFICATIONS =====
+  registerDevice: (token: string, platform: 'web' | 'android' | 'ios') =>
+    request<void>('/notifications/register-device', {
+      method: 'POST',
+      body: JSON.stringify({ token, platform }),
     }),
 };
 

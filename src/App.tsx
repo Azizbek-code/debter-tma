@@ -6,10 +6,14 @@ import CustomerDetailPage from './pages/CustomerDetailPage';
 import InsightsPage from './pages/InsightsPage';
 import SettingsPage from './pages/SettingsPage';
 import AddTransactionPage from './pages/AddTransactionPage';
+import AddCustomerPage from './pages/AddCustomerPage';
 import AIChatPage from './pages/AIChatPage';
 import ScanPage from './pages/ScanPage';
 import ReputationPage from './pages/ReputationPage';
 import ProfilePage from './pages/ProfilePage';
+import SubscriptionPage from './pages/SubscriptionPage';
+import RemindersPage from './pages/RemindersPage';
+import ExportPage from './pages/ExportPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
@@ -28,6 +32,7 @@ function App() {
         <Route path="/" element={<HomePage onVoiceClick={() => setVoiceModalOpen(true)} />} />
         <Route path="/customers" element={<CustomersPage />} />
         <Route path="/customers/:id" element={<CustomerDetailPage />} />
+        <Route path="/add-customer" element={<AddCustomerPage />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/add" element={<AddTransactionPage />} />
@@ -35,6 +40,9 @@ function App() {
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/reputation" element={<ReputationPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/subscription" element={<SubscriptionPage />} />
+        <Route path="/reminders" element={<RemindersPage />} />
+        <Route path="/export" element={<ExportPage />} />
       </Routes>
       <BottomNav />
       <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />

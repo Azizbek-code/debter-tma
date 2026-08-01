@@ -19,8 +19,8 @@ export default function ReputationPage() {
         api.getMyConsent(),
         api.getMyReputation(),
       ]);
-      setConsent(consentRes.data.consent_given);
-      setScore(scoreRes.data);
+      setConsent(consentRes.consent_given);
+      setScore(scoreRes);
     } catch {
       setConsent(false);
     } finally {
@@ -33,9 +33,9 @@ export default function ReputationPage() {
     setToggling(true);
     try {
       const res = await api.setConsent(!consent);
-      setConsent(res.data.consent_given);
+      setConsent(res.consent_given);
       const scoreRes = await api.getMyReputation();
-      setScore(scoreRes.data);
+      setScore(scoreRes);
     } catch {
       // ignore
     } finally {

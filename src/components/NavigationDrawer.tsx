@@ -81,6 +81,30 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
             </div>
           </button>
 
+          <button onClick={() => handleNav('/reminders')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
+            <span className="material-symbols-outlined text-text-hint text-[22px]">notifications</span>
+            <div>
+              <p className="font-medium text-[15px] text-text-primary dark:text-white">Eslatmalar</p>
+              <p className="text-[12px] text-text-hint">Qarzdorlarga eslatma</p>
+            </div>
+          </button>
+
+          <button onClick={() => handleNav('/subscription')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
+            <span className="material-symbols-outlined text-text-hint text-[22px]">workspace_premium</span>
+            <div>
+              <p className="font-medium text-[15px] text-text-primary dark:text-white">Obuna</p>
+              <p className="text-[12px] text-text-hint">Reja va limitlar</p>
+            </div>
+          </button>
+
+          <button onClick={() => handleNav('/export')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
+            <span className="material-symbols-outlined text-text-hint text-[22px]">download</span>
+            <div>
+              <p className="font-medium text-[15px] text-text-primary dark:text-white">Eksport</p>
+              <p className="text-[12px] text-text-hint">Ma'lumotlarni yuklab olish</p>
+            </div>
+          </button>
+
           <div className="border-t border-border dark:border-dark-border my-2 mx-2" />
 
           <button onClick={() => handleNav('/profile')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
