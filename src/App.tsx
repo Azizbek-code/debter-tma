@@ -17,11 +17,9 @@ import ExportPage from './pages/ExportPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
-import VoiceRecordModal from './components/VoiceRecordModal';
 
 function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [voiceModalOpen, setVoiceModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-surface-bg dark:bg-dark-bg text-text-primary dark:text-white pb-20">
@@ -29,7 +27,7 @@ function App() {
         onMenuClick={() => setDrawerOpen(true)}
       />
       <Routes>
-        <Route path="/" element={<HomePage onVoiceClick={() => setVoiceModalOpen(true)} />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/customers" element={<CustomersPage />} />
         <Route path="/customers/:id" element={<CustomerDetailPage />} />
         <Route path="/add-customer" element={<AddCustomerPage />} />
@@ -46,7 +44,6 @@ function App() {
       </Routes>
       <BottomNav />
       <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-      <VoiceRecordModal open={voiceModalOpen} onClose={() => setVoiceModalOpen(false)} />
     </div>
   );
 }
