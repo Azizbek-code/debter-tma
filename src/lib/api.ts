@@ -37,7 +37,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     throw new Error(error.message || `HTTP ${response.status}`);
   }
 
-  return response.json();
+  const json = await response.json();
+
+  // Backend wraps responses in {success, data, meta} — unwrap if present
+  if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+    return json.data as T;
+  }
+
+  return json as T;
 }
 
 export interface DashboardData {
@@ -78,12 +85,6 @@ export interface VoiceCandidate {
 }
 
 export interface VoiceResponse {
-  text: string;
-  action?: string;
-  customer?: string;
-  amount?: number;
-  success: boolean;
-  message?: string;
   transcription?: string;
   extracted?: {
     customer_name?: string;
@@ -148,9 +149,12 @@ export const api = {
   // Customers
   getCustomers: () => request<Customer[]>('/customers'),
 
-  getCustomerDetail: (id: string) => request<Customer>(`/customers/${id}`),
+  getCustomerDetail: (id: string) => request<Customer & { transactions?: Transaction[] }>(`/customers/${id}`),
 
-  getCustomerTransactions: (id: string) => request<Transaction[]>(`/customers/${id}/transactions`),
+  getCustomerTransactions: async (id: string): Promise<Transaction[]> => {
+    const detail = await request<Customer & { transactions?: Transaction[] }>(`/customers/${id}`);
+    return detail.transactions || [];
+  },
 
   // AI
   sendVoice: async (audioBlob: Blob): Promise<VoiceResponse> => {
@@ -173,7 +177,11 @@ export const api = {
       throw new Error('Ovozni qayta ishlashda xatolik');
     }
 
-    return response.json();
+    const json = await response.json();
+    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+      return json.data as VoiceResponse;
+    }
+    return json as VoiceResponse;
   },
 
   // Transactions
@@ -216,11 +224,69 @@ export const api = {
       throw new Error('Ovozni qayta ishlashda xatolik');
     }
 
-    return response.json();
+    const json = await response.json();
+    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+      return json.data as VoiceResponse;
+    }
+    return json as VoiceResponse;
+  },
+
+  scanReceipt: async (imageBlob: Blob): Promise<any> => {
+    const formData = new FormData();
+    formData.append('image', imageBlob, 'receipt.jpg');
+
+    const initData = getInitData();
+    const headers: HeadersInit = {};
+    if (initData) {
+      headers['Authorization'] = `tma ${initData}`;
+    }
+
+    const response = await fetch(`${API_BASE}/ai/scan-receipt`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new Error('Rasmni tahlil qilishda xatolik');
+    }
+
+    const json = await response.json();
+    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+      return json.data;
+    }
+    return json;
+  },
+
+  scanLedger: async (imageBlob: Blob): Promise<any> => {
+    const formData = new FormData();
+    formData.append('image', imageBlob, 'ledger.jpg');
+
+    const initData = getInitData();
+    const headers: HeadersInit = {};
+    if (initData) {
+      headers['Authorization'] = `tma ${initData}`;
+    }
+
+    const response = await fetch(`${API_BASE}/ai/scan-ledger`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new Error('Daftar rasmini tahlil qilishda xatolik');
+    }
+
+    const json = await response.json();
+    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+      return json.data;
+    }
+    return json;
   },
 
   chat: (message: string) =>
-    request<ChatResponse>('/ai/chat', {
+    request<ChatResponse>('/ai/chat-sync', {
       method: 'POST',
       body: JSON.stringify({ message }),
     }),

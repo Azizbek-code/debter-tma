@@ -57,10 +57,15 @@ function VoiceButton({ onResult }: VoiceButtonProps) {
   async function sendAudio(audioBlob: Blob) {
     try {
       const result = await api.sendVoice(audioBlob);
-      if (result.success) {
-        onResult(result.message || result.text || "Buyruq qabul qilindi");
+      if (result.extracted) {
+        const ext = result.extracted;
+        const parts: string[] = [];
+        if (ext.customer_name) parts.push(ext.customer_name);
+        if (ext.amount) parts.push(`${ext.amount} so'm`);
+        if (ext.type) parts.push(ext.type === 'payment' ? "to'lov" : 'qarz');
+        onResult(parts.length > 0 ? parts.join(' - ') : (result.transcription || "Buyruq qabul qilindi"));
       } else {
-        onResult(result.message || "Xatolik yuz berdi");
+        onResult(result.transcription || "Xatolik yuz berdi");
         hapticNotification('error');
       }
     } catch {

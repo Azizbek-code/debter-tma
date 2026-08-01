@@ -71,8 +71,8 @@ function VoiceRecordModal({ open, onClose }: VoiceRecordModalProps) {
   async function processAudio(audioBlob: Blob) {
     try {
       const res = await api.sendVoice(audioBlob);
-      if (res.success && res.extracted) {
-        setTranscript(res.transcription || res.text || '');
+      if (res.extracted) {
+        setTranscript(res.transcription || '');
 
         const extracted = res.extracted;
         setResult({
@@ -91,7 +91,7 @@ function VoiceRecordModal({ open, onClose }: VoiceRecordModalProps) {
         }
         hapticNotification('success');
       } else {
-        setTranscript(res.text || res.message || "Xatolik yuz berdi");
+        setTranscript(res.transcription || "Xatolik yuz berdi");
         setStep('result');
       }
     } catch {
