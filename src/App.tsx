@@ -14,6 +14,7 @@ import ProfilePage from './pages/ProfilePage';
 import SubscriptionPage from './pages/SubscriptionPage';
 import RemindersPage from './pages/RemindersPage';
 import ExportPage from './pages/ExportPage';
+import OnboardingPage from './pages/OnboardingPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
@@ -23,6 +24,7 @@ const TAB_ROOTS = ['/', '/scan', '/customers', '/ai', '/insights'];
 
 function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('onboarding_done'));
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -41,6 +43,10 @@ function App() {
     showBackButton(goBack);
     return () => hideBackButton();
   }, [isTabRoot, navigate]);
+
+  if (showOnboarding) {
+    return <OnboardingPage onComplete={() => setShowOnboarding(false)} />;
+  }
 
   return (
     <div className="min-h-screen bg-surface-bg dark:bg-dark-bg text-text-primary dark:text-white pb-20">
