@@ -60,6 +60,8 @@ function CustomerDetailPage() {
 
   const [notifying, setNotifying] = useState(false);
   const [notifySuccess, setNotifySuccess] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
 
   async function handleNotify() {
     if (!id) return;
@@ -82,6 +84,30 @@ function CustomerDetailPage() {
       }
     } finally {
       setNotifying(false);
+    }
+  }
+
+  async function handleSendDebtLink() {
+    if (!id) return;
+    setSendingLink(true);
+    setLinkSent(false);
+    try {
+      await api.sendPortalLink(id, 'telegram');
+      hapticNotification('success');
+      setLinkSent(true);
+      setTimeout(() => setLinkSent(false), 4000);
+    } catch {
+      try {
+        await api.sendPortalLink(id, 'sms');
+        hapticNotification('success');
+        setLinkSent(true);
+        setTimeout(() => setLinkSent(false), 4000);
+      } catch (err: any) {
+        hapticNotification('error');
+        alert(err.message || "Link yuborishda xatolik");
+      }
+    } finally {
+      setSendingLink(false);
     }
   }
 
@@ -269,31 +295,31 @@ function CustomerDetailPage() {
       </section>
 
       {/* Action Buttons */}
-      <section className="grid grid-cols-3 gap-2 mb-6">
+      <section className="grid grid-cols-4 gap-2 mb-6">
         <button
           onClick={() => navigate(`/add?customer=${id}&type=debt`)}
-          className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
+          className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
         >
           <div className="w-10 h-10 rounded-full bg-error-bg flex items-center justify-center">
             <span className="material-symbols-outlined text-error text-lg">add</span>
           </div>
-          <span className="text-[11px] font-medium text-text-secondary">{t('customerDetail.addDebt')}</span>
+          <span className="text-[10px] font-medium text-text-secondary">{t('customerDetail.addDebt')}</span>
         </button>
 
         <button
           onClick={() => navigate(`/add?customer=${id}&type=payment`)}
-          className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
+          className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
         >
           <div className="w-10 h-10 rounded-full bg-success-bg flex items-center justify-center">
             <span className="material-symbols-outlined text-success text-lg">payments</span>
           </div>
-          <span className="text-[11px] font-medium text-text-secondary">{t('customerDetail.payment')}</span>
+          <span className="text-[10px] font-medium text-text-secondary">{t('customerDetail.payment')}</span>
         </button>
 
         <button
           onClick={handleNotify}
           disabled={notifying}
-          className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
+          className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
         >
           <div className={`w-10 h-10 rounded-full flex items-center justify-center ${notifySuccess ? 'bg-success-bg' : 'bg-primary-50'}`}>
             {notifying ? (
@@ -301,11 +327,30 @@ function CustomerDetailPage() {
             ) : notifySuccess ? (
               <span className="material-symbols-outlined text-success text-lg">check</span>
             ) : (
-              <span className="material-symbols-outlined text-primary text-lg">send</span>
+              <span className="material-symbols-outlined text-primary text-lg">notifications</span>
             )}
           </div>
-          <span className="text-[11px] font-medium text-text-secondary">
-            {notifySuccess ? 'Yuborildi!' : t('customerDetail.reminder')}
+          <span className="text-[10px] font-medium text-text-secondary">
+            {notifySuccess ? 'Yuborildi!' : 'Eslatma'}
+          </span>
+        </button>
+
+        <button
+          onClick={handleSendDebtLink}
+          disabled={sendingLink}
+          className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
+        >
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${linkSent ? 'bg-success-bg' : 'bg-violet-50 dark:bg-violet-900/20'}`}>
+            {sendingLink ? (
+              <span className="material-symbols-outlined text-violet-500 text-lg animate-spin">sync</span>
+            ) : linkSent ? (
+              <span className="material-symbols-outlined text-success text-lg">check</span>
+            ) : (
+              <span className="material-symbols-outlined text-violet-500 text-lg">link</span>
+            )}
+          </div>
+          <span className="text-[10px] font-medium text-text-secondary">
+            {linkSent ? 'Yuborildi!' : 'Qarz link'}
           </span>
         </button>
       </section>
