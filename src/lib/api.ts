@@ -22,6 +22,13 @@ function getCacheItem<T>(key: string): T | null {
   }
 }
 
+function invalidateCache(pattern: string): void {
+  try {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREFIX + pattern));
+    keys.forEach(k => localStorage.removeItem(k));
+  } catch { /* ignore */ }
+}
+
 function getInitData(): string {
   try {
     return window.Telegram?.WebApp?.initData || '';
@@ -81,7 +88,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
       result = json as T;
     }
 
-    if (isGet) setCacheItem(cacheKey, result);
+    if (isGet) {
+      setCacheItem(cacheKey, result);
+    } else {
+      invalidateCache(endpoint);
+      const basePath = endpoint.replace(/\/[^/]+$/, '');
+      if (basePath) invalidateCache(basePath);
+    }
     return result;
   } catch (err) {
     if (isGet) {
@@ -525,5 +538,16 @@ export const api = {
       body: JSON.stringify({ token, platform }),
     }),
 };
+
+// === DEBUG UTILITIES ===
+export function clearAllCache(): void {
+  try {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREFIX));
+    keys.forEach(k => localStorage.removeItem(k));
+    console.log('[API] Cleared', keys.length, 'cache entries');
+  } catch (err) {
+    console.error('[API] Failed to clear cache:', err);
+  }
+}
 
 export default api;

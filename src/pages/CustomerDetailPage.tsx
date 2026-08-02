@@ -89,22 +89,29 @@ function CustomerDetailPage() {
 
   async function handleSendDebtLink() {
     if (!id) return;
+    console.log('[handleSendDebtLink] Starting, customerId:', id);
     setSendingLink(true);
     setLinkSent(false);
     try {
-      await api.sendPortalLink(id, 'telegram');
+      console.log('[handleSendDebtLink] Trying Telegram...');
+      const result = await api.sendPortalLink(id, 'telegram');
+      console.log('[handleSendDebtLink] Telegram success:', result);
       hapticNotification('success');
       setLinkSent(true);
       setTimeout(() => setLinkSent(false), 4000);
-    } catch {
+    } catch (telegramErr: any) {
+      console.log('[handleSendDebtLink] Telegram failed:', telegramErr.message);
       try {
-        await api.sendPortalLink(id, 'sms');
+        console.log('[handleSendDebtLink] Trying SMS...');
+        const smsResult = await api.sendPortalLink(id, 'sms');
+        console.log('[handleSendDebtLink] SMS success:', smsResult);
         hapticNotification('success');
         setLinkSent(true);
         setTimeout(() => setLinkSent(false), 4000);
-      } catch (err: any) {
+      } catch (smsErr: any) {
+        console.log('[handleSendDebtLink] SMS failed:', smsErr.message);
         hapticNotification('error');
-        alert(err.message || "Link yuborishda xatolik");
+        alert(smsErr.message || "Link yuborishda xatolik");
       }
     } finally {
       setSendingLink(false);
@@ -137,9 +144,30 @@ function CustomerDetailPage() {
       setCustomer(updated);
       setEditing(false);
       hapticNotification('success');
+      loadData(id);
     } catch (err: any) {
       setSaveError(err?.message || "Saqlashda xatolik yuz berdi. Qaytadan urinib ko'ring.");
       hapticNotification('error');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const [addingPhone, setAddingPhone] = useState(false);
+  const [newPhone, setNewPhone] = useState('');
+
+  async function handleQuickAddPhone() {
+    if (!id || !newPhone.trim()) return;
+    setSaving(true);
+    try {
+      const updated = await api.updateCustomer(id, { phone: newPhone.trim() });
+      setCustomer(updated);
+      setAddingPhone(false);
+      setNewPhone('');
+      hapticNotification('success');
+    } catch (err: any) {
+      hapticNotification('error');
+      alert(err?.message || 'Xatolik');
     } finally {
       setSaving(false);
     }
@@ -187,9 +215,17 @@ function CustomerDetailPage() {
               </div>
               <div className="flex-1">
                 <h1 className="font-bold text-xl text-text-primary dark:text-white">{customer.name}</h1>
-                {customer.phone && (
+                {customer.phone ? (
                   <p className="text-[14px] text-text-hint mt-0.5">{formatPhoneDisplay(customer.phone)}</p>
-                )}
+                ) : !addingPhone ? (
+                  <button
+                    onClick={() => setAddingPhone(true)}
+                    className="text-[13px] text-primary mt-0.5 flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-sm">add</span>
+                    Raqam qo'shish
+                  </button>
+                ) : null}
                 {customer.notes && (
                   <p className="text-[13px] text-text-hint mt-1 line-clamp-2">{customer.notes}</p>
                 )}
@@ -202,6 +238,32 @@ function CustomerDetailPage() {
                 <span className="material-symbols-outlined text-primary text-xl">edit</span>
               </button>
             </div>
+            {addingPhone && (
+              <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/30 dark:border-dark-border/30">
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(formatPhoneInput(e.target.value))}
+                  placeholder="+998 90 123 45 67"
+                  className="flex-1 h-10 px-3 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  autoFocus
+                />
+                <button
+                  onClick={handleQuickAddPhone}
+                  disabled={saving || !newPhone.trim()}
+                  className="h-10 px-4 bg-primary text-white rounded-xl text-[13px] font-medium disabled:opacity-50 active:scale-[0.97] transition-transform"
+                >
+                  {saving ? '...' : 'Saqlash'}
+                </button>
+                <button
+                  onClick={() => { setAddingPhone(false); setNewPhone(''); }}
+                  className="h-10 w-10 flex items-center justify-center text-text-hint"
+                >
+                  <span className="material-symbols-outlined text-lg">close</span>
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <div className="space-y-4">

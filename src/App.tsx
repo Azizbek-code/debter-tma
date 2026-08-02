@@ -15,6 +15,7 @@ import SubscriptionPage from './pages/SubscriptionPage';
 import RemindersPage from './pages/RemindersPage';
 import ExportPage from './pages/ExportPage';
 import OnboardingPage from './pages/OnboardingPage';
+import DebugPage from './pages/DebugPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
@@ -93,6 +94,7 @@ function App() {
           <Route path="/subscription" element={<SubscriptionPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
           <Route path="/export" element={<ExportPage />} />
+          <Route path="/debug" element={<DebugPage />} />
         </Routes>
       </div>
       <BottomNav />
