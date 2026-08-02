@@ -77,22 +77,24 @@ function App() {
       <Header
         onMenuClick={() => setDrawerOpen(true)}
       />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/customers" element={<CustomersPage />} />
-        <Route path="/customers/:id" element={<CustomerDetailPage />} />
-        <Route path="/add-customer" element={<AddCustomerPage />} />
-        <Route path="/insights" element={<InsightsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/add" element={<AddTransactionPage />} />
-        <Route path="/ai" element={<AIChatPage />} />
-        <Route path="/scan" element={<ScanPage />} />
-        <Route path="/reputation" element={<ReputationPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/subscription" element={<SubscriptionPage />} />
-        <Route path="/reminders" element={<RemindersPage />} />
-        <Route path="/export" element={<ExportPage />} />
-      </Routes>
+      <div key={location.pathname} className="page-transition">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/customers/:id" element={<CustomerDetailPage />} />
+          <Route path="/add-customer" element={<AddCustomerPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/add" element={<AddTransactionPage />} />
+          <Route path="/ai" element={<AIChatPage />} />
+          <Route path="/scan" element={<ScanPage />} />
+          <Route path="/reputation" element={<ReputationPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/subscription" element={<SubscriptionPage />} />
+          <Route path="/reminders" element={<RemindersPage />} />
+          <Route path="/export" element={<ExportPage />} />
+        </Routes>
+      </div>
       <BottomNav />
       <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </div>

@@ -223,7 +223,7 @@ function HomePage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="px-5 pt-6 pb-28 space-y-6">
+    <div className="px-5 pt-6 pb-28 space-y-5">
       {/* Pending Sync Banner */}
       {pendingCount > 0 && (
         <div className="bg-error-bg rounded-2xl px-4 py-3 flex items-center justify-between animate-fade-in">
