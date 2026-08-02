@@ -501,6 +501,15 @@ export const api = {
       body: JSON.stringify({ channel }),
     }),
 
+  generatePortalLink: (customerId: string) =>
+    request<{ token: string; link: string; expires_at: string }>(
+      `/debtor/tokens/${customerId}`,
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }
+    ),
+
   getQrLink: () => request<{ link: string }>('/debtor/qr-link'),
 
   // ===== REPUTATION =====

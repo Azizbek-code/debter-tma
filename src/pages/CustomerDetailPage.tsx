@@ -62,6 +62,24 @@ function CustomerDetailPage() {
   const [notifySuccess, setNotifySuccess] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  async function copyText(text: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (!ok) throw new Error('Nusxalash muvaffaqiyatsiz');
+    }
+  }
 
   async function handleNotify() {
     if (!id) return;
@@ -88,10 +106,11 @@ function CustomerDetailPage() {
   }
 
   async function handleSendDebtLink() {
-    if (!id) return;
+    if (!id || !customer) return;
     console.log('[handleSendDebtLink] Starting, customerId:', id);
     setSendingLink(true);
     setLinkSent(false);
+    setLinkCopied(false);
     try {
       console.log('[handleSendDebtLink] Trying Telegram...');
       const result = await api.sendPortalLink(id, 'telegram');
@@ -102,16 +121,20 @@ function CustomerDetailPage() {
     } catch (telegramErr: any) {
       console.log('[handleSendDebtLink] Telegram failed:', telegramErr.message);
       try {
-        console.log('[handleSendDebtLink] Trying SMS...');
-        const smsResult = await api.sendPortalLink(id, 'sms');
-        console.log('[handleSendDebtLink] SMS success:', smsResult);
+        const generated = await api.generatePortalLink(id);
+        const message =
+          `Assalomu alaykum, ${customer.name}!\n\n` +
+          `Sizning shaxsiy qarz portalingiz:\n${generated.link}\n\n` +
+          `Bu link orqali qarzlaringizni ko'rish va to'lash mumkin.`;
+        await copyText(message);
+        console.log('[handleSendDebtLink] Link + message copied');
         hapticNotification('success');
-        setLinkSent(true);
-        setTimeout(() => setLinkSent(false), 4000);
-      } catch (smsErr: any) {
-        console.log('[handleSendDebtLink] SMS failed:', smsErr.message);
+        setLinkCopied(true);
+        setTimeout(() => setLinkCopied(false), 5000);
+      } catch (copyErr: any) {
+        console.log('[handleSendDebtLink] Copy failed:', copyErr.message);
         hapticNotification('error');
-        alert(smsErr.message || "Link yuborishda xatolik");
+        alert(copyErr.message || "Link yaratishda xatolik");
       }
     } finally {
       setSendingLink(false);
@@ -402,17 +425,17 @@ function CustomerDetailPage() {
           disabled={sendingLink}
           className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
         >
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${linkSent ? 'bg-success-bg' : 'bg-violet-50 dark:bg-violet-900/20'}`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${(linkSent || linkCopied) ? 'bg-success-bg' : 'bg-violet-50 dark:bg-violet-900/20'}`}>
             {sendingLink ? (
               <span className="material-symbols-outlined text-violet-500 text-lg animate-spin">sync</span>
-            ) : linkSent ? (
+            ) : (linkSent || linkCopied) ? (
               <span className="material-symbols-outlined text-success text-lg">check</span>
             ) : (
               <span className="material-symbols-outlined text-violet-500 text-lg">link</span>
             )}
           </div>
           <span className="text-[10px] font-medium text-text-secondary">
-            {linkSent ? 'Yuborildi!' : 'Qarz link'}
+            {linkSent ? 'Yuborildi!' : linkCopied ? 'Nusxalandi!' : 'Qarz link'}
           </span>
         </button>
       </section>
