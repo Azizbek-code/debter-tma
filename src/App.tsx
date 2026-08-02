@@ -24,11 +24,34 @@ const TAB_ROOTS = ['/', '/scan', '/customers', '/ai', '/insights'];
 
 function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('onboarding_done'));
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [checkingUser, setCheckingUser] = useState(true);
   const location = useLocation();
   const navigate = useNavigate();
 
   const isTabRoot = TAB_ROOTS.includes(location.pathname);
+
+  useEffect(() => {
+    if (localStorage.getItem('onboarding_done')) {
+      setCheckingUser(false);
+      return;
+    }
+    // Check if user is new (no customers yet)
+    import('./lib/api').then(({ api }) => {
+      api.getDashboard()
+        .then((data) => {
+          if (data.customer_count > 0) {
+            localStorage.setItem('onboarding_done', '1');
+          } else {
+            setShowOnboarding(true);
+          }
+        })
+        .catch(() => {
+          setShowOnboarding(true);
+        })
+        .finally(() => setCheckingUser(false));
+    });
+  }, []);
 
   useEffect(() => {
     if (isTabRoot) {
@@ -43,6 +66,8 @@ function App() {
     showBackButton(goBack);
     return () => hideBackButton();
   }, [isTabRoot, navigate]);
+
+  if (checkingUser) return null;
 
   if (showOnboarding) {
     return <OnboardingPage onComplete={() => setShowOnboarding(false)} />;
