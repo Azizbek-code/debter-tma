@@ -240,9 +240,14 @@ function HomePage() {
       )}
 
       {/* Greeting */}
-      <div>
-        <p className="text-[15px] text-text-hint">{t('home.greeting', { name: getUserName() })}</p>
-        <p className="text-[13px] text-text-hint mt-0.5">{t('home.debtStatus')}</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[17px] font-semibold text-text-primary dark:text-white">{t('home.greeting', { name: getUserName() })}</p>
+          <p className="text-[13px] text-text-hint mt-0.5">{t('home.debtStatus')}</p>
+        </div>
+        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+          <span className="material-symbols-outlined text-primary text-xl fill-1">person</span>
+        </div>
       </div>
 
       {/* Main Balance Card */}
@@ -270,48 +275,52 @@ function HomePage() {
       </section>
 
       {/* Voice Button — Single Tap Toggle */}
-      <section className="flex flex-col items-center py-5">
-        <div className="relative">
-          {voiceStep === 'recording' && (
-            <>
-              <div className="absolute inset-0 w-[104px] h-[104px] -m-3 rounded-full bg-error/20 animate-ping" />
-              <div className="absolute inset-0 w-[104px] h-[104px] -m-3 rounded-full bg-error/10 animate-pulse" />
-            </>
-          )}
-          {voiceStep === 'idle' && (
-            <div className="absolute inset-0 bg-primary/8 rounded-full w-[88px] h-[88px] -m-2 animate-pulse" />
-          )}
-          <button
-            onClick={handleMicPress}
-            disabled={voiceStep === 'processing'}
-            className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center shadow-button active:scale-[0.95] transition-all ${
-              voiceStep === 'recording'
-                ? 'bg-error scale-110'
-                : voiceStep === 'processing'
-                ? 'bg-gray-400 dark:bg-gray-600'
-                : 'bg-primary'
-            }`}
-          >
-            {voiceStep === 'processing' ? (
-              <span className="material-symbols-outlined text-white text-3xl animate-spin">sync</span>
-            ) : voiceStep === 'recording' ? (
-              <span className="material-symbols-outlined text-white text-3xl">stop</span>
-            ) : (
-              <span className="material-symbols-outlined text-white text-3xl fill-1">mic</span>
+      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            {voiceStep === 'recording' && (
+              <>
+                <div className="absolute inset-0 w-[72px] h-[72px] -m-2 rounded-full bg-error/20 animate-ping" />
+                <div className="absolute inset-0 w-[72px] h-[72px] -m-2 rounded-full bg-error/10 animate-pulse" />
+              </>
             )}
-          </button>
+            {voiceStep === 'idle' && (
+              <div className="absolute inset-0 bg-primary/10 rounded-full w-[64px] h-[64px] -m-1 animate-pulse" />
+            )}
+            <button
+              onClick={handleMicPress}
+              disabled={voiceStep === 'processing'}
+              className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center shadow-button active:scale-[0.95] transition-all ${
+                voiceStep === 'recording'
+                  ? 'bg-error scale-110'
+                  : voiceStep === 'processing'
+                  ? 'bg-gray-400 dark:bg-gray-600'
+                  : 'bg-primary'
+              }`}
+            >
+              {voiceStep === 'processing' ? (
+                <span className="material-symbols-outlined text-white text-2xl animate-spin">sync</span>
+              ) : voiceStep === 'recording' ? (
+                <span className="material-symbols-outlined text-white text-2xl">stop</span>
+              ) : (
+                <span className="material-symbols-outlined text-white text-2xl fill-1">mic</span>
+              )}
+            </button>
+          </div>
+          <div className="flex-1">
+            <p className="text-[15px] font-semibold text-text-primary dark:text-white">
+              {voiceStep === 'recording'
+                ? "Gapiring... Bosib to'xtating"
+                : voiceStep === 'processing'
+                ? "Qayta ishlanmoqda..."
+                : t('home.voiceInput')}
+            </p>
+            <p className="text-[13px] text-text-hint mt-0.5">
+              {voiceStep === 'idle' && t('home.voiceHint')}
+              {voiceStep === 'recording' && "Misol: \"Anvardan 50 ming qarz\""}
+            </p>
+          </div>
         </div>
-        <p className="text-[15px] font-semibold text-text-primary dark:text-white mt-4">
-          {voiceStep === 'recording'
-            ? "Gapiring... Bosib to'xtating"
-            : voiceStep === 'processing'
-            ? "Qayta ishlanmoqda..."
-            : t('home.voiceInput')}
-        </p>
-        <p className="text-[13px] text-text-hint mt-0.5">
-          {voiceStep === 'idle' && t('home.voiceHint')}
-          {voiceStep === 'recording' && "Misol: \"Anvardan 50 ming qarz\""}
-        </p>
       </section>
 
       {/* Voice Result — Editable Confirmation */}
@@ -505,15 +514,28 @@ function HomePage() {
         <div>
           {dashboard && dashboard.today_transactions === 0 ? (
             <div className="bg-white dark:bg-dark-card rounded-2xl p-8 text-center shadow-card">
-              <span className="material-symbols-outlined text-text-hint/50 text-3xl">receipt_long</span>
-              <p className="text-[14px] text-text-hint mt-2">{t('home.noActionsToday')}</p>
+              <div className="w-14 h-14 rounded-full bg-surface-card dark:bg-dark-input mx-auto flex items-center justify-center mb-3">
+                <span className="material-symbols-outlined text-text-hint/50 text-2xl">receipt_long</span>
+              </div>
+              <p className="text-[14px] text-text-hint">{t('home.noActionsToday')}</p>
+              <p className="text-[12px] text-text-hint/70 mt-1">Tranzaksiya qo'shish uchun + tugmasini bosing</p>
             </div>
           ) : (
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 text-center shadow-card">
-              <p className="font-bold text-[28px] text-primary tabular-nums animate-count-up">
-                {dashboard?.today_transactions ?? 0}
-              </p>
-              <p className="text-[13px] text-text-hint mt-1">{t('home.todayActions')}</p>
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <span className="material-symbols-outlined text-primary text-xl fill-1">trending_up</span>
+                  </div>
+                  <div>
+                    <p className="text-[13px] text-text-hint">{t('home.todayActions')}</p>
+                    <p className="font-bold text-[24px] text-primary tabular-nums animate-count-up">
+                      {dashboard?.today_transactions ?? 0}
+                    </p>
+                  </div>
+                </div>
+                <span className="material-symbols-outlined text-text-hint/30 text-2xl">chevron_right</span>
+              </div>
             </div>
           )}
         </div>

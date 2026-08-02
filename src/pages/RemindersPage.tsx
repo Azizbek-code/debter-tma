@@ -232,9 +232,20 @@ function RemindersPage() {
       {/* Reminders List */}
       {reminders.length === 0 && !showForm ? (
         <div className="bg-white dark:bg-dark-card rounded-2xl p-10 text-center shadow-card">
-          <span className="material-symbols-outlined text-text-hint/40 text-4xl">notifications_none</span>
-          <p className="text-[14px] text-text-hint mt-3">Eslatmalar yo'q</p>
-          <p className="text-[12px] text-text-hint mt-1">Mijozlarga qarzdorlik haqida eslatma yuboring</p>
+          <div className="w-16 h-16 rounded-full bg-primary/10 mx-auto flex items-center justify-center mb-4">
+            <span className="material-symbols-outlined text-primary text-3xl">notifications_none</span>
+          </div>
+          <p className="text-[16px] font-medium text-text-primary dark:text-white">Eslatmalar yo'q</p>
+          <p className="text-[13px] text-text-hint mt-2 max-w-[240px] mx-auto leading-relaxed">
+            Mijozlarga qarzdorlik haqida eslatma yuboring — Telegram yoki SMS orqali
+          </p>
+          <button
+            onClick={() => setShowForm(true)}
+            className="mt-5 px-6 py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform inline-flex items-center gap-2"
+          >
+            <span className="material-symbols-outlined text-lg">add</span>
+            Birinchi eslatma
+          </button>
         </div>
       ) : (
         <div className="space-y-2">

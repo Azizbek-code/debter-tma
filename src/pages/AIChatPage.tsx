@@ -46,16 +46,16 @@ function AIChatPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)]">
-      {/* AI Banner */}
+      {/* AI Welcome */}
       {messages.length === 0 && (
         <div className="px-5 pt-5 pb-2">
-          <div className="bg-primary-50 dark:bg-primary/10 rounded-2xl p-4 flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-white text-xl fill-1">smart_toy</span>
+          <div className="bg-gradient-to-br from-primary/15 to-primary/5 dark:from-primary/20 dark:to-primary/5 border border-primary/20 rounded-2xl p-5 flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shrink-0 shadow-button">
+              <span className="material-symbols-outlined text-white text-2xl fill-1">smart_toy</span>
             </div>
             <div>
-              <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('aiChat.title')}</h3>
-              <p className="text-[13px] text-text-hint mt-0.5">{t('aiChat.subtitle')}</p>
+              <h3 className="font-bold text-[17px] text-text-primary dark:text-white">{t('aiChat.title')}</h3>
+              <p className="text-[13px] text-text-hint mt-1 leading-relaxed">{t('aiChat.subtitle')}</p>
             </div>
           </div>
         </div>
@@ -104,12 +104,13 @@ function AIChatPage() {
       {/* Quick Prompts */}
       {messages.length === 0 && (
         <div className="px-5 pb-2">
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <p className="text-[12px] text-text-hint font-medium uppercase tracking-wider mb-2">Tezkor savollar</p>
+          <div className="grid grid-cols-2 gap-2">
             {quickPrompts.map((prompt, idx) => (
               <button
                 key={idx}
                 onClick={() => { setInput(prompt); }}
-                className="flex-shrink-0 px-4 py-2 bg-white dark:bg-dark-card rounded-full text-[13px] font-medium text-primary shadow-card active:scale-[0.97] transition-transform"
+                className="px-3 py-3 bg-white dark:bg-dark-card rounded-xl text-[13px] font-medium text-text-primary dark:text-white text-left shadow-card border border-border/20 dark:border-dark-border/20 active:scale-[0.97] transition-transform leading-snug"
               >
                 {prompt}
               </button>

@@ -78,17 +78,17 @@ function CustomersPage() {
 
       {/* Stats Chips */}
       <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
-        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('customers.total')}</p>
-          <p className="font-bold text-[15px] text-primary tabular-nums">{customers.length}</p>
+        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card border border-border/20 dark:border-dark-border/20">
+          <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('customers.total')}</p>
+          <p className="font-bold text-[16px] text-primary tabular-nums mt-0.5">{customers.length}</p>
         </div>
-        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('customers.active')}</p>
-          <p className="font-bold text-[15px] text-error tabular-nums">{activeCount}</p>
+        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card border border-border/20 dark:border-dark-border/20">
+          <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('customers.active')}</p>
+          <p className="font-bold text-[16px] text-error tabular-nums mt-0.5">{activeCount}</p>
         </div>
-        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('customers.totalDebt')}</p>
-          <p className="font-bold text-[15px] text-text-primary dark:text-white tabular-nums">{formatMoney(totalDebt)}</p>
+        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card border border-border/20 dark:border-dark-border/20">
+          <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('customers.totalDebt')}</p>
+          <p className="font-bold text-[16px] text-text-primary dark:text-white tabular-nums mt-0.5">{formatMoney(totalDebt)}</p>
         </div>
       </div>
 
@@ -116,7 +116,7 @@ function CustomersPage() {
           </div>
         ) : (
           filtered.map((customer) => {
-            const avatarColors = ['#2563EB', '#1D4ED8', '#3B82F6', '#1E40AF', '#7C3AED', '#0D9488', '#DB2777'];
+            const avatarColors = ['#4A90E2', '#6366F1', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#06B6D4', '#EF4444'];
             const colorIdx = customer.name.charCodeAt(0) % avatarColors.length;
             return (
               <button

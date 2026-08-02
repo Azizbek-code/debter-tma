@@ -152,12 +152,17 @@ function ScanPage() {
 
           {scanning && <div className="scanning-line absolute w-full z-20" />}
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center opacity-30 pointer-events-none">
-            <span className="material-symbols-outlined text-white text-7xl">
-              {mode === 'ledger' ? 'menu_book' : 'receipt_long'}
-            </span>
-            <p className="text-white text-[13px] mt-3 font-medium">
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <div className="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center mb-3">
+              <span className="material-symbols-outlined text-white/60 text-5xl">
+                {mode === 'ledger' ? 'menu_book' : 'receipt_long'}
+              </span>
+            </div>
+            <p className="text-white/60 text-[14px] font-medium">
               {mode === 'ledger' ? 'Daftar rasmi' : 'Chek rasmi'}
+            </p>
+            <p className="text-white/40 text-[12px] mt-1">
+              {mode === 'ledger' ? "Qo'lda yozilgan daftarni suratga oling" : 'Chekni ramkaga joylashtiring'}
             </p>
           </div>
         </div>

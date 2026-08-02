@@ -98,69 +98,68 @@ function InsightsPage() {
         <>
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="material-symbols-outlined text-primary text-lg">trending_up</span>
-                <span className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.totalDebt')}</span>
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
+                <span className="material-symbols-outlined text-primary text-xl">trending_up</span>
               </div>
-              <p className="font-bold text-[22px] text-text-primary dark:text-white tabular-nums">
+              <p className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.totalDebt')}</p>
+              <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums mt-1">
                 {riskData ? formatMoney(riskData.total_outstanding) : '0'}
               </p>
-              <p className="text-[12px] text-text-hint mt-1">{t('insights.uzsBalance')}</p>
+              <p className="text-[11px] text-text-hint mt-0.5">{t('insights.uzsBalance')}</p>
             </div>
 
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="material-symbols-outlined text-error text-lg">warning</span>
-                <span className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.risky')}</span>
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
+              <div className="w-10 h-10 rounded-xl bg-error/10 flex items-center justify-center mb-3">
+                <span className="material-symbols-outlined text-error text-xl">warning</span>
               </div>
-              <p className="font-bold text-[22px] text-error tabular-nums">
+              <p className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.risky')}</p>
+              <p className="font-bold text-[20px] text-error tabular-nums mt-1">
                 {riskData ? riskData.summary.critical + riskData.summary.high : 0}
               </p>
-              <p className="text-[12px] text-text-hint mt-1">{t('insights.riskyCustomers')}</p>
+              <p className="text-[11px] text-text-hint mt-0.5">{t('insights.riskyCustomers')}</p>
             </div>
           </div>
 
           {/* Risk Distribution Bar */}
           {riskData && (
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
-              <h3 className="font-semibold text-[16px] text-text-primary dark:text-white mb-4">
-                {t('insights.riskDistribution')}
-              </h3>
-              <div className="flex rounded-full overflow-hidden h-2.5 mb-4">
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
+              <div className="flex items-center gap-2 mb-4">
+                <span className="material-symbols-outlined text-primary text-lg">donut_small</span>
+                <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">
+                  {t('insights.riskDistribution')}
+                </h3>
+              </div>
+              <div className="flex rounded-full overflow-hidden h-3 mb-5 bg-surface-card dark:bg-dark-input">
                 {riskData.customers.length > 0 && riskData.summary.critical > 0 && (
-                  <div className="bg-red-500" style={{ width: `${(riskData.summary.critical / riskData.customers.length) * 100}%` }} />
+                  <div className="bg-red-500 transition-all duration-700" style={{ width: `${(riskData.summary.critical / riskData.customers.length) * 100}%` }} />
                 )}
                 {riskData.customers.length > 0 && riskData.summary.high > 0 && (
-                  <div className="bg-orange-400" style={{ width: `${(riskData.summary.high / riskData.customers.length) * 100}%` }} />
+                  <div className="bg-orange-400 transition-all duration-700" style={{ width: `${(riskData.summary.high / riskData.customers.length) * 100}%` }} />
                 )}
                 {riskData.customers.length > 0 && riskData.summary.medium > 0 && (
-                  <div className="bg-amber-400" style={{ width: `${(riskData.summary.medium / riskData.customers.length) * 100}%` }} />
+                  <div className="bg-amber-400 transition-all duration-700" style={{ width: `${(riskData.summary.medium / riskData.customers.length) * 100}%` }} />
                 )}
                 {riskData.customers.length > 0 && riskData.summary.low > 0 && (
-                  <div className="bg-emerald-500" style={{ width: `${(riskData.summary.low / riskData.customers.length) * 100}%` }} />
+                  <div className="bg-emerald-500 transition-all duration-700" style={{ width: `${(riskData.summary.low / riskData.customers.length) * 100}%` }} />
                 )}
               </div>
-              <div className="grid grid-cols-4 gap-2 text-center">
-                <div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500 mx-auto mb-1" />
-                  <p className="text-[13px] font-semibold text-text-primary dark:text-white">{riskData.summary.critical}</p>
-                  <p className="text-[10px] text-text-hint">{t('insights.critical')}</p>
+              <div className="grid grid-cols-4 gap-2">
+                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-red-50/50 dark:bg-red-900/10">
+                  <p className="text-[15px] font-bold text-red-500 tabular-nums">{riskData.summary.critical}</p>
+                  <p className="text-[10px] text-text-hint font-medium">{t('insights.critical')}</p>
                 </div>
-                <div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-orange-400 mx-auto mb-1" />
-                  <p className="text-[13px] font-semibold text-text-primary dark:text-white">{riskData.summary.high}</p>
-                  <p className="text-[10px] text-text-hint">{t('insights.high')}</p>
+                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-orange-50/50 dark:bg-orange-900/10">
+                  <p className="text-[15px] font-bold text-orange-500 tabular-nums">{riskData.summary.high}</p>
+                  <p className="text-[10px] text-text-hint font-medium">{t('insights.high')}</p>
                 </div>
-                <div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400 mx-auto mb-1" />
-                  <p className="text-[13px] font-semibold text-text-primary dark:text-white">{riskData.summary.medium}</p>
-                  <p className="text-[10px] text-text-hint">{t('insights.medium')}</p>
+                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-amber-50/50 dark:bg-amber-900/10">
+                  <p className="text-[15px] font-bold text-amber-500 tabular-nums">{riskData.summary.medium}</p>
+                  <p className="text-[10px] text-text-hint font-medium">{t('insights.medium')}</p>
                 </div>
-                <div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 mx-auto mb-1" />
-                  <p className="text-[13px] font-semibold text-text-primary dark:text-white">{riskData.summary.low}</p>
-                  <p className="text-[10px] text-text-hint">{t('insights.low')}</p>
+                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-emerald-50/50 dark:bg-emerald-900/10">
+                  <p className="text-[15px] font-bold text-emerald-500 tabular-nums">{riskData.summary.low}</p>
+                  <p className="text-[10px] text-text-hint font-medium">{t('insights.low')}</p>
                 </div>
               </div>
             </div>
