@@ -1,5 +1,27 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+// === CACHE LAYER ===
+const CACHE_PREFIX = 'debter_cache_';
+const CACHE_TTL = 30 * 60 * 1000; // 30 min for online
+
+function setCacheItem(key: string, data: any): void {
+  try {
+    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ data, ts: Date.now() }));
+  } catch { /* quota exceeded — ignore */ }
+}
+
+function getCacheItem<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key);
+    if (!raw) return null;
+    const { data, ts } = JSON.parse(raw);
+    if (navigator.onLine && Date.now() - ts > CACHE_TTL) return null;
+    return data as T;
+  } catch {
+    return null;
+  }
+}
+
 function getInitData(): string {
   try {
     return window.Telegram?.WebApp?.initData || '';
@@ -32,27 +54,42 @@ function getAuthHeaders(): HeadersInit {
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${endpoint}`;
+  const method = options.method?.toUpperCase() || 'GET';
+  const isGet = method === 'GET';
+  const cacheKey = endpoint;
 
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...getHeaders(),
-      ...options.headers,
-    },
-  });
+  try {
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...getHeaders(),
+        ...options.headers,
+      },
+    });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Xatolik yuz berdi' }));
-    throw new Error(error.message || `HTTP ${response.status}`);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Xatolik yuz berdi' }));
+      throw new Error(error.message || `HTTP ${response.status}`);
+    }
+
+    const json = await response.json();
+    let result: T;
+
+    if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
+      result = json.data as T;
+    } else {
+      result = json as T;
+    }
+
+    if (isGet) setCacheItem(cacheKey, result);
+    return result;
+  } catch (err) {
+    if (isGet) {
+      const cached = getCacheItem<T>(cacheKey);
+      if (cached !== null) return cached;
+    }
+    throw err;
   }
-
-  const json = await response.json();
-
-  if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-    return json.data as T;
-  }
-
-  return json as T;
 }
 
 async function uploadFile<T>(endpoint: string, formData: FormData): Promise<T> {

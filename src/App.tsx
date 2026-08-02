@@ -19,6 +19,7 @@ import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
 import { showBackButton, hideBackButton } from './lib/telegram';
+import { api } from './lib/api';
 
 const TAB_ROOTS = ['/', '/scan', '/customers', '/ai', '/insights'];
 
@@ -37,20 +38,18 @@ function App() {
       return;
     }
     // Check if user is new (no customers yet)
-    import('./lib/api').then(({ api }) => {
-      api.getDashboard()
-        .then((data) => {
-          if (data.customer_count > 0) {
-            localStorage.setItem('onboarding_done', '1');
-          } else {
-            setShowOnboarding(true);
-          }
-        })
-        .catch(() => {
+    api.getDashboard()
+      .then((data) => {
+        if (data.customer_count > 0) {
+          localStorage.setItem('onboarding_done', '1');
+        } else {
           setShowOnboarding(true);
-        })
-        .finally(() => setCheckingUser(false));
-    });
+        }
+      })
+      .catch(() => {
+        setShowOnboarding(true);
+      })
+      .finally(() => setCheckingUser(false));
   }, []);
 
   useEffect(() => {
