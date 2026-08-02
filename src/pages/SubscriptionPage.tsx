@@ -52,15 +52,18 @@ function SubscriptionPage() {
     }
   }
 
-  function formatPrice(price: string): string {
-    const num = parseInt(price);
-    if (num === 0) return "Bepul";
-    return new Intl.NumberFormat('uz-UZ').format(num) + " so'm";
-  }
 
   function getUsagePercent(used: number, max: number): number {
     if (max <= 0) return 0;
     return Math.min(100, Math.round((used / max) * 100));
+  }
+
+  function getUsageColor(used: number, max: number): string {
+    if (max === -1) return 'bg-primary';
+    const pct = (used / max) * 100;
+    if (pct >= 90) return 'bg-error';
+    if (pct >= 70) return 'bg-warning';
+    return 'bg-success';
   }
 
   if (loading) return <LoadingSpinner />;
@@ -89,9 +92,9 @@ function SubscriptionPage() {
                   {usage.usage.customers_count} / {usage.limits.max_customers === -1 ? '∞' : usage.limits.max_customers}
                 </span>
               </div>
-              <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+              <div className="h-2.5 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-primary rounded-full transition-all"
+                  className={`h-full rounded-full transition-all duration-500 ${getUsageColor(usage.usage.customers_count, usage.limits.max_customers)}`}
                   style={{ width: `${usage.limits.max_customers === -1 ? 5 : getUsagePercent(usage.usage.customers_count, usage.limits.max_customers)}%` }}
                 />
               </div>
@@ -104,9 +107,9 @@ function SubscriptionPage() {
                   {usage.usage.transactions_count} / {usage.limits.max_transactions_monthly === -1 ? '∞' : usage.limits.max_transactions_monthly}
                 </span>
               </div>
-              <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+              <div className="h-2.5 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-success rounded-full transition-all"
+                  className={`h-full rounded-full transition-all duration-500 ${getUsageColor(usage.usage.transactions_count, usage.limits.max_transactions_monthly)}`}
                   style={{ width: `${usage.limits.max_transactions_monthly === -1 ? 5 : getUsagePercent(usage.usage.transactions_count, usage.limits.max_transactions_monthly)}%` }}
                 />
               </div>
@@ -119,9 +122,9 @@ function SubscriptionPage() {
                   {usage.usage.ai_calls_count} / {usage.limits.max_ai_calls_monthly === -1 ? '∞' : usage.limits.max_ai_calls_monthly}
                 </span>
               </div>
-              <div className="h-2 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+              <div className="h-2.5 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-warning rounded-full transition-all"
+                  className={`h-full rounded-full transition-all duration-500 ${getUsageColor(usage.usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}`}
                   style={{ width: `${usage.limits.max_ai_calls_monthly === -1 ? 5 : getUsagePercent(usage.usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}%` }}
                 />
               </div>
@@ -149,22 +152,27 @@ function SubscriptionPage() {
                 isCurrent ? 'border-primary' : isPro ? 'border-primary/30' : 'border-transparent'
               }`}
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="font-bold text-[17px] text-text-primary dark:text-white">
+                  <h3 className="font-bold text-[18px] text-text-primary dark:text-white">
                     {plan.display_name}
                   </h3>
-                  <p className="text-[13px] text-text-hint mt-0.5">
-                    {formatPrice(plan.price_monthly)}/oy
-                  </p>
+                  <div className="flex items-baseline gap-1 mt-1">
+                    <span className="font-bold text-[26px] text-text-primary dark:text-white font-mono">
+                      {parseInt(plan.price_monthly) === 0 ? 'Bepul' : new Intl.NumberFormat('uz-UZ').format(parseInt(plan.price_monthly))}
+                    </span>
+                    {parseInt(plan.price_monthly) > 0 && (
+                      <span className="text-[13px] text-text-hint">so'm/oy</span>
+                    )}
+                  </div>
                 </div>
                 {isCurrent && (
-                  <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-primary text-white">
+                  <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-primary text-white">
                     Joriy
                   </span>
                 )}
                 {isPro && !isCurrent && (
-                  <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary">
+                  <span className="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-primary/15 text-primary">
                     Tavsiya
                   </span>
                 )}

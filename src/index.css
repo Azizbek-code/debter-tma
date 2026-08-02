@@ -12,11 +12,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    min-height: 100vh;
   }
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
 }
 
 .material-symbols-outlined {
@@ -29,14 +31,8 @@
 
 /* Voice button pulse animation */
 @keyframes pulse-ring {
-  0% {
-    transform: scale(0.9);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
+  0% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
 }
 
 .animate-pulse-ring {
@@ -51,9 +47,9 @@
 
 .scanning-line {
   height: 2px;
-  background: linear-gradient(90deg, transparent, #3B82F6, #2563EB, #3B82F6, transparent);
+  background: linear-gradient(90deg, transparent, #4A90E2, #357ABD, #4A90E2, transparent);
   animation: scan-line 2.5s ease-in-out infinite;
-  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
 }
 
 /* Fade in animation */
@@ -96,17 +92,35 @@
   animation: count-up 0.4s ease-out;
 }
 
+/* Progress bar shimmer */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
   body {
-    background-color: #0F1115;
+    background-color: #0F1419;
     color: #F5F5F7;
   }
 }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 3px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
@@ -115,11 +129,16 @@
 
 ::-webkit-scrollbar-thumb {
   background: #E5E5EA;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 @media (prefers-color-scheme: dark) {
   ::-webkit-scrollbar-thumb {
-    background: #2A2D35;
+    background: #334155;
   }
+}
+
+/* Tabular nums for money displays */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

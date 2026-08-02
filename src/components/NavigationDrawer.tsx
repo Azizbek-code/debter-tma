@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 interface NavigationDrawerProps {
@@ -9,6 +9,7 @@ interface NavigationDrawerProps {
 
 function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +41,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
       <div
         ref={panelRef}
@@ -48,7 +49,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         aria-modal="true"
         aria-label="Menyu"
         tabIndex={-1}
-        className="relative w-[280px] max-w-[80vw] bg-white dark:bg-dark-bg h-full overflow-y-auto animate-slide-in-left shadow-elevated outline-none"
+        className="relative w-[280px] max-w-[80vw] bg-white dark:bg-dark-bg border-r border-transparent dark:border-dark-border h-full overflow-y-auto animate-slide-in-left shadow-elevated outline-none"
       >
         {/* Header */}
         <div className="px-6 pt-12 pb-6">
@@ -61,95 +62,70 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
         {/* Menu Items */}
         <div className="px-3 space-y-0.5">
-          <button onClick={() => handleNav('/')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">home</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">{t('nav.home')}</p>
-              <p className="text-[12px] text-text-hint">{t('nav.homeHint')}</p>
-            </div>
-          </button>
+          {[
+            { path: '/', icon: 'home', title: t('nav.home'), subtitle: t('nav.homeHint') },
+            { path: '/customers', icon: 'people', title: t('nav.customers'), subtitle: t('nav.customersHint') },
+            { path: '/scan', icon: 'document_scanner', title: t('nav.scanner'), subtitle: t('nav.scannerHint') },
+            { path: '/ai', icon: 'smart_toy', title: 'AI Yordamchi', subtitle: "Sun'iy intellekt bilan suhbat" },
+            { path: '/insights', icon: 'insights', title: 'Statistika', subtitle: 'Tahlil va hisobotlar' },
+            { path: '/reputation', icon: 'verified', title: 'Reputatsiya', subtitle: 'Ishonch darajangiz' },
+            { path: '/reminders', icon: 'notifications', title: 'Eslatmalar', subtitle: 'Qarzdorlarga eslatma' },
+            { path: '/subscription', icon: 'workspace_premium', title: 'Obuna', subtitle: 'Reja va limitlar' },
+            { path: '/export', icon: 'download', title: 'Eksport', subtitle: "Ma'lumotlarni yuklab olish" },
+          ].map((item) => {
+            const active = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
+            return (
+              <button
+                key={item.path}
+                onClick={() => handleNav(item.path)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl active:scale-[0.98] transition-all text-left ${
+                  active
+                    ? 'bg-primary-50 dark:bg-primary-50 border-l-[3px] border-primary'
+                    : 'hover:bg-surface-card dark:hover:bg-dark-card border-l-[3px] border-transparent'
+                }`}
+              >
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                  active ? 'bg-primary/20 text-primary' : 'bg-surface-card dark:bg-dark-input text-text-hint'
+                }`}>
+                  <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                </div>
+                <div>
+                  <p className={`font-medium text-[15px] ${active ? 'text-primary' : 'text-text-primary dark:text-white'}`}>{item.title}</p>
+                  <p className="text-[11px] text-text-hint">{item.subtitle}</p>
+                </div>
+              </button>
+            );
+          })}
 
-          <button onClick={() => handleNav('/customers')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">people</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">{t('nav.customers')}</p>
-              <p className="text-[12px] text-text-hint">{t('nav.customersHint')}</p>
-            </div>
-          </button>
+          <div className="border-t border-border dark:border-dark-border my-3 mx-2" />
 
-          <button onClick={() => handleNav('/scan')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">document_scanner</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">{t('nav.scanner')}</p>
-              <p className="text-[12px] text-text-hint">{t('nav.scannerHint')}</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/ai')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">smart_toy</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">AI Yordamchi</p>
-              <p className="text-[12px] text-text-hint">Sun'iy intellekt bilan suhbat</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/insights')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">insights</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Statistika</p>
-              <p className="text-[12px] text-text-hint">Tahlil va hisobotlar</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/reputation')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">verified</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Reputatsiya</p>
-              <p className="text-[12px] text-text-hint">Ishonch darajangiz</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/reminders')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">notifications</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Eslatmalar</p>
-              <p className="text-[12px] text-text-hint">Qarzdorlarga eslatma</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/subscription')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">workspace_premium</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Obuna</p>
-              <p className="text-[12px] text-text-hint">Reja va limitlar</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/export')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">download</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Eksport</p>
-              <p className="text-[12px] text-text-hint">Ma'lumotlarni yuklab olish</p>
-            </div>
-          </button>
-
-          <div className="border-t border-border dark:border-dark-border my-2 mx-2" />
-
-          <button onClick={() => handleNav('/profile')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">person</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Profil</p>
-              <p className="text-[12px] text-text-hint">Shaxsiy ma'lumotlar</p>
-            </div>
-          </button>
-
-          <button onClick={() => handleNav('/settings')} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.98] transition-all text-left">
-            <span className="material-symbols-outlined text-text-hint text-[22px]">settings</span>
-            <div>
-              <p className="font-medium text-[15px] text-text-primary dark:text-white">Sozlamalar</p>
-              <p className="text-[12px] text-text-hint">Xavfsizlik va sinxronizatsiya</p>
-            </div>
-          </button>
+          {[
+            { path: '/profile', icon: 'person', title: 'Profil', subtitle: "Shaxsiy ma'lumotlar" },
+            { path: '/settings', icon: 'settings', title: 'Sozlamalar', subtitle: 'Xavfsizlik va sinxronizatsiya' },
+          ].map((item) => {
+            const active = location.pathname.startsWith(item.path);
+            return (
+              <button
+                key={item.path}
+                onClick={() => handleNav(item.path)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl active:scale-[0.98] transition-all text-left ${
+                  active
+                    ? 'bg-primary-50 dark:bg-primary-50 border-l-[3px] border-primary'
+                    : 'hover:bg-surface-card dark:hover:bg-dark-card border-l-[3px] border-transparent'
+                }`}
+              >
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                  active ? 'bg-primary/20 text-primary' : 'bg-surface-card dark:bg-dark-input text-text-hint'
+                }`}>
+                  <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                </div>
+                <div>
+                  <p className={`font-medium text-[15px] ${active ? 'text-primary' : 'text-text-primary dark:text-white'}`}>{item.title}</p>
+                  <p className="text-[11px] text-text-hint">{item.subtitle}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
 
         {/* Footer */}
