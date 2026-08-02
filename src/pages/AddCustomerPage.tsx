@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
+import { formatPhoneInput } from '../lib/phone';
 
 function AddCustomerPage() {
   const navigate = useNavigate();
@@ -60,8 +61,9 @@ function AddCustomerPage() {
             <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Telefon</label>
             <input
               type="tel"
+              inputMode="tel"
               value={form.phone}
-              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
+              onChange={(e) => setForm(prev => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
               placeholder="+998 90 123 45 67"
               className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
             />

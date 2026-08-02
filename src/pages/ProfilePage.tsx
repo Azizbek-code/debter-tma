@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getUserName, hapticNotification } from '../lib/telegram';
 import { api, DashboardData } from '../lib/api';
+import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 interface ProfileInfo {
@@ -40,7 +41,7 @@ function ProfilePage() {
         setProfile(profileData);
         setEditForm({
           full_name: profileData.full_name || '',
-          phone: profileData.phone || '',
+          phone: formatPhoneDisplay(profileData.phone || ''),
           business_name: profileData.business_name || '',
         });
       }
@@ -145,8 +146,9 @@ function ProfilePage() {
             <label className="text-[12px] text-text-hint uppercase tracking-wider">Telefon</label>
             <input
               type="tel"
+              inputMode="tel"
               value={editForm.phone}
-              onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+              onChange={(e) => setEditForm(prev => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
               placeholder="+998 90 123 45 67"
               className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
             />

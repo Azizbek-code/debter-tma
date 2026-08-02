@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer } from '../lib/api';
 import { hapticSelection } from '../lib/telegram';
 import { cacheCustomers, getCachedCustomers } from '../lib/offline';
+import { formatPhoneDisplay } from '../lib/phone';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorState from '../components/ErrorState';
 
@@ -135,7 +136,7 @@ function CustomersPage() {
                   <div className="text-left">
                     <p className="font-medium text-[15px] text-text-primary dark:text-white">{customer.name}</p>
                     {customer.phone && (
-                      <p className="text-[13px] text-text-hint mt-0.5">{customer.phone}</p>
+                      <p className="text-[13px] text-text-hint mt-0.5">{formatPhoneDisplay(customer.phone)}</p>
                     )}
                   </div>
                 </div>

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
+import { hapticNotification } from '../lib/telegram';
+import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorState from '../components/ErrorState';
 
@@ -14,6 +16,10 @@ function CustomerDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [editForm, setEditForm] = useState({ name: '', phone: '', notes: '' });
 
   useEffect(() => {
     if (id) {
@@ -62,6 +68,40 @@ function CustomerDetailPage() {
     }
   }
 
+  function startEdit() {
+    if (!customer) return;
+    setEditForm({
+      name: customer.name,
+      phone: formatPhoneDisplay(customer.phone || ''),
+      notes: customer.notes || '',
+    });
+    setSaveError('');
+    setEditing(true);
+  }
+
+  async function handleSaveEdit() {
+    if (!id || !customer) return;
+    if (!editForm.name.trim()) return;
+
+    setSaving(true);
+    setSaveError('');
+    try {
+      const updated = await api.updateCustomer(id, {
+        name: editForm.name.trim(),
+        phone: editForm.phone.trim() || undefined,
+        notes: editForm.notes.trim() || undefined,
+      });
+      setCustomer(updated);
+      setEditing(false);
+      hapticNotification('success');
+    } catch (err: any) {
+      setSaveError(err?.message || "Saqlashda xatolik yuz berdi. Qaytadan urinib ko'ring.");
+      hapticNotification('error');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading) return <LoadingSpinner />;
 
   if (!customer) {
@@ -94,19 +134,105 @@ function CustomerDetailPage() {
 
       {/* Customer Header Card */}
       <section className="bg-white dark:bg-dark-card rounded-3xl p-6 mb-5 shadow-card">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-            <span className="text-xl font-semibold text-white">
-              {customer.name.charAt(0).toUpperCase()}
-            </span>
-          </div>
-          <div>
-            <h1 className="font-bold text-xl text-text-primary dark:text-white">{customer.name}</h1>
-            {customer.phone && (
-              <p className="text-[14px] text-text-hint mt-0.5">{customer.phone}</p>
+        {!editing ? (
+          <>
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
+                <span className="text-xl font-semibold text-white">
+                  {customer.name.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1">
+                <h1 className="font-bold text-xl text-text-primary dark:text-white">{customer.name}</h1>
+                {customer.phone && (
+                  <p className="text-[14px] text-text-hint mt-0.5">{formatPhoneDisplay(customer.phone)}</p>
+                )}
+                {customer.notes && (
+                  <p className="text-[13px] text-text-hint mt-1 line-clamp-2">{customer.notes}</p>
+                )}
+              </div>
+              <button
+                onClick={startEdit}
+                className="w-10 h-10 rounded-full bg-surface-card dark:bg-dark-input flex items-center justify-center active:scale-[0.95] transition-transform shrink-0"
+                aria-label="Mijozni tahrirlash"
+              >
+                <span className="material-symbols-outlined text-primary text-xl">edit</span>
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">Mijoz ma'lumotlarini tahrirlash</h3>
+              <button
+                onClick={() => setEditing(false)}
+                className="p-2 text-text-hint rounded-xl hover:bg-surface-card dark:hover:bg-dark-input"
+                aria-label="Bekor qilish"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <div>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
+                Ism <span className="text-error">*</span>
+              </label>
+              <input
+                type="text"
+                value={editForm.name}
+                onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                placeholder="Mijoz ismi"
+                className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            <div>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Telefon</label>
+              <input
+                type="tel"
+                inputMode="tel"
+                value={editForm.phone}
+                onChange={(e) => setEditForm(prev => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
+                placeholder="+998 90 123 45 67"
+                className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            <div>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Izoh</label>
+              <textarea
+                value={editForm.notes}
+                onChange={(e) => setEditForm(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="Qo'shimcha ma'lumot..."
+                rows={2}
+                className="w-full mt-1 px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none resize-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            {saveError && (
+              <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
+                <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
+                <span className="text-[13px] font-medium text-error-dark leading-relaxed">{saveError}</span>
+              </div>
             )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setEditing(false)}
+                className="flex-1 py-3.5 rounded-xl font-medium text-[15px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform"
+              >
+                Bekor qilish
+              </button>
+              <button
+                onClick={handleSaveEdit}
+                disabled={saving || !editForm.name.trim()}
+                className="flex-1 py-3.5 bg-primary text-white rounded-xl font-medium text-[15px] disabled:opacity-50 active:scale-[0.97] transition-transform shadow-button"
+              >
+                {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Debt Summary */}
         <div className="grid grid-cols-2 gap-4 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
