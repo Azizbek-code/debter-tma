@@ -58,13 +58,30 @@ function CustomerDetailPage() {
     return date.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' });
   }
 
-  async function handleInvite() {
+  const [notifying, setNotifying] = useState(false);
+  const [notifySuccess, setNotifySuccess] = useState(false);
+
+  async function handleNotify() {
     if (!id) return;
+    setNotifying(true);
+    setNotifySuccess(false);
     try {
-      await api.inviteCustomer(id);
-      alert(t('customerDetail.inviteSent') || 'Taklif yuborildi!');
-    } catch (err: any) {
-      alert(err.message || 'Xatolik yuz berdi');
+      await api.sendQuickReminder(id);
+      hapticNotification('success');
+      setNotifySuccess(true);
+      setTimeout(() => setNotifySuccess(false), 3000);
+    } catch {
+      try {
+        await api.inviteCustomer(id);
+        hapticNotification('success');
+        setNotifySuccess(true);
+        setTimeout(() => setNotifySuccess(false), 3000);
+      } catch (err: any) {
+        hapticNotification('error');
+        alert(err.message || 'Xatolik yuz berdi');
+      }
+    } finally {
+      setNotifying(false);
     }
   }
 
@@ -274,13 +291,22 @@ function CustomerDetailPage() {
         </button>
 
         <button
-          onClick={() => handleInvite()}
-          className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
+          onClick={handleNotify}
+          disabled={notifying}
+          className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
         >
-          <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center">
-            <span className="material-symbols-outlined text-primary text-lg">send</span>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${notifySuccess ? 'bg-success-bg' : 'bg-primary-50'}`}>
+            {notifying ? (
+              <span className="material-symbols-outlined text-primary text-lg animate-spin">sync</span>
+            ) : notifySuccess ? (
+              <span className="material-symbols-outlined text-success text-lg">check</span>
+            ) : (
+              <span className="material-symbols-outlined text-primary text-lg">send</span>
+            )}
           </div>
-          <span className="text-[11px] font-medium text-text-secondary">{t('customerDetail.reminder')}</span>
+          <span className="text-[11px] font-medium text-text-secondary">
+            {notifySuccess ? 'Yuborildi!' : t('customerDetail.reminder')}
+          </span>
         </button>
       </section>
 

@@ -419,6 +419,12 @@ export const api = {
   sendReminder: (id: string) =>
     request<{ message: string }>(`/reminders/${id}/send`, { method: 'POST' }),
 
+  sendQuickReminder: (customerId: string, message?: string) =>
+    request<{ message: string }>('/reminders/quick-send', {
+      method: 'POST',
+      body: JSON.stringify({ customer_id: customerId, channel: 'telegram', message }),
+    }),
+
   cancelReminder: (id: string) =>
     request<void>(`/reminders/${id}/cancel`, { method: 'POST' }),
 

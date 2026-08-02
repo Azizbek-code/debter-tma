@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { hapticImpact } from '../lib/telegram';
+import { hapticImpact, hapticNotification } from '../lib/telegram';
+import { api } from '../lib/api';
+import { formatPhoneInput } from '../lib/phone';
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -25,46 +27,151 @@ const slides = [
     description: "Kamerani yo'naltiring — AI avtomatik ma'lumotni ajratib oladi.",
   },
   {
-    icon: 'smart_toy',
+    icon: 'notifications_active',
     color: 'bg-amber-500',
-    title: "AI yordamchi",
-    description: "Statistika, tahlil va maslahatlar — sun'iy intellekt sizga yordam beradi.",
+    title: "Qarzdorlarga eslatma",
+    description: "Telegram orqali avtomatik eslatma yuboring — ular darhol bilishadi.",
   },
 ];
 
 function OnboardingPage({ onComplete }: OnboardingProps) {
   const [current, setCurrent] = useState(0);
+  const [showRegister, setShowRegister] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   function next() {
     hapticImpact('light');
     if (current < slides.length - 1) {
       setCurrent(current + 1);
     } else {
-      localStorage.setItem('onboarding_done', '1');
-      onComplete();
+      setShowRegister(true);
     }
   }
 
   function skip() {
+    if (!showRegister) {
+      setShowRegister(true);
+      return;
+    }
+    finish();
+  }
+
+  function finish() {
     localStorage.setItem('onboarding_done', '1');
     onComplete();
   }
 
+  async function handleRegister() {
+    if (!name.trim()) {
+      setError("Ismingizni kiriting");
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    try {
+      await api.updateProfile({
+        full_name: name.trim(),
+        phone: phone.trim() || undefined,
+      });
+      hapticNotification('success');
+      finish();
+    } catch {
+      finish();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (showRegister) {
+    return (
+      <div className="fixed inset-0 z-[100] bg-white dark:bg-dark-bg flex flex-col">
+        <div className="flex justify-end p-5">
+          <button
+            onClick={finish}
+            className="text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
+          >
+            Keyinroq
+          </button>
+        </div>
+
+        <div className="flex-1 flex flex-col justify-center px-8 animate-fade-in">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+            <span className="material-symbols-outlined text-primary text-3xl fill-1">person</span>
+          </div>
+
+          <h1 className="text-[24px] font-bold text-text-primary dark:text-white leading-tight">
+            Ma'lumotlaringiz
+          </h1>
+          <p className="text-[14px] text-text-hint mt-2 leading-relaxed">
+            Ismingiz va raqamingizni kiriting — mijozlaringiz sizni taniy oladi
+          </p>
+
+          <div className="mt-8 space-y-4">
+            <div>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
+                Ism <span className="text-error">*</span>
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => { setName(e.target.value); setError(''); }}
+                placeholder="Ismingiz"
+                autoFocus
+                className="w-full h-13 mt-1.5 px-4 rounded-xl bg-surface-card dark:bg-dark-card text-[16px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Telefon raqam</label>
+              <input
+                type="tel"
+                inputMode="tel"
+                value={phone}
+                onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
+                placeholder="+998 90 123 45 67"
+                className="w-full h-13 mt-1.5 px-4 rounded-xl bg-surface-card dark:bg-dark-card text-[16px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              />
+              <p className="text-[12px] text-text-hint mt-1.5">Qarzdorlaringizga eslatma yuborish uchun kerak</p>
+            </div>
+          </div>
+
+          {error && (
+            <div className="mt-4 flex items-center gap-2 text-error">
+              <span className="material-symbols-outlined text-sm">error</span>
+              <span className="text-[13px] font-medium">{error}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="px-8 pb-12">
+          <button
+            onClick={handleRegister}
+            disabled={saving}
+            className="w-full py-4 bg-primary text-white font-semibold text-[16px] rounded-2xl shadow-button active:scale-[0.97] transition-transform disabled:opacity-50"
+          >
+            {saving ? "Saqlanmoqda..." : "Boshlash"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const slide = slides[current];
-  const isLast = current === slides.length - 1;
 
   return (
     <div className="fixed inset-0 z-[100] bg-white dark:bg-dark-bg flex flex-col">
       {/* Skip */}
       <div className="flex justify-end p-5">
-        {!isLast && (
-          <button
-            onClick={skip}
-            className="text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
-          >
-            O'tkazish
-          </button>
-        )}
+        <button
+          onClick={skip}
+          className="text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
+        >
+          O'tkazish
+        </button>
       </div>
 
       {/* Content */}
@@ -99,7 +206,7 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
           onClick={next}
           className="w-full py-4 bg-primary text-white font-semibold text-[16px] rounded-2xl shadow-button active:scale-[0.97] transition-transform"
         >
-          {isLast ? "Boshlash" : "Davom etish"}
+          Davom etish
         </button>
       </div>
     </div>
