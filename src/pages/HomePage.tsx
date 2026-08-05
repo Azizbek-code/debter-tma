@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, DashboardData, VoiceCandidate, Customer } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
+import { diagnoseMicDenial, getTelegramPlatform, MicIssueReason } from '../lib/microphone';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import { PageSkeleton } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
@@ -32,6 +33,7 @@ function HomePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const [micIssue, setMicIssue] = useState<MicIssueReason | null>(null);
 
   useEffect(() => {
     loadDashboard();
@@ -92,6 +94,7 @@ function HomePage() {
     try {
       hapticImpact('heavy');
       setVoiceError('');
+      setMicIssue(null);
 
       if (!navigator.mediaDevices?.getUserMedia) {
         setVoiceError(t('home.micNotSupported'));
@@ -110,9 +113,19 @@ function HomePage() {
           audio: { echoCancellation: true, noiseSuppression: true },
         });
       } catch (err) {
+        console.error('[mic] getUserMedia failed', {
+          name: err instanceof Error ? err.name : err,
+          platform: getTelegramPlatform(),
+        });
         if (err instanceof DOMException) {
           if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-            setVoiceError(t('home.micPermissionDenied'));
+            const reason = await diagnoseMicDenial(getTelegramPlatform());
+            setMicIssue(reason);
+            if (reason === 'unsupported_platform') {
+              setVoiceError(t('home.micDesktopUnsupported'));
+            } else {
+              setVoiceError(t('home.micPermissionDenied'));
+            }
           } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
             setVoiceError(t('home.micNotFound'));
           } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
@@ -389,8 +402,15 @@ function HomePage() {
         </div>
 
         {voiceError && voiceStep !== 'result' && (
-          <div className="mt-4">
-            <ErrorBanner message={voiceError} />
+          <div className="mt-4 space-y-2">
+            <ErrorBanner
+              message={voiceError}
+              onRetry={micIssue !== 'unsupported_platform' ? startRecording : undefined}
+              retryLabel={t('common.retry')}
+            />
+            {micIssue === 'denied' && (
+              <p className="text-[12px] text-text-hint leading-relaxed">{t('home.micDeniedHint')}</p>
+            )}
           </div>
         )}
       </section>

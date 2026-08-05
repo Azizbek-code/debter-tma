@@ -21,6 +21,8 @@
   "home.processing": "Qayta ishlanmoqda...",
   "home.micNotSupported": "Bu brauzer mikrofonni qo'llab-quvvatlamaydi",
   "home.micPermissionDenied": "Mikrofonga ruxsat yo'q. Sozlamalarda ruxsat berganingizdan keyin qayta urinib ko'ring",
+  "home.micDesktopUnsupported": "Telegram'ning kompyuter versiyasi mikrofondan foydalanishni qo'llab-quvvatlamaydi. Telefon yoki brauzerda oching va qayta urinib ko'ring",
+  "home.micDeniedHint": "Qurilma sozlamalarida Telegram ilovasiga mikrofon ruxsatini bering (Sozlamalar → Ilovalar → Telegram → Mikrofon), so'ng qayta urinib ko'ring",
   "home.micNotFound": "Mikrofon topilmadi. Qurilma ulanganini tekshiring",
   "home.micBusy": "Mikrofon hozir boshqa ilova tomonidan ishlatilmoqda",
   "home.micSecurity": "Xavfsiz ulanish talab qilinadi. HTTPS orqali oching",

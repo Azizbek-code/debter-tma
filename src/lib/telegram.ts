@@ -68,6 +68,10 @@ export function isTelegramWebApp(): boolean {
   return !!tg;
 }
 
+export function getPlatform(): string | undefined {
+  return tg?.platform;
+}
+
 export function initTelegram(): void {
   if (tg) {
     tg.ready();
