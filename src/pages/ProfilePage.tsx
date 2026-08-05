@@ -5,7 +5,7 @@ import { getUserName, hapticNotification } from '../lib/telegram';
 import { api, DashboardData } from '../lib/api';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
 import { formatMoney as formatMoneyLocale, formatDate as formatDateLocale } from '../lib/format';
-import { PageSkeleton, Button, Input, ErrorBanner, Badge } from '../components/ui';
+import { PageSkeleton, Button, Input, ErrorBanner, Badge, useToast } from '../components/ui';
 
 interface ProfileInfo {
   id: string;
@@ -22,6 +22,7 @@ interface ProfileInfo {
 function ProfilePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [profile, setProfile] = useState<ProfileInfo | null>(null);
   const [stats, setStats] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,6 +63,7 @@ function ProfilePage() {
       setProfile(prev => prev ? { ...prev, ...editForm } : null);
       setEditing(false);
       hapticNotification('success');
+      toast(t('toast.saved'), 'success');
     } catch (e: any) {
       setSaveError(e?.message || t('profile.saveError'));
       hapticNotification('error');

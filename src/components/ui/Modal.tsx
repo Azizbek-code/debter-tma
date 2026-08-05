@@ -7,31 +7,59 @@ export interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   labelledBy?: string;
+  closeLabel?: string;
 }
 
-function Modal({ open, onClose, title, children, footer, labelledBy }: ModalProps) {
+const FOCUSABLE_SELECTOR =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+function Modal({ open, onClose, title, children, footer, labelledBy, closeLabel = 'Close' }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    previouslyFocused.current = document.activeElement as HTMLElement | null;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onKeyDown, true);
 
     const panel = panelRef.current;
-    const focusables = panel?.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
+    const focusables = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
     focusables?.[0]?.focus();
 
     return () => {
       document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keydown', onKeyDown, true);
+      previouslyFocused.current?.focus();
     };
   }, [open, onClose]);
 
@@ -58,18 +86,18 @@ function Modal({ open, onClose, title, children, footer, labelledBy }: ModalProp
             </h3>
             <button
               onClick={onClose}
-              aria-label="Close"
-              className="w-10 h-10 flex items-center justify-center rounded-xl text-text-hint hover:bg-surface-card dark:hover:bg-dark-input active:scale-[0.97] transition-all"
+              aria-label={closeLabel}
+              className="w-11 h-11 flex items-center justify-center rounded-xl text-text-hint hover:bg-surface-card dark:hover:bg-dark-input active:scale-[0.97] transition-all"
             >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-          )}
-          {children}
-          {footer}
-        </div>
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        )}
+        {children}
+        {footer}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
 export default Modal;

@@ -377,5 +377,7 @@
   "common.retry": "Qaytadan urinish",
   "common.close": "Yopish",
   "common.yes": "Ha",
-  "common.no": "Yo'q"
+  "common.no": "Yo'q",
+  "toast.saved": "Saqlandi!",
+  "toast.sent": "Yuborildi!"
 }

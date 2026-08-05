@@ -308,6 +308,7 @@ function SettingsPage() {
         open={showPassphraseModal !== null}
         onClose={() => { setShowPassphraseModal(null); setPassphrase(''); setConfirmPassphrase(''); setError(''); }}
         title={showPassphraseModal === 'setup' ? t('settings.createPassphraseTitle') : t('settings.recoverPassphraseTitle')}
+        closeLabel={t('common.close')}
       >
         <p className="text-[14px] text-text-hint">
           {showPassphraseModal === 'setup'

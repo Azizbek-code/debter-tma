@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
 import { hapticImpact, hapticNotification } from '../lib/telegram';
 import { formatMoney } from '../lib/format';
-import { Button, Modal, Badge, ErrorBanner } from '../components/ui';
+import { Button, Modal, Badge, ErrorBanner, useToast } from '../components/ui';
 
 interface ScanResult {
   id: string;
@@ -17,6 +17,7 @@ interface ScanResult {
 function ScanPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [results, setResults] = useState<ScanResult[] | null>(null);
@@ -110,6 +111,7 @@ function ScanPage() {
       }));
       await api.confirmBatch(entries);
       hapticNotification('success');
+      toast(t('toast.saved'), 'success');
       closeSheet();
       navigate('/customers');
     } catch (err) {
@@ -230,6 +232,7 @@ function ScanPage() {
         open={results !== null || scanError !== ''}
         onClose={closeSheet}
         title={t('scan.resultTitle')}
+        closeLabel={t('common.close')}
       >
         {scanError && (
           <ErrorBanner message={scanError} />

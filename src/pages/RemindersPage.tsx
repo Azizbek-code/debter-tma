@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { api, Reminder, Customer } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatDateTime, formatMoneyWithCurrency } from '../lib/format';
-import { Button, EmptyState, ErrorBanner, TextArea, Badge } from '../components/ui';
+import { Button, EmptyState, ErrorBanner, TextArea, Badge, useToast } from '../components/ui';
 import { PageSkeleton } from '../components/ui';
 
 function RemindersPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,6 +49,7 @@ function RemindersPage() {
     try {
       await api.sendReminder(id);
       hapticNotification('success');
+      toast(t('toast.sent'), 'success');
       await loadData();
     } catch {
       hapticNotification('error');
@@ -79,6 +81,7 @@ function RemindersPage() {
       setShowForm(false);
       setFormData({ customer_id: '', message: '', channel: 'telegram', scheduled_time: '' });
       hapticNotification('success');
+      toast(t('toast.saved'), 'success');
     } catch {
       hapticNotification('error');
     }
@@ -188,7 +191,7 @@ function RemindersPage() {
               <button
                 type="button"
                 onClick={() => setFormData(prev => ({ ...prev, channel: 'telegram' }))}
-                className={`flex-1 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+                className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-[13px] font-medium transition-all ${
                   formData.channel === 'telegram'
                     ? 'bg-primary text-white'
                     : 'bg-surface-card dark:bg-dark-input text-text-hint'
@@ -199,7 +202,7 @@ function RemindersPage() {
               <button
                 type="button"
                 onClick={() => setFormData(prev => ({ ...prev, channel: 'sms' }))}
-                className={`flex-1 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+                className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-[13px] font-medium transition-all ${
                   formData.channel === 'sms'
                     ? 'bg-primary text-white'
                     : 'bg-surface-card dark:bg-dark-input text-text-hint'
@@ -260,13 +263,13 @@ function RemindersPage() {
                     <button
                       onClick={() => handleSend(reminder.id)}
                       disabled={sending === reminder.id}
-                      className="ml-auto px-3 py-1.5 bg-primary text-white text-[12px] font-medium rounded-lg active:scale-[0.97] transition-transform disabled:opacity-50 min-h-[32px]"
+                      className="ml-auto px-4 py-2.5 bg-primary text-white text-[13px] font-medium rounded-lg active:scale-[0.97] transition-transform disabled:opacity-50 min-h-[44px]"
                     >
                       {sending === reminder.id ? t('reminders.sending') : t('reminders.send')}
                     </button>
                     <button
                       onClick={() => handleDelete(reminder.id)}
-                      className="px-2 py-1.5 text-error text-[12px] font-medium rounded-lg active:scale-[0.97] min-h-[32px]"
+                      className="px-3 py-2.5 text-error text-[13px] font-medium rounded-lg active:scale-[0.97] min-h-[44px]"
                     >
                       {t('reminders.delete')}
                     </button>

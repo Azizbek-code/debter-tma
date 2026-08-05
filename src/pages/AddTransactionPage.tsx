@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
-import { PageSkeleton, ErrorBanner } from '../components/ui';
+import { PageSkeleton, ErrorBanner, useToast } from '../components/ui';
 
 function AddTransactionPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const preselectedCustomer = searchParams.get('customer');
   const preselectedType = searchParams.get('type') as 'debt' | 'payment' | null;
@@ -101,6 +102,7 @@ function AddTransactionPage() {
         });
       }
       hapticNotification('success');
+      toast(t('toast.saved'), 'success');
       navigate(-1);
     } catch {
       await addPendingTransaction({
@@ -110,6 +112,7 @@ function AddTransactionPage() {
         description: description || undefined,
       });
       hapticNotification('success');
+      toast(t('addTransaction.offlineWarning'), 'warning');
       navigate(-1);
     } finally {
       setSubmitting(false);
@@ -274,7 +277,7 @@ function AddTransactionPage() {
                 key={q}
                 type="button"
                 onClick={() => setAmount(q.toString())}
-                className="px-3 py-1.5 bg-surface-card dark:bg-dark-input rounded-lg text-[13px] font-medium tabular-nums text-text-secondary active:bg-primary active:text-white transition-colors"
+                className="px-4 py-2.5 bg-surface-card dark:bg-dark-input rounded-lg text-[13px] font-medium tabular-nums text-text-secondary active:bg-primary active:text-white transition-colors min-h-[44px]"
               >
                 {q >= 1000000 ? `${q/1000000}M` : `${q/1000}k`}
               </button>

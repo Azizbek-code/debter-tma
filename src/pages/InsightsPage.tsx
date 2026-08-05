@@ -63,7 +63,7 @@ function InsightsPage() {
       <div className="flex gap-1 bg-surface-card dark:bg-dark-card rounded-xl p-1">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`flex-1 py-2.5 rounded-lg text-[14px] font-medium transition-all ${
+          className={`flex-1 min-h-[44px] py-2.5 rounded-lg text-[14px] font-medium transition-all ${
             activeTab === 'overview'
               ? 'bg-white dark:bg-dark-input text-text-primary dark:text-white shadow-sm'
               : 'text-text-hint'
@@ -73,7 +73,7 @@ function InsightsPage() {
         </button>
         <button
           onClick={() => setActiveTab('risk')}
-          className={`flex-1 py-2.5 rounded-lg text-[14px] font-medium transition-all ${
+          className={`flex-1 min-h-[44px] py-2.5 rounded-lg text-[14px] font-medium transition-all ${
             activeTab === 'risk'
               ? 'bg-white dark:bg-dark-input text-text-primary dark:text-white shadow-sm'
               : 'text-text-hint'

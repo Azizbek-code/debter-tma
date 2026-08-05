@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
-import { PageSkeleton, ErrorBanner } from '../components/ui';
+import { PageSkeleton, ErrorBanner, useToast } from '../components/ui';
 
 function CustomerDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -93,11 +94,12 @@ function CustomerDetailPage() {
       try {
         await api.inviteCustomer(id);
         hapticNotification('success');
+        toast(t('toast.sent'), 'success');
         setNotifySuccess(true);
         setTimeout(() => setNotifySuccess(false), 3000);
       } catch (err: any) {
         hapticNotification('error');
-        alert(err.message || 'Xatolik yuz berdi');
+        alert(err.message || t('common.error'));
       }
     } finally {
       setNotifying(false);
@@ -112,6 +114,7 @@ function CustomerDetailPage() {
     try {
       await api.sendPortalLink(id, 'telegram');
       hapticNotification('success');
+      toast(t('toast.sent'), 'success');
       setLinkSent(true);
       setTimeout(() => setLinkSent(false), 4000);
     } catch (telegramErr: any) {
