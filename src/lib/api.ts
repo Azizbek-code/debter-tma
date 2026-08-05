@@ -1,5 +1,19 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+export class ApiError extends Error {
+  status: number;
+  details?: unknown;
+
+  constructor(message: string, status: number = 0, details?: unknown) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.details = details;
+  }
+}
+
+const FALLBACK_ERROR = 'Xatolik yuz berdi. Qaytadan urinib ko\'ring.';
+
 // === CACHE LAYER ===
 const CACHE_PREFIX = 'debter_cache_';
 const CACHE_TTL = 30 * 60 * 1000; // 30 min for online
@@ -59,6 +73,34 @@ function getAuthHeaders(): HeadersInit {
   return headers;
 }
 
+async function parseErrorResponse(response: Response): Promise<ApiError> {
+  let message = FALLBACK_ERROR;
+  let details: unknown;
+
+  try {
+    const json = await response.json();
+    if (json && typeof json === 'object') {
+      if (typeof json.message === 'string') message = json.message;
+      details = json.errors || json.error || undefined;
+    }
+  } catch {
+    try {
+      const text = await response.text();
+      if (text) message = text.slice(0, 200);
+    } catch { /* ignore */ }
+  }
+
+  if (response.status === 401) {
+    message = 'Avtorizatsiya talab qilinadi. Ilovani qayta oching.';
+  } else if (response.status === 404) {
+    message = "Ma'lumot topilmadi yoki o'chirilgan bo'lishi mumkin.";
+  } else if (response.status >= 500) {
+    message = 'Serverda xatolik yuz berdi. Qaytadan urinib ko\'ring.';
+  }
+
+  return new ApiError(message, response.status, details);
+}
+
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${endpoint}`;
   const method = options.method?.toUpperCase() || 'GET';
@@ -75,15 +117,21 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: 'Xatolik yuz berdi' }));
-      throw new Error(error.message || `HTTP ${response.status}`);
+      throw await parseErrorResponse(response);
     }
 
-    const json = await response.json();
+    const text = await response.text();
+    let json: unknown = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      throw new ApiError('Serverdan noto\'g\'ri javob keldi', response.status);
+    }
+
     let result: T;
 
     if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-      result = json.data as T;
+      result = (json as { data: T }).data as T;
     } else {
       result = json as T;
     }
@@ -97,31 +145,51 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     }
     return result;
   } catch (err) {
-    if (isGet) {
+    if (err instanceof ApiError) throw err;
+
+    if (!navigator.onLine && isGet) {
       const cached = getCacheItem<T>(cacheKey);
       if (cached !== null) return cached;
     }
-    throw err;
+    if (isGet) {
+      const cached = getCacheItem<T>(cacheKey);
+      if (cached !== null) return cached;
+      if (!navigator.onLine) {
+        throw new ApiError('Internet aloqasi yo\'q. Qaytadan urinib ko\'ring.', 0);
+      }
+    }
+    throw new ApiError(FALLBACK_ERROR, 0, err);
   }
 }
 
 async function uploadFile<T>(endpoint: string, formData: FormData): Promise<T> {
   const url = `${API_BASE}${endpoint}`;
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Xatolik yuz berdi' }));
-    throw new Error(error.message || `HTTP ${response.status}`);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: formData,
+    });
+  } catch {
+    throw new ApiError("Internet aloqasi yo'q. Qaytadan urinib ko'ring.", 0);
   }
 
-  const json = await response.json();
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+
+  const text = await response.text();
+  let json: unknown = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    throw new ApiError('Serverdan noto\'g\'ri javob keldi', response.status);
+  }
+
   if (json && typeof json === 'object' && 'data' in json && 'success' in json) {
-    return json.data as T;
+    return (json as { data: T }).data as T;
   }
   return json as T;
 }
@@ -527,20 +595,24 @@ export const api = {
     }),
 
   // ===== EXPORT =====
-  exportTransactions: (format: 'csv' | 'xlsx' = 'csv') => {
+  exportTransactions: async (format: 'csv' | 'xlsx' = 'csv') => {
     const url = `${API_BASE}/export/transactions?format=${format}`;
     const initData = getInitData();
-    return fetch(url, {
+    const res = await fetch(url, {
       headers: initData ? { 'Authorization': `tma ${initData}` } : {},
-    }).then(r => r.blob());
+    });
+    if (!res.ok) throw await parseErrorResponse(res);
+    return res.blob();
   },
 
-  exportCustomers: (format: 'csv' | 'xlsx' = 'csv') => {
+  exportCustomers: async (format: 'csv' | 'xlsx' = 'csv') => {
     const url = `${API_BASE}/export/customers?format=${format}`;
     const initData = getInitData();
-    return fetch(url, {
+    const res = await fetch(url, {
       headers: initData ? { 'Authorization': `tma ${initData}` } : {},
-    }).then(r => r.blob());
+    });
+    if (!res.ok) throw await parseErrorResponse(res);
+    return res.blob();
   },
 
   // ===== NOTIFICATIONS =====
@@ -556,9 +628,8 @@ export function clearAllCache(): void {
   try {
     const keys = Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREFIX));
     keys.forEach(k => localStorage.removeItem(k));
-    console.log('[API] Cleared', keys.length, 'cache entries');
   } catch (err) {
-    console.error('[API] Failed to clear cache:', err);
+    // ignore
   }
 }
 

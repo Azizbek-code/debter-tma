@@ -1,0 +1,81 @@
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+const THEME_KEY = 'app_theme';
+const STORAGE_EVENT = 'debter-theme-change';
+
+interface ThemeContextValue {
+  theme: ThemeMode;
+  resolved: 'light' | 'dark';
+  setTheme: (mode: ThemeMode) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
+  theme: 'system',
+  resolved: 'light',
+  setTheme: () => {},
+});
+
+function systemPrefersDark(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+
+function applyTheme(mode: ThemeMode): 'light' | 'dark' {
+  const resolved: 'light' | 'dark' = mode === 'system' ? (systemPrefersDark() ? 'dark' : 'light') : mode;
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', resolved === 'dark');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.setAttribute('content', resolved === 'dark' ? '#0F1419' : '#FFFFFF');
+    }
+  }
+  return resolved;
+}
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  } catch { /* ignore */ }
+  return 'system';
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const [resolved, setResolved] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    const initial = getInitialTheme();
+    setResolved(applyTheme(initial));
+
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const onSystemChange = () => {
+      const current = getInitialTheme();
+      if (current === 'system') setResolved(applyTheme('system'));
+    };
+    media?.addEventListener?.('change', onSystemChange);
+    return () => media?.removeEventListener?.('change', onSystemChange);
+  }, []);
+
+  const setTheme = useCallback((mode: ThemeMode) => {
+    try {
+      localStorage.setItem(THEME_KEY, mode);
+    } catch { /* ignore */ }
+    setThemeState(mode);
+    setResolved(applyTheme(mode));
+    window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: mode }));
+  }, []);
+
+  return (
+    <ThemeContext.Provider value={{ theme, resolved, setTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme(): ThemeContextValue {
+  return useContext(ThemeContext);
+}
+
+export default ThemeProvider;

@@ -1,8 +1,10 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 import { hapticImpact, hapticNotification } from '../lib/telegram';
+import { formatMoney } from '../lib/format';
+import { Button, Modal, Badge, ErrorBanner } from '../components/ui';
 
 interface ScanResult {
   id: string;
@@ -16,13 +18,18 @@ function ScanPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [scanning, setScanning] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [results, setResults] = useState<ScanResult[] | null>(null);
   const [mode, setMode] = useState<'receipt' | 'ledger'>('receipt');
+  const [scanError, setScanError] = useState('');
+  const [saveError, setSaveError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   async function processImage(file: File) {
     setScanning(true);
+    setScanError('');
+    setSaveError('');
     hapticImpact('medium');
     try {
       const result = mode === 'ledger'
@@ -32,7 +39,7 @@ function ScanPage() {
       if (result?.entries && result.entries.length > 0) {
         setResults(result.entries.map((entry: any, idx: number) => ({
           id: entry.id || String(idx + 1),
-          customerName: entry.customer_name || entry.matched_customer?.name || 'Noma\'lum',
+          customerName: entry.customer_name || entry.matched_customer?.name || t('scan.unknownCustomer'),
           description: entry.description || '',
           amount: entry.amount || 0,
           type: entry.type || 'debt',
@@ -41,7 +48,7 @@ function ScanPage() {
       } else if (result?.items && result.items.length > 0) {
         setResults(result.items.map((item: any, idx: number) => ({
           id: String(idx + 1),
-          customerName: item.name || 'Tovar',
+          customerName: item.name || t('scan.product'),
           description: result.shop_name || '',
           amount: item.price || item.amount || 0,
           type: 'debt' as const,
@@ -50,7 +57,7 @@ function ScanPage() {
       } else if (result?.total_amount) {
         setResults([{
           id: '1',
-          customerName: result.shop_name || 'Chek',
+          customerName: result.shop_name || t('scan.receipt'),
           description: result.date || '',
           amount: result.total_amount,
           type: 'debt' as const,
@@ -60,9 +67,9 @@ function ScanPage() {
         setResults([]);
         hapticNotification('warning');
       }
-    } catch {
+    } catch (err) {
       hapticNotification('error');
-      setResults([]);
+      setScanError(err instanceof ApiError ? err.message : t('scan.scanError'));
     } finally {
       setScanning(false);
     }
@@ -84,8 +91,16 @@ function ScanPage() {
     e.target.value = '';
   }
 
+  function closeSheet() {
+    setResults(null);
+    setScanError('');
+    setSaveError('');
+  }
+
   async function handleSave() {
-    if (!results || results.length === 0) return;
+    if (!results || results.length === 0 || saving) return;
+    setSaving(true);
+    setSaveError('');
     try {
       const entries = results.map(r => ({
         customer_name: r.customerName,
@@ -95,12 +110,17 @@ function ScanPage() {
       }));
       await api.confirmBatch(entries);
       hapticNotification('success');
-    } catch {
+      closeSheet();
+      navigate('/customers');
+    } catch (err) {
       hapticNotification('error');
+      setSaveError(err instanceof ApiError ? err.message : t('scan.saveError'));
+    } finally {
+      setSaving(false);
     }
-    setResults(null);
-    navigate('/customers');
   }
+
+  const disabled = scanning;
 
   return (
     <div className="relative min-h-screen bg-black overflow-hidden flex flex-col">
@@ -110,7 +130,8 @@ function ScanPage() {
       <header className="relative z-10 flex justify-between items-center h-16 px-4">
         <button
           onClick={() => navigate(-1)}
-          className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-xl text-white active:scale-[0.97] transition-transform"
+          aria-label={t('common.close')}
+          className="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-xl text-white active:scale-[0.97] transition-transform"
         >
           <span className="material-symbols-outlined">close</span>
         </button>
@@ -122,22 +143,26 @@ function ScanPage() {
 
       {/* Mode Toggle */}
       <div className="relative z-10 flex justify-center px-6 py-2">
-        <div className="flex gap-1 bg-white/10 backdrop-blur-xl rounded-xl p-1">
+        <div className="flex gap-1 bg-white/10 backdrop-blur-xl rounded-xl p-1" role="tablist" aria-label="Scan mode">
           <button
+            role="tab"
+            aria-selected={mode === 'receipt'}
             onClick={() => setMode('receipt')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all ${
+            className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all min-h-[44px] ${
               mode === 'receipt' ? 'bg-white text-black' : 'text-white/70'
             }`}
           >
-            Chek / Kvitansiya
+            {t('scan.receiptTab')}
           </button>
           <button
+            role="tab"
+            aria-selected={mode === 'ledger'}
             onClick={() => setMode('ledger')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all ${
+            className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all min-h-[44px] ${
               mode === 'ledger' ? 'bg-white text-black' : 'text-white/70'
             }`}
           >
-            Daftar
+            {t('scan.ledgerTab')}
           </button>
         </div>
       </div>
@@ -159,10 +184,10 @@ function ScanPage() {
               </span>
             </div>
             <p className="text-white/60 text-[14px] font-medium">
-              {mode === 'ledger' ? 'Daftar rasmi' : 'Chek rasmi'}
+              {mode === 'ledger' ? t('scan.ledgerImageHint') : t('scan.receiptImageHint')}
             </p>
             <p className="text-white/40 text-[12px] mt-1">
-              {mode === 'ledger' ? "Qo'lda yozilgan daftarni suratga oling" : 'Chekni ramkaga joylashtiring'}
+              {mode === 'ledger' ? t('scan.ledgerFrameHint') : t('scan.receiptFrameHint')}
             </p>
           </div>
         </div>
@@ -172,7 +197,9 @@ function ScanPage() {
       <div className="relative z-10 px-6 pb-12 flex justify-between items-center max-w-md mx-auto w-full">
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-xl flex items-center justify-center text-white active:scale-[0.97] transition-transform"
+          disabled={disabled}
+          aria-label={t('scan.gallery')}
+          className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-xl flex items-center justify-center text-white active:scale-[0.97] transition-transform disabled:opacity-40"
         >
           <span className="material-symbols-outlined">image</span>
         </button>
@@ -182,8 +209,9 @@ function ScanPage() {
         {/* Shutter */}
         <button
           onClick={() => cameraInputRef.current?.click()}
-          disabled={scanning}
-          className="w-[72px] h-[72px] rounded-full border-[3px] border-white p-1 active:scale-[0.95] transition-transform"
+          disabled={disabled}
+          aria-label={t('scan.shutter')}
+          className="w-[72px] h-[72px] rounded-full border-[3px] border-white p-1 active:scale-[0.95] transition-transform disabled:opacity-40"
         >
           <div className="w-full h-full rounded-full bg-primary flex items-center justify-center">
             {scanning ? (
@@ -198,60 +226,61 @@ function ScanPage() {
       </div>
 
       {/* Results Sheet */}
-      {results !== null && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-white dark:bg-dark-bg rounded-t-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto animate-slide-up">
-            <div className="flex justify-between items-center pb-3">
-              <div>
-                <h3 className="font-bold text-lg text-text-primary dark:text-white flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary fill-1">verified</span> {t('scan.resultTitle')}
-                </h3>
-                <p className="text-[12px] text-text-hint mt-0.5">
-                  {results.length > 0
-                    ? t('scan.debtsFound', { count: results.length })
-                    : 'Hech narsa topilmadi. Boshqa rasm bilan urinib ko\'ring.'}
-                </p>
-              </div>
-              <button onClick={() => setResults(null)} className="p-2 rounded-xl text-text-hint hover:bg-surface-card">
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
+      <Modal
+        open={results !== null || scanError !== ''}
+        onClose={closeSheet}
+        title={t('scan.resultTitle')}
+      >
+        {scanError && (
+          <ErrorBanner message={scanError} />
+        )}
+
+        {results !== null && (
+          <>
+            <p className="text-[12px] text-text-hint mt-0.5">
+              {results.length > 0
+                ? t('scan.debtsFound', { count: results.length })
+                : t('scan.notFound')}
+            </p>
 
             {results.length > 0 && (
               <>
-                <div className="space-y-2">
+                <div className="space-y-2 mt-3">
                   {results.map((item, idx) => (
-                    <div key={item.id || idx} className="p-4 bg-surface-card dark:bg-dark-card rounded-2xl flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-[15px] text-text-primary dark:text-white">{item.customerName}</p>
-                        <p className="text-[13px] text-text-hint mt-0.5">{item.description}</p>
+                    <div key={item.id || idx} className="p-4 bg-surface-card dark:bg-dark-card rounded-2xl flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-[15px] text-text-primary dark:text-white truncate">{item.customerName}</p>
+                        {item.description && (
+                          <p className="text-[13px] text-text-hint mt-0.5 truncate">{item.description}</p>
+                        )}
                       </div>
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <p className="font-bold text-[17px] text-primary tabular-nums">
-                          {new Intl.NumberFormat('uz-UZ').format(item.amount)}
+                          {formatMoney(item.amount)}
                         </p>
-                        <span className={`text-[11px] ${item.type === 'payment' ? 'text-success' : 'text-error'}`}>
-                          {item.type === 'payment' ? "To'lov" : 'Qarz'}
-                        </span>
+                        <Badge tone={item.type === 'payment' ? 'success' : 'error'}>
+                          {item.type === 'payment' ? t('scan.payment') : t('scan.debt')}
+                        </Badge>
                       </div>
                     </div>
                   ))}
                 </div>
 
+                {saveError && <ErrorBanner message={saveError} />}
+
                 <div className="flex gap-3 pt-2">
-                  <button
-                    onClick={() => setResults(null)}
-                    className="flex-1 py-3.5 rounded-xl font-medium text-[15px] text-text-secondary bg-surface-card dark:bg-dark-card active:scale-[0.97] transition-transform"
-                  >
+                  <Button variant="secondary" fullWidth onClick={closeSheet}>
                     {t('scan.cancel')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="primary"
+                    fullWidth
+                    loading={saving}
+                    leftIcon="save"
                     onClick={handleSave}
-                    className="flex-1 py-3.5 bg-primary text-white font-medium text-[15px] rounded-xl shadow-button flex items-center justify-center gap-2 active:scale-[0.97] transition-transform"
                   >
-                    <span className="material-symbols-outlined text-lg">save</span>
                     {t('scan.save', { count: results.length })}
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
@@ -259,18 +288,15 @@ function ScanPage() {
             {results.length === 0 && (
               <div className="text-center py-8">
                 <span className="material-symbols-outlined text-text-hint/40 text-5xl">search_off</span>
-                <p className="text-[14px] text-text-hint mt-3">Rasmdan ma'lumot topilmadi</p>
-                <button
-                  onClick={() => setResults(null)}
-                  className="mt-4 px-6 py-3 bg-primary text-white font-medium text-[15px] rounded-xl active:scale-[0.97] transition-transform"
-                >
-                  Qaytadan urinish
-                </button>
+                <p className="text-[14px] text-text-hint mt-3">{t('scan.noDataFound')}</p>
+                <Button variant="primary" className="mt-4" onClick={closeSheet}>
+                  {t('scan.tryAgain')}
+                </Button>
               </div>
             )}
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

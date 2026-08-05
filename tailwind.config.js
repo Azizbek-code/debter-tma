@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
-  darkMode: 'media',
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -54,6 +54,7 @@ export default {
         warning: {
           DEFAULT: '#FFBB33',
           light: '#FFC947',
+          dark: '#92600A',
           bg: 'rgba(255, 187, 51, 0.15)',
         },
       },

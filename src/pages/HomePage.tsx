@@ -5,6 +5,7 @@ import { api, DashboardData, VoiceCandidate, Customer } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorBanner from '../components/ui/ErrorBanner';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
 
@@ -77,18 +78,66 @@ function HomePage() {
     }
   }
 
+  useEffect(() => {
+    return () => {
+      const mediaRecorder = mediaRecorderRef.current;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.onstop = null;
+        mediaRecorder.stop();
+      }
+    };
+  }, []);
+
   async function startRecording() {
     try {
       hapticImpact('heavy');
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 16000 },
-      });
+      setVoiceError('');
 
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-          ? 'audio/webm;codecs=opus'
-          : 'audio/webm',
-      });
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setVoiceError(t('home.micNotSupported'));
+        hapticNotification('error');
+        return;
+      }
+      if (typeof window.MediaRecorder === 'undefined') {
+        setVoiceError(t('home.micNotSupported'));
+        hapticNotification('error');
+        return;
+      }
+
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true },
+        });
+      } catch (err) {
+        if (err instanceof DOMException) {
+          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+            setVoiceError(t('home.micPermissionDenied'));
+          } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+            setVoiceError(t('home.micNotFound'));
+          } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+            setVoiceError(t('home.micBusy'));
+          } else if (err.name === 'SecurityError') {
+            setVoiceError(t('home.micSecurity'));
+          } else {
+            setVoiceError(t('home.micError'));
+          }
+        } else {
+          setVoiceError(t('home.micError'));
+        }
+        hapticNotification('error');
+        return;
+      }
+
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : '';
+
+      const mediaRecorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
 
       chunksRef.current = [];
       mediaRecorder.ondataavailable = (event) => {
@@ -97,7 +146,7 @@ function HomePage() {
 
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach((track) => track.stop());
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        const blob = new Blob(chunksRef.current, { type: mimeType || 'audio/webm' });
         await processAudio(blob);
       };
 
@@ -106,6 +155,7 @@ function HomePage() {
       setVoiceStep('recording');
       setTranscript('');
     } catch {
+      setVoiceError(t('home.micError'));
       hapticNotification('error');
     }
   }
@@ -145,11 +195,11 @@ function HomePage() {
         setVoiceStep('result');
         hapticNotification('success');
       } else {
-        setTranscript(res.transcription || "Ma'lumot aniqlanmadi");
+        setTranscript(res.transcription || t('home.noDataDetected'));
         setVoiceStep('result');
       }
     } catch {
-      setTranscript("Xatolik yuz berdi. Qaytadan urinib ko'ring.");
+      setTranscript(t('home.voiceError'));
       setVoiceStep('result');
     }
   }
@@ -326,17 +376,23 @@ function HomePage() {
           <div className="flex-1">
             <p className="text-[15px] font-semibold text-text-primary dark:text-white">
               {voiceStep === 'recording'
-                ? "Gapiring... Bosib to'xtating"
+                ? t('home.recording')
                 : voiceStep === 'processing'
-                ? "Qayta ishlanmoqda..."
+                ? t('home.processing')
                 : t('home.voiceInput')}
             </p>
             <p className="text-[13px] text-text-hint mt-0.5">
               {voiceStep === 'idle' && t('home.voiceHint')}
-              {voiceStep === 'recording' && "Misol: \"Anvardan 50 ming qarz\""}
+              {voiceStep === 'recording' && t('home.recordingHint')}
             </p>
           </div>
         </div>
+
+        {voiceError && voiceStep !== 'result' && (
+          <div className="mt-4">
+            <ErrorBanner message={voiceError} />
+          </div>
+        )}
       </section>
 
       {/* Voice Result — Editable Confirmation */}
