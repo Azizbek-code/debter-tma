@@ -131,6 +131,9 @@ async function uploadFile<T>(endpoint: string, formData: FormData): Promise<T> {
 export interface DashboardData {
   total_debt: number;
   total_paid: number;
+  outstanding_debt?: number;
+  overdue_debt?: number;
+  today_paid?: number;
   customer_count: number;
   today_transactions?: number;
 }

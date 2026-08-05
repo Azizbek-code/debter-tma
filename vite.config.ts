@@ -7,7 +7,7 @@ export default defineConfig({
     port: 3100,
     proxy: {
       '/api': {
-        target: 'https://debter-app.onrender.com',
+        target: process.env.VITE_DEV_API || 'http://127.0.0.1:3000',
         changeOrigin: true,
       },
     },

@@ -274,6 +274,22 @@ function HomePage() {
         </div>
       </section>
 
+      {/* Today's returns + Overdue */}
+      <section className="grid grid-cols-2 gap-3">
+        <div className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
+          <p className="text-[11px] text-text-hint uppercase tracking-wider">Bugungi qaytgan</p>
+          <p className="font-bold text-[20px] text-success tabular-nums mt-1">
+            {dashboard?.today_paid ? formatMoney(dashboard.today_paid) : '0'}
+          </p>
+        </div>
+        <div className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
+          <p className="text-[11px] text-text-hint uppercase tracking-wider">Muddati o'tgan</p>
+          <p className={`font-bold text-[20px] tabular-nums mt-1 ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
+            {dashboard?.overdue_debt ? formatMoney(dashboard.overdue_debt) : '0'}
+          </p>
+        </div>
+      </section>
+
       {/* Voice Button — Single Tap Toggle */}
       <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
         <div className="flex items-center gap-4">
