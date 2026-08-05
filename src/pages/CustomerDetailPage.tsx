@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ErrorState from '../components/ErrorState';
+import { PageSkeleton, ErrorBanner } from '../components/ui';
 
 function CustomerDetailPage() {
   const { t } = useTranslation();
@@ -118,17 +117,17 @@ function CustomerDetailPage() {
     } catch (telegramErr: any) {
       try {
         const generated = await api.generatePortalLink(id);
-        const message =
-          `Assalomu alaykum, ${customer.name}!\n\n` +
-          `Sizning shaxsiy qarz portalingiz:\n${generated.link}\n\n` +
-          `Bu link orqali qarzlaringizni ko'rish va to'lash mumkin.`;
+        const message = t('customerDetail.portalMessage', {
+          name: customer.name,
+          link: generated.link,
+        });
         await copyText(message);
         hapticNotification('success');
         setLinkCopied(true);
         setTimeout(() => setLinkCopied(false), 5000);
       } catch (copyErr: any) {
         hapticNotification('error');
-        alert(copyErr.message || "Link yaratishda xatolik");
+        alert(copyErr.message || t('customerDetail.portalError'));
       }
     } finally {
       setSendingLink(false);
@@ -163,7 +162,7 @@ function CustomerDetailPage() {
       hapticNotification('success');
       loadData(id);
     } catch (err: any) {
-      setSaveError(err?.message || "Saqlashda xatolik yuz berdi. Qaytadan urinib ko'ring.");
+      setSaveError(err?.message || t('customerDetail.saveError'));
       hapticNotification('error');
     } finally {
       setSaving(false);
@@ -190,14 +189,15 @@ function CustomerDetailPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   if (!customer) {
     if (error) {
       return (
-        <ErrorState
+        <ErrorBanner
           message={t('customerDetail.loadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
+          retryLabel={t('common.retry')}
         />
       );
     }
@@ -297,19 +297,19 @@ function CustomerDetailPage() {
 
             <div>
               <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
-                Ism <span className="text-error">*</span>
+                {t('customerDetail.nameLabel')} <span className="text-error">*</span>
               </label>
               <input
                 type="text"
                 value={editForm.name}
                 onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="Mijoz ismi"
+                placeholder={t('customerDetail.namePlaceholder')}
                 className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             <div>
-              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Telefon</label>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">{t('customerDetail.phoneLabel')}</label>
               <input
                 type="tel"
                 inputMode="tel"
@@ -321,11 +321,11 @@ function CustomerDetailPage() {
             </div>
 
             <div>
-              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Izoh</label>
+              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">{t('customerDetail.notesLabel')}</label>
               <textarea
                 value={editForm.notes}
                 onChange={(e) => setEditForm(prev => ({ ...prev, notes: e.target.value }))}
-                placeholder="Qo'shimcha ma'lumot..."
+                placeholder={t('customerDetail.notesPlaceholder')}
                 rows={2}
                 className="w-full mt-1 px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none resize-none focus:ring-2 focus:ring-primary/20"
               />

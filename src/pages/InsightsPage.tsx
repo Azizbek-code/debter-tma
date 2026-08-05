@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, InsightData, InsightsResponse, CustomerInsight } from '../lib/api';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ErrorState from '../components/ErrorState';
+import { formatMoney } from '../lib/format';
+import { PageSkeleton, ErrorBanner, EmptyState } from '../components/ui';
 
 function InsightsPage() {
   const { t } = useTranslation();
@@ -35,10 +35,6 @@ function InsightsPage() {
     }
   }
 
-  function formatMoney(amount: number): string {
-    return new Intl.NumberFormat('uz-UZ').format(amount);
-  }
-
   function getRiskColor(level: string) {
     switch (level) {
       case 'critical': return 'bg-red-500';
@@ -59,7 +55,7 @@ function InsightsPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
@@ -88,9 +84,10 @@ function InsightsPage() {
       </div>
 
       {error ? (
-        <ErrorState
-          message="Tahlil ma'lumotlarini yuklashda xatolik yuz berdi"
+        <ErrorBanner
+          message={t('insights.loadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
+          retryLabel={t('common.retry')}
         />
       ) : (
         <>
@@ -263,10 +260,7 @@ function InsightsPage() {
           </div>
 
           {riskData.customers.length === 0 && (
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-10 text-center shadow-card">
-              <span className="material-symbols-outlined text-text-hint/40 text-4xl">analytics</span>
-              <p className="text-[14px] text-text-hint mt-3">{t('insights.noData')}</p>
-            </div>
+            <EmptyState icon="analytics" title={t('insights.noData')} />
           )}
           </>
         )}

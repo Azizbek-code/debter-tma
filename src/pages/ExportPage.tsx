@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
+import { ErrorBanner } from '../components/ui';
 
 function ExportPage() {
+  const { t } = useTranslation();
   const [exporting, setExporting] = useState<string | null>(null);
   const [exportError, setExportError] = useState('');
   const [exportSuccess, setExportSuccess] = useState('');
@@ -27,10 +30,13 @@ function ExportPage() {
       document.body.removeChild(a);
 
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      setExportSuccess(`${type === 'transactions' ? 'Tranzaksiyalar' : 'Mijozlar'} — ${format.toUpperCase()} fayli yuklab olindi`);
+      setExportSuccess(t('export.success', {
+        type: type === 'transactions' ? t('export.transactions') : t('export.customers'),
+        format: format.toUpperCase(),
+      }));
       hapticNotification('success');
     } catch {
-      setExportError("Faylni yuklab olishda xatolik yuz berdi. Qaytadan urinib ko'ring.");
+      setExportError(t('export.error'));
       hapticNotification('error');
     } finally {
       setExporting(null);
@@ -39,18 +45,13 @@ function ExportPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <h1 className="font-bold text-xl text-text-primary dark:text-white">Eksport</h1>
-      <p className="text-[14px] text-text-hint">Ma'lumotlarni yuklab oling</p>
+      <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('export.title')}</h1>
+      <p className="text-[14px] text-text-hint">{t('export.subtitle')}</p>
 
-      {exportError && (
-        <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
-          <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
-          <span className="text-[13px] font-medium text-error-dark leading-relaxed">{exportError}</span>
-        </div>
-      )}
+      {exportError && <ErrorBanner message={exportError} />}
 
       {exportSuccess && (
-        <div className="flex items-start gap-2 bg-success-bg rounded-2xl p-3.5 animate-fade-in">
+        <div className="flex items-start gap-2.5 bg-success-bg rounded-2xl p-3.5 animate-fade-in" role="status">
           <span className="material-symbols-outlined text-success text-lg mt-0.5">check_circle</span>
           <span className="text-[13px] font-medium text-success-text leading-relaxed">{exportSuccess}</span>
         </div>
@@ -63,24 +64,24 @@ function ExportPage() {
             <span className="material-symbols-outlined text-primary text-xl">receipt_long</span>
           </div>
           <div>
-            <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">Tranzaksiyalar</h3>
-            <p className="text-[12px] text-text-hint">Barcha qarz va to'lovlar</p>
+            <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('export.transactions')}</h3>
+            <p className="text-[12px] text-text-hint">{t('export.transactionsHint')}</p>
           </div>
         </div>
         <div className="flex gap-3">
           <button
             onClick={() => handleExport('transactions', 'csv')}
             disabled={!!exporting}
-            className="flex-1 py-3 bg-surface-card dark:bg-dark-input rounded-xl text-[14px] font-medium text-text-primary dark:text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="flex-1 min-h-[44px] py-3 bg-surface-card dark:bg-dark-input rounded-xl text-[14px] font-medium text-text-primary dark:text-white active:scale-[0.97] transition-transform disabled:opacity-50"
           >
-            {exporting === 'transactions-csv' ? '...' : 'CSV'}
+            {exporting === 'transactions-csv' ? t('export.exporting') : 'CSV'}
           </button>
           <button
             onClick={() => handleExport('transactions', 'xlsx')}
             disabled={!!exporting}
-            className="flex-1 py-3 bg-primary text-white rounded-xl text-[14px] font-medium active:scale-[0.97] transition-transform disabled:opacity-50 shadow-button"
+            className="flex-1 min-h-[44px] py-3 bg-primary text-white rounded-xl text-[14px] font-medium active:scale-[0.97] transition-transform disabled:opacity-50 shadow-button"
           >
-            {exporting === 'transactions-xlsx' ? '...' : 'Excel'}
+            {exporting === 'transactions-xlsx' ? t('export.exporting') : 'Excel'}
           </button>
         </div>
       </section>
@@ -92,24 +93,24 @@ function ExportPage() {
             <span className="material-symbols-outlined text-success text-xl">people</span>
           </div>
           <div>
-            <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">Mijozlar</h3>
-            <p className="text-[12px] text-text-hint">Mijozlar ro'yxati</p>
+            <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('export.customers')}</h3>
+            <p className="text-[12px] text-text-hint">{t('export.customersHint')}</p>
           </div>
         </div>
         <div className="flex gap-3">
           <button
             onClick={() => handleExport('customers', 'csv')}
             disabled={!!exporting}
-            className="flex-1 py-3 bg-surface-card dark:bg-dark-input rounded-xl text-[14px] font-medium text-text-primary dark:text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="flex-1 min-h-[44px] py-3 bg-surface-card dark:bg-dark-input rounded-xl text-[14px] font-medium text-text-primary dark:text-white active:scale-[0.97] transition-transform disabled:opacity-50"
           >
-            {exporting === 'customers-csv' ? '...' : 'CSV'}
+            {exporting === 'customers-csv' ? t('export.exporting') : 'CSV'}
           </button>
           <button
             onClick={() => handleExport('customers', 'xlsx')}
             disabled={!!exporting}
-            className="flex-1 py-3 bg-success text-white rounded-xl text-[14px] font-medium active:scale-[0.97] transition-transform disabled:opacity-50 shadow-button"
+            className="flex-1 min-h-[44px] py-3 bg-success text-white rounded-xl text-[14px] font-medium active:scale-[0.97] transition-transform disabled:opacity-50 shadow-button"
           >
-            {exporting === 'customers-xlsx' ? '...' : 'Excel'}
+            {exporting === 'customers-xlsx' ? t('export.exporting') : 'Excel'}
           </button>
         </div>
       </section>

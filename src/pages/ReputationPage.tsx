@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ReputationScore } from '../lib/api';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ErrorState from '../components/ErrorState';
+import { formatDate } from '../lib/format';
+import { PageSkeleton, ErrorBanner } from '../components/ui';
 
 export default function ReputationPage() {
   const { t } = useTranslation();
@@ -46,22 +46,23 @@ export default function ReputationPage() {
       const scoreRes = await api.getMyReputation();
       setScore(scoreRes);
     } catch (e: any) {
-      setToggleError(e?.message || "Sozlamani saqlashda xatolik yuz berdi");
+      setToggleError(e?.message || t('reputation.toggleError'));
     } finally {
       setToggling(false);
     }
   }
 
   if (loading) {
-    return <LoadingSpinner />;
+    return <PageSkeleton />;
   }
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
       {error ? (
-        <ErrorState
-          message="Reputatsiya ma'lumotlarini yuklashda xatolik yuz berdi"
+        <ErrorBanner
+          message={t('reputation.loadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
+          retryLabel={t('common.retry')}
         />
       ) : (
         <>
@@ -132,7 +133,7 @@ export default function ReputationPage() {
               </p>
               {score.calculated_at && (
                 <p className="text-[12px] text-text-hint mt-1">
-                  {t('reputation.lastUpdated', { date: new Date(score.calculated_at).toLocaleDateString('uz-UZ') })}
+                  {t('reputation.lastUpdated', { date: formatDate(score.calculated_at) })}
                 </p>
               )}
             </div>

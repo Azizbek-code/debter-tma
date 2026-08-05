@@ -5,8 +5,8 @@ import { api, Customer } from '../lib/api';
 import { hapticSelection } from '../lib/telegram';
 import { cacheCustomers, getCachedCustomers } from '../lib/offline';
 import { formatPhoneDisplay } from '../lib/phone';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ErrorState from '../components/ErrorState';
+import { formatMoney } from '../lib/format';
+import { Avatar, PageSkeleton, ErrorBanner, EmptyState } from '../components/ui';
 
 function CustomersPage() {
   const { t } = useTranslation();
@@ -14,6 +14,7 @@ function CustomersPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [usingCache, setUsingCache] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const navigate = useNavigate();
 
@@ -29,13 +30,16 @@ function CustomersPage() {
       setCustomers(data);
       cacheCustomers(data);
       setError(false);
+      setUsingCache(false);
     } catch {
       const cached = await getCachedCustomers();
       if (cached.length > 0) {
         setCustomers(cached);
         setError(false);
+        setUsingCache(true);
       } else {
         setError(true);
+        setUsingCache(false);
       }
     } finally {
       setLoading(false);
@@ -47,10 +51,6 @@ function CustomersPage() {
     navigate(`/customers/${customer.id}`);
   }
 
-  function formatMoney(amount: number): string {
-    return new Intl.NumberFormat('uz-UZ').format(amount);
-  }
-
   const filtered = customers.filter(
     (c) =>
       c.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -60,7 +60,7 @@ function CustomersPage() {
   const totalDebt = customers.reduce((sum, c) => sum + c.total_debt, 0);
   const activeCount = customers.filter(c => c.total_debt > 0).length;
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="px-5 pt-5 pb-28">
@@ -75,6 +75,10 @@ function CustomersPage() {
           className="w-full h-12 pl-12 pr-4 rounded-2xl bg-surface-card dark:bg-dark-card text-text-primary dark:text-white placeholder:text-text-hint text-[15px] outline-none focus:ring-2 focus:ring-primary/20 transition-all"
         />
       </div>
+
+      {usingCache && (
+        <ErrorBanner message={t('addTransaction.usingCachedData')} className="mb-4" />
+      )}
 
       {/* Stats Chips */}
       <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
@@ -103,21 +107,17 @@ function CustomersPage() {
 
       {/* Customer List */}
       {error && customers.length === 0 ? (
-        <ErrorState
-          message="Mijozlar ro'yxatini yuklashda xatolik yuz berdi"
+        <ErrorBanner
+          message={t('customers.loadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
+          retryLabel={t('common.retry')}
         />
       ) : (
         <div className="space-y-2">
         {filtered.length === 0 ? (
-          <div className="text-center py-16">
-            <span className="material-symbols-outlined text-text-hint/40 text-4xl">person_search</span>
-            <p className="text-text-hint text-[14px] mt-3">{t('customers.notFound')}</p>
-          </div>
+          <EmptyState icon="person_search" title={t('customers.notFound')} />
         ) : (
           filtered.map((customer) => {
-            const avatarColors = ['#4A90E2', '#6366F1', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#06B6D4', '#EF4444'];
-            const colorIdx = customer.name.charCodeAt(0) % avatarColors.length;
             return (
               <button
                 key={customer.id}
@@ -125,14 +125,7 @@ function CustomersPage() {
                 className="w-full flex items-center justify-between p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.98] transition-transform shadow-card"
               >
                 <div className="flex items-center gap-3">
-                  <div
-                    className="w-11 h-11 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: avatarColors[colorIdx] }}
-                  >
-                    <span className="text-[14px] font-semibold text-white">
-                      {customer.name.charAt(0).toUpperCase()}
-                    </span>
-                  </div>
+                  <Avatar name={customer.name} size="md" />
                   <div className="text-left">
                     <p className="font-medium text-[15px] text-text-primary dark:text-white">{customer.name}</p>
                     {customer.phone && (
@@ -166,3 +159,4 @@ function CustomersPage() {
 }
 
 export default CustomersPage;
+

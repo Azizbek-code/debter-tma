@@ -4,9 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
-import { ErrorBanner } from '../components/ui';
-import LoadingSpinner from '../components/LoadingSpinner';
-import ErrorState from '../components/ErrorState';
+import { PageSkeleton, ErrorBanner } from '../components/ui';
 
 function AddTransactionPage() {
   const { t } = useTranslation();
@@ -127,7 +125,7 @@ function AddTransactionPage() {
 
   const selectedCustomer = customers.find(c => c.id === customerId);
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   if (error && customers.length === 0) {
     return (
@@ -139,9 +137,10 @@ function AddTransactionPage() {
           <span className="material-symbols-outlined text-xl">arrow_back</span>
           <span className="text-[14px] font-medium">{t('addTransaction.back')}</span>
         </button>
-        <ErrorState
+        <ErrorBanner
           message={t('addTransaction.customersLoadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
+          retryLabel={t('common.retry')}
         />
       </div>
     );

@@ -104,7 +104,7 @@ function AIChatPage() {
       {/* Quick Prompts */}
       {messages.length === 0 && (
         <div className="px-5 pb-2">
-          <p className="text-[12px] text-text-hint font-medium uppercase tracking-wider mb-2">Tezkor savollar</p>
+          <p className="text-[12px] text-text-hint font-medium uppercase tracking-wider mb-2">{t('aiChat.quickPromptsLabel')}</p>
           <div className="grid grid-cols-2 gap-2">
             {quickPrompts.map((prompt, idx) => (
               <button
@@ -131,6 +131,7 @@ function AIChatPage() {
           />
           <button
             type="submit"
+            aria-label={t('aiChat.send')}
             disabled={loading || !input.trim()}
             className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-30 active:scale-[0.97] transition-transform"
           >

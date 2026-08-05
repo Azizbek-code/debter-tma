@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, DashboardData, VoiceCandidate, Customer } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { PageSkeleton } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
@@ -270,7 +270,7 @@ function HomePage() {
     setSaving(false);
   }
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="px-5 pt-6 pb-28 space-y-5">
@@ -327,13 +327,13 @@ function HomePage() {
       {/* Today's returns + Overdue */}
       <section className="grid grid-cols-2 gap-3">
         <div className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">Bugungi qaytgan</p>
+          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.paidToday')}</p>
           <p className="font-bold text-[20px] text-success tabular-nums mt-1">
             {dashboard?.today_paid ? formatMoney(dashboard.today_paid) : '0'}
           </p>
         </div>
         <div className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">Muddati o'tgan</p>
+          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.overdue')}</p>
           <p className={`font-bold text-[20px] tabular-nums mt-1 ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
             {dashboard?.overdue_debt ? formatMoney(dashboard.overdue_debt) : '0'}
           </p>
@@ -407,11 +407,11 @@ function HomePage() {
 
           {/* Customer selector */}
           <div>
-            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Mijoz</p>
+            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">{t('home.customerLabel')}</p>
             <input
               value={customerQuery}
               onChange={(e) => handleCustomerQueryChange(e.target.value)}
-              placeholder="Ismni kiriting..."
+              placeholder={t('home.enterNamePlaceholder')}
               className="w-full px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none border border-transparent focus:border-primary/40"
             />
             {!selectedCustomer && customerQuery && (
@@ -439,7 +439,7 @@ function HomePage() {
                     <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
                       <span className="material-symbols-outlined text-primary text-base">person_add</span>
                     </div>
-                    <p className="font-medium text-[13px] text-primary">Yangi mijoz: {newCustomerName}</p>
+                    <p className="font-medium text-[13px] text-primary">{t('home.newCustomer', { name: newCustomerName })}</p>
                   </div>
                 )}
               </div>
@@ -459,7 +459,7 @@ function HomePage() {
 
           {/* Amount */}
           <div>
-            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Summa</p>
+            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">{t('home.amountLabel')}</p>
             <input
               value={amountInput}
               onChange={(e) => {
@@ -476,13 +476,13 @@ function HomePage() {
               }`}
             />
             {amountInput && parseInt(amountInput, 10) <= 0 && (
-              <p className="text-[12px] font-medium text-error mt-1">Summa 0 dan katta bo'lishi kerak</p>
+              <p className="text-[12px] font-medium text-error mt-1">{t('home.amountPositive')}</p>
             )}
           </div>
 
           {/* Type toggle */}
           <div>
-            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">Turi</p>
+            <p className="text-[11px] text-text-hint uppercase tracking-wider mb-1.5">{t('home.typeLabel')}</p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => { setTypeInput('debt'); setVoiceError(''); }}
@@ -492,7 +492,7 @@ function HomePage() {
                     : 'bg-surface-card dark:bg-dark-input text-text-hint'
                 }`}
               >
-                Qarz
+                {t('home.debt')}
               </button>
               <button
                 onClick={() => { setTypeInput('payment'); setVoiceError(''); }}
@@ -502,7 +502,7 @@ function HomePage() {
                     : 'bg-surface-card dark:bg-dark-input text-text-hint'
                 }`}
               >
-                To'lov
+                {t('home.payment')}
               </button>
             </div>
           </div>
@@ -517,7 +517,7 @@ function HomePage() {
           {saved && (
             <div className="flex items-center gap-2 text-success">
               <span className="material-symbols-outlined text-sm">check_circle</span>
-              <span className="text-[13px] font-medium">Saqlandi!</span>
+              <span className="text-[13px] font-medium">{t('home.saved')}</span>
             </div>
           )}
 
@@ -590,7 +590,7 @@ function HomePage() {
                 <span className="material-symbols-outlined text-text-hint/50 text-2xl">receipt_long</span>
               </div>
               <p className="text-[14px] text-text-hint">{t('home.noActionsToday')}</p>
-              <p className="text-[12px] text-text-hint/70 mt-1">Tranzaksiya qo'shish uchun + tugmasini bosing</p>
+              <p className="text-[12px] text-text-hint/70 mt-1">{t('home.plusHint')}</p>
             </div>
           ) : (
             <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
