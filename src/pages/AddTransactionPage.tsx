@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, Customer } from '../lib/api';
-import { addPendingTransaction } from '../lib/offline';
+import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
+import { ErrorBanner } from '../components/ui';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorState from '../components/ErrorState';
 
@@ -17,6 +18,7 @@ function AddTransactionPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [usingCache, setUsingCache] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -55,8 +57,20 @@ function AddTransactionPage() {
       const data = await api.getCustomers();
       setCustomers(data);
       setError(false);
+      setUsingCache(false);
     } catch {
-      setError(true);
+      try {
+        const cached = await getCachedCustomers();
+        if (cached && cached.length > 0) {
+          setCustomers(cached);
+          setError(false);
+          setUsingCache(true);
+        } else {
+          setError(true);
+        }
+      } catch {
+        setError(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -126,7 +140,7 @@ function AddTransactionPage() {
           <span className="text-[14px] font-medium">{t('addTransaction.back')}</span>
         </button>
         <ErrorState
-          message="Mijozlar ro'yxatini yuklashda xatolik yuz berdi"
+          message={t('addTransaction.customersLoadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
         />
       </div>
@@ -143,6 +157,10 @@ function AddTransactionPage() {
         <span className="material-symbols-outlined text-xl">arrow_back</span>
         <span className="text-[14px] font-medium">{t('addTransaction.back')}</span>
       </button>
+
+      {usingCache && (
+        <ErrorBanner message={t('addTransaction.usingCachedData')} className="mb-4" />
+      )}
 
       <h1 className="font-bold text-xl text-text-primary dark:text-white mb-6">
         {type === 'debt' ? t('addTransaction.addDebtTitle') : t('addTransaction.addPaymentTitle')}
@@ -244,10 +262,10 @@ function AddTransactionPage() {
               }`}
               required
             />
-            <span className="absolute right-4 top-4.5 text-[13px] font-medium text-text-hint">UZS</span>
+            <span className="absolute right-4 top-[18px] text-[13px] font-medium text-text-hint">UZS</span>
           </div>
           {showAmountError && (
-            <p className="text-[12px] font-medium text-error mt-1">Faqat 0 dan katta son kiriting</p>
+            <p className="text-[12px] font-medium text-error mt-1">{t('addTransaction.amountError')}</p>
           )}
 
           {/* Quick amounts */}

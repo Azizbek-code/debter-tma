@@ -107,19 +107,15 @@ function CustomerDetailPage() {
 
   async function handleSendDebtLink() {
     if (!id || !customer) return;
-    console.log('[handleSendDebtLink] Starting, customerId:', id);
     setSendingLink(true);
     setLinkSent(false);
     setLinkCopied(false);
     try {
-      console.log('[handleSendDebtLink] Trying Telegram...');
-      const result = await api.sendPortalLink(id, 'telegram');
-      console.log('[handleSendDebtLink] Telegram success:', result);
+      await api.sendPortalLink(id, 'telegram');
       hapticNotification('success');
       setLinkSent(true);
       setTimeout(() => setLinkSent(false), 4000);
     } catch (telegramErr: any) {
-      console.log('[handleSendDebtLink] Telegram failed:', telegramErr.message);
       try {
         const generated = await api.generatePortalLink(id);
         const message =
@@ -127,12 +123,10 @@ function CustomerDetailPage() {
           `Sizning shaxsiy qarz portalingiz:\n${generated.link}\n\n` +
           `Bu link orqali qarzlaringizni ko'rish va to'lash mumkin.`;
         await copyText(message);
-        console.log('[handleSendDebtLink] Link + message copied');
         hapticNotification('success');
         setLinkCopied(true);
         setTimeout(() => setLinkCopied(false), 5000);
       } catch (copyErr: any) {
-        console.log('[handleSendDebtLink] Copy failed:', copyErr.message);
         hapticNotification('error');
         alert(copyErr.message || "Link yaratishda xatolik");
       }
@@ -406,7 +400,7 @@ function CustomerDetailPage() {
           disabled={notifying}
           className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
         >
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${notifySuccess ? 'bg-success-bg' : 'bg-primary-50'}`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${notifySuccess ? 'bg-success-bg' : 'bg-primary/10'}`}>
             {notifying ? (
               <span className="material-symbols-outlined text-primary text-lg animate-spin">sync</span>
             ) : notifySuccess ? (

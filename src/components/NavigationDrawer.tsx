@@ -12,15 +12,35 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
   const location = useLocation();
   const { t } = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    lastFocusedRef.current = document.activeElement as HTMLElement;
 
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = panelRef.current?.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables || focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
     document.addEventListener('keydown', onKeyDown);
 
@@ -29,6 +49,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      lastFocusedRef.current?.focus();
     };
   }, [open, onClose]);
 
@@ -39,6 +60,28 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
   if (!open) return null;
 
+  const activeClass =
+    'bg-primary/10 dark:bg-primary/15 border-l-[3px] border-primary';
+  const inactiveClass =
+    'hover:bg-surface-card dark:hover:bg-dark-card border-l-[3px] border-transparent';
+
+  const menuItems = [
+    { path: '/', icon: 'home', title: t('nav.home'), subtitle: t('nav.homeHint') },
+    { path: '/customers', icon: 'people', title: t('nav.customers'), subtitle: t('nav.customersHint') },
+    { path: '/scan', icon: 'document_scanner', title: t('nav.scanner'), subtitle: t('nav.scannerHint') },
+    { path: '/ai', icon: 'smart_toy', title: t('nav.aiAssistant'), subtitle: t('nav.aiAssistantHint') },
+    { path: '/insights', icon: 'insights', title: t('nav.statistics'), subtitle: t('nav.statisticsHint') },
+    { path: '/reputation', icon: 'verified', title: t('nav.reputation'), subtitle: t('nav.reputationHint') },
+    { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), subtitle: t('nav.remindersHint') },
+    { path: '/subscription', icon: 'workspace_premium', title: t('nav.subscription'), subtitle: t('nav.subscriptionHint') },
+    { path: '/export', icon: 'download', title: t('nav.export'), subtitle: t('nav.exportHint') },
+  ];
+
+  const bottomItems = [
+    { path: '/profile', icon: 'person', title: t('nav.profile'), subtitle: t('nav.profileHint') },
+    { path: '/settings', icon: 'settings', title: t('nav.settings'), subtitle: t('nav.settingsHint') },
+  ];
+
   return (
     <div className="fixed inset-0 z-50 flex">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
@@ -47,7 +90,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Menyu"
+        aria-label={t('nav.menu')}
         tabIndex={-1}
         className="relative w-[280px] max-w-[80vw] bg-white dark:bg-dark-bg border-r border-transparent dark:border-dark-border h-full overflow-y-auto animate-slide-in-left shadow-elevated outline-none"
       >
@@ -62,26 +105,15 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
         {/* Menu Items */}
         <div className="px-3 space-y-0.5">
-          {[
-            { path: '/', icon: 'home', title: t('nav.home'), subtitle: t('nav.homeHint') },
-            { path: '/customers', icon: 'people', title: t('nav.customers'), subtitle: t('nav.customersHint') },
-            { path: '/scan', icon: 'document_scanner', title: t('nav.scanner'), subtitle: t('nav.scannerHint') },
-            { path: '/ai', icon: 'smart_toy', title: 'AI Yordamchi', subtitle: "Sun'iy intellekt bilan suhbat" },
-            { path: '/insights', icon: 'insights', title: 'Statistika', subtitle: 'Tahlil va hisobotlar' },
-            { path: '/reputation', icon: 'verified', title: 'Reputatsiya', subtitle: 'Ishonch darajangiz' },
-            { path: '/reminders', icon: 'notifications', title: 'Eslatmalar', subtitle: 'Qarzdorlarga eslatma' },
-            { path: '/subscription', icon: 'workspace_premium', title: 'Obuna', subtitle: 'Reja va limitlar' },
-            { path: '/export', icon: 'download', title: 'Eksport', subtitle: "Ma'lumotlarni yuklab olish" },
-          ].map((item) => {
+          {menuItems.map((item) => {
             const active = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
             return (
               <button
                 key={item.path}
                 onClick={() => handleNav(item.path)}
+                aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl active:scale-[0.98] transition-all text-left ${
-                  active
-                    ? 'bg-primary-50 dark:bg-primary-50 border-l-[3px] border-primary'
-                    : 'hover:bg-surface-card dark:hover:bg-dark-card border-l-[3px] border-transparent'
+                  active ? activeClass : inactiveClass
                 }`}
               >
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
@@ -99,19 +131,15 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
 
           <div className="border-t border-border dark:border-dark-border my-3 mx-2" />
 
-          {[
-            { path: '/profile', icon: 'person', title: 'Profil', subtitle: "Shaxsiy ma'lumotlar" },
-            { path: '/settings', icon: 'settings', title: 'Sozlamalar', subtitle: 'Xavfsizlik va sinxronizatsiya' },
-          ].map((item) => {
+          {bottomItems.map((item) => {
             const active = location.pathname.startsWith(item.path);
             return (
               <button
                 key={item.path}
                 onClick={() => handleNav(item.path)}
+                aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl active:scale-[0.98] transition-all text-left ${
-                  active
-                    ? 'bg-primary-50 dark:bg-primary-50 border-l-[3px] border-primary'
-                    : 'hover:bg-surface-card dark:hover:bg-dark-card border-l-[3px] border-transparent'
+                  active ? activeClass : inactiveClass
                 }`}
               >
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${

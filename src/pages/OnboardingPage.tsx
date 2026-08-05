@@ -1,40 +1,43 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { hapticImpact, hapticNotification } from '../lib/telegram';
-import { api } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 import { formatPhoneInput } from '../lib/phone';
+import { Button, Input, ErrorBanner } from '../components/ui';
 
 interface OnboardingProps {
   onComplete: () => void;
 }
 
-const slides = [
-  {
-    icon: 'account_balance_wallet',
-    color: 'bg-primary',
-    title: "Qarzlarni oson boshqaring",
-    description: "Barcha qarz va to'lovlarni bir joyda kuzating. Hech narsa unutilmaydi.",
-  },
-  {
-    icon: 'mic',
-    color: 'bg-emerald-500',
-    title: "Ovoz bilan yozing",
-    description: "\"Anvardan 50 ming qarz\" — shunchaki gapiring, biz yozib olamiz.",
-  },
-  {
-    icon: 'document_scanner',
-    color: 'bg-violet-500',
-    title: "Chek va daftarni skanerlang",
-    description: "Kamerani yo'naltiring — AI avtomatik ma'lumotni ajratib oladi.",
-  },
-  {
-    icon: 'notifications_active',
-    color: 'bg-amber-500',
-    title: "Qarzdorlarga eslatma",
-    description: "Telegram orqali avtomatik eslatma yuboring — ular darhol bilishadi.",
-  },
-];
-
 function OnboardingPage({ onComplete }: OnboardingProps) {
+  const { t } = useTranslation();
+  const slides = [
+    {
+      icon: 'account_balance_wallet',
+      color: 'bg-primary',
+      title: t('onboarding.slide1.title'),
+      description: t('onboarding.slide1.description'),
+    },
+    {
+      icon: 'mic',
+      color: 'bg-emerald-500',
+      title: t('onboarding.slide2.title'),
+      description: t('onboarding.slide2.description'),
+    },
+    {
+      icon: 'document_scanner',
+      color: 'bg-violet-500',
+      title: t('onboarding.slide3.title'),
+      description: t('onboarding.slide3.description'),
+    },
+    {
+      icon: 'notifications_active',
+      color: 'bg-amber-500',
+      title: t('onboarding.slide4.title'),
+      description: t('onboarding.slide4.description'),
+    },
+  ];
+
   const [current, setCurrent] = useState(0);
   const [showRegister, setShowRegister] = useState(false);
   const [phone, setPhone] = useState('');
@@ -66,7 +69,7 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
 
   async function handleRegister() {
     if (!name.trim()) {
-      setError("Ismingizni kiriting");
+      setError(t('onboarding.nameRequired'));
       return;
     }
 
@@ -79,8 +82,9 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
       });
       hapticNotification('success');
       finish();
-    } catch {
-      finish();
+    } catch (err) {
+      hapticNotification('error');
+      setError(err instanceof ApiError ? err.message : t('onboarding.registerError'));
     } finally {
       setSaving(false);
     }
@@ -92,9 +96,9 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
         <div className="flex justify-end p-5">
           <button
             onClick={finish}
-            className="text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
+            className="min-h-[44px] px-2 text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
           >
-            Keyinroq
+            {t('onboarding.later')}
           </button>
         </div>
 
@@ -104,57 +108,44 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
           </div>
 
           <h1 className="text-[24px] font-bold text-text-primary dark:text-white leading-tight">
-            Ma'lumotlaringiz
+            {t('onboarding.infoTitle')}
           </h1>
           <p className="text-[14px] text-text-hint mt-2 leading-relaxed">
-            Ismingiz va raqamingizni kiriting — mijozlaringiz sizni taniy oladi
+            {t('onboarding.infoSubtitle')}
           </p>
 
           <div className="mt-8 space-y-4">
-            <div>
-              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">
-                Ism <span className="text-error">*</span>
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => { setName(e.target.value); setError(''); }}
-                placeholder="Ismingiz"
-                autoFocus
-                className="w-full h-13 mt-1.5 px-4 rounded-xl bg-surface-card dark:bg-dark-card text-[16px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="text-[12px] font-medium text-text-hint uppercase tracking-wider">Telefon raqam</label>
-              <input
-                type="tel"
-                inputMode="tel"
-                value={phone}
-                onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
-                placeholder="+998 90 123 45 67"
-                className="w-full h-13 mt-1.5 px-4 rounded-xl bg-surface-card dark:bg-dark-card text-[16px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-              />
-              <p className="text-[12px] text-text-hint mt-1.5">Qarzdorlaringizga eslatma yuborish uchun kerak</p>
-            </div>
+            <Input
+              label={`${t('onboarding.nameLabel')} *`}
+              value={name}
+              onChange={(e) => { setName(e.target.value); setError(''); }}
+              placeholder={t('onboarding.namePlaceholder')}
+              autoFocus
+            />
+            <Input
+              label={t('onboarding.phoneLabel')}
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
+              placeholder={t('onboarding.phonePlaceholder')}
+              hint={t('onboarding.phoneHint')}
+            />
           </div>
 
-          {error && (
-            <div className="mt-4 flex items-center gap-2 text-error">
-              <span className="material-symbols-outlined text-sm">error</span>
-              <span className="text-[13px] font-medium">{error}</span>
-            </div>
-          )}
+          {error && <ErrorBanner message={error} className="mt-4" />}
         </div>
 
         <div className="px-8 pb-12">
-          <button
+          <Button
+            variant="primary"
+            fullWidth
+            size="lg"
+            loading={saving}
             onClick={handleRegister}
-            disabled={saving}
-            className="w-full py-4 bg-primary text-white font-semibold text-[16px] rounded-2xl shadow-button active:scale-[0.97] transition-transform disabled:opacity-50"
           >
-            {saving ? "Saqlanmoqda..." : "Boshlash"}
-          </button>
+            {saving ? t('onboarding.saving') : t('onboarding.start')}
+          </Button>
         </div>
       </div>
     );
@@ -168,9 +159,9 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
       <div className="flex justify-end p-5">
         <button
           onClick={skip}
-          className="text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
+          className="min-h-[44px] px-2 text-[14px] font-medium text-text-hint active:scale-[0.97] transition-transform"
         >
-          O'tkazish
+          {t('onboarding.skip')}
         </button>
       </div>
 
@@ -202,12 +193,9 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
         </div>
 
         {/* Button */}
-        <button
-          onClick={next}
-          className="w-full py-4 bg-primary text-white font-semibold text-[16px] rounded-2xl shadow-button active:scale-[0.97] transition-transform"
-        >
-          Davom etish
-        </button>
+        <Button variant="primary" fullWidth size="lg" onClick={next}>
+          {t('onboarding.continue')}
+        </Button>
       </div>
     </div>
   );

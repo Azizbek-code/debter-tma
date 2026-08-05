@@ -95,7 +95,7 @@ function CustomersPage() {
       {/* Add Customer Button */}
       <button
         onClick={() => navigate('/add-customer')}
-        className="w-full flex items-center justify-center gap-2 py-3.5 mb-5 border border-dashed border-primary/30 rounded-2xl text-primary font-medium text-[14px] bg-primary-50 dark:bg-primary/5 active:scale-[0.98] transition-transform"
+        className="w-full flex items-center justify-center gap-2 py-3.5 mb-5 border border-dashed border-primary/30 rounded-2xl text-primary font-medium text-[14px] bg-primary/10 dark:bg-primary/15 active:scale-[0.98] transition-transform"
       >
         <span className="material-symbols-outlined text-lg">person_add</span>
         {t('customers.addNew')}

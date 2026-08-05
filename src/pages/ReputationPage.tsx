@@ -158,7 +158,7 @@ export default function ReputationPage() {
 
       {/* Info when consent is off */}
       {!consent && (
-        <div className="bg-primary-50 dark:bg-primary/10 rounded-2xl p-5">
+        <div className="bg-primary/10 dark:bg-primary/15 rounded-2xl p-5">
           <p className="text-[14px] text-primary font-medium">{t('reputation.disabled')}</p>
           <p className="text-[13px] text-primary/70 mt-1">
             {t('reputation.disabledHint')}
