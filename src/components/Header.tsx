@@ -19,12 +19,12 @@ function Header({ onMenuClick }: HeaderProps) {
       case '/settings': return t('header.settings');
       case '/scan': return t('header.scan');
       case '/add': return t('header.add');
-      case '/profile': return 'Profil';
-      case '/reputation': return 'Reputatsiya';
-      case '/subscription': return 'Obuna';
-      case '/reminders': return 'Eslatmalar';
-      case '/export': return 'Eksport';
-      case '/add-customer': return 'Yangi mijoz';
+      case '/profile': return t('header.profile');
+      case '/reputation': return t('header.reputation');
+      case '/subscription': return t('header.subscription');
+      case '/reminders': return t('header.reminders');
+      case '/export': return t('header.export');
+      case '/add-customer': return t('header.addCustomer');
       default: return 'Debter';
     }
   }
@@ -35,7 +35,8 @@ function Header({ onMenuClick }: HeaderProps) {
     <header className="sticky top-0 z-30 flex items-center justify-between h-14 px-5 bg-white/80 dark:bg-dark-bg/80 backdrop-blur-xl border-b border-border/40 dark:border-dark-border/40">
       <button
         onClick={onMenuClick}
-        className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all"
+        aria-label={t('nav.menu')}
+        className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all"
       >
         <span className="material-symbols-outlined text-text-primary dark:text-white text-[22px]">menu</span>
       </button>
@@ -46,7 +47,8 @@ function Header({ onMenuClick }: HeaderProps) {
 
       <button
         onClick={() => navigate('/profile')}
-        className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all"
+        aria-label={t('header.profile')}
+        className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-surface-card dark:hover:bg-dark-card active:scale-[0.97] transition-all"
       >
         <span className="material-symbols-outlined text-text-primary dark:text-white text-[22px]">person</span>
       </button>

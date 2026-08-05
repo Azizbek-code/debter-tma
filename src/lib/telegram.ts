@@ -58,9 +58,15 @@ interface TelegramWebApp {
   };
   setHeaderColor: (color: string) => void;
   setBackgroundColor: (color: string) => void;
+  onEvent: (eventType: string, callback: () => void) => void;
+  offEvent: (eventType: string, callback: () => void) => void;
 }
 
 const tg = window.Telegram?.WebApp;
+
+export function isTelegramWebApp(): boolean {
+  return !!tg;
+}
 
 export function initTelegram(): void {
   if (tg) {

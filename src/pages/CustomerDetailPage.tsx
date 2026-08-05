@@ -184,7 +184,7 @@ function CustomerDetailPage() {
       hapticNotification('success');
     } catch (err: any) {
       hapticNotification('error');
-      alert(err?.message || 'Xatolik');
+      alert(err?.message || t('customerDetail.error'));
     } finally {
       setSaving(false);
     }
@@ -196,7 +196,7 @@ function CustomerDetailPage() {
     if (error) {
       return (
         <ErrorState
-          message="Mijoz ma'lumotlarini yuklashda xatolik yuz berdi"
+          message={t('customerDetail.loadError')}
           onRetry={() => setReloadKey((k) => k + 1)}
         />
       );
@@ -271,7 +271,7 @@ function CustomerDetailPage() {
                   disabled={saving || !newPhone.trim()}
                   className="h-10 px-4 bg-primary text-white rounded-xl text-[13px] font-medium disabled:opacity-50 active:scale-[0.97] transition-transform"
                 >
-                  {saving ? '...' : 'Saqlash'}
+                  {saving ? t('customerDetail.saving') : t('customerDetail.save')}
                 </button>
                 <button
                   onClick={() => { setAddingPhone(false); setNewPhone(''); }}
@@ -343,14 +343,14 @@ function CustomerDetailPage() {
                 onClick={() => setEditing(false)}
                 className="flex-1 py-3.5 rounded-xl font-medium text-[15px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform"
               >
-                Bekor qilish
+                {t('customerDetail.cancel')}
               </button>
               <button
                 onClick={handleSaveEdit}
                 disabled={saving || !editForm.name.trim()}
                 className="flex-1 py-3.5 bg-primary text-white rounded-xl font-medium text-[15px] disabled:opacity-50 active:scale-[0.97] transition-transform shadow-button"
               >
-                {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+                {saving ? t('customerDetail.saving') : t('customerDetail.save')}
               </button>
             </div>
           </div>
@@ -410,7 +410,7 @@ function CustomerDetailPage() {
             )}
           </div>
           <span className="text-[10px] font-medium text-text-secondary">
-            {notifySuccess ? 'Yuborildi!' : 'Eslatma'}
+            {notifySuccess ? t('customerDetail.reminderSent') : t('customerDetail.reminder')}
           </span>
         </button>
 

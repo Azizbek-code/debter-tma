@@ -40,7 +40,9 @@ function BottomNav() {
           <button
             key={item.path}
             onClick={() => handleNav(item.path)}
-            className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all active:scale-[0.97] ${
+            aria-current={isActive(item.path) ? 'page' : undefined}
+            aria-label={item.label}
+            className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 min-h-[44px] rounded-xl transition-all active:scale-[0.97] ${
               isActive(item.path)
                 ? 'text-primary'
                 : 'text-text-hint dark:text-text-hint/70'

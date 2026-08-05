@@ -21,8 +21,24 @@ function systemPrefersDark(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
 }
 
+function telegramPrefersDark(): boolean | null {
+  try {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) return null;
+    return tg.colorScheme === 'dark';
+  } catch {
+    return null;
+  }
+}
+
 function applyTheme(mode: ThemeMode): 'light' | 'dark' {
-  const resolved: 'light' | 'dark' = mode === 'system' ? (systemPrefersDark() ? 'dark' : 'light') : mode;
+  let resolved: 'light' | 'dark';
+  if (mode === 'system') {
+    const tgDark = telegramPrefersDark();
+    resolved = tgDark !== null ? (tgDark ? 'dark' : 'light') : systemPrefersDark() ? 'dark' : 'light';
+  } else {
+    resolved = mode;
+  }
   if (typeof document !== 'undefined') {
     document.documentElement.classList.toggle('dark', resolved === 'dark');
     const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -55,7 +71,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (current === 'system') setResolved(applyTheme('system'));
     };
     media?.addEventListener?.('change', onSystemChange);
-    return () => media?.removeEventListener?.('change', onSystemChange);
+
+    const tg = window.Telegram?.WebApp;
+    const onTelegramThemeChange = () => {
+      const current = getInitialTheme();
+      if (current === 'system') setResolved(applyTheme('system'));
+    };
+    tg?.onEvent?.('themeChanged', onTelegramThemeChange);
+
+    return () => {
+      media?.removeEventListener?.('change', onSystemChange);
+      tg?.offEvent?.('themeChanged', onTelegramThemeChange);
+    };
   }, []);
 
   const setTheme = useCallback((mode: ThemeMode) => {

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { getUserName, hapticNotification } from '../lib/telegram';
 import { api, DashboardData } from '../lib/api';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { formatMoney as formatMoneyLocale, formatDate as formatDateLocale } from '../lib/format';
+import { PageSkeleton, Button, Input, ErrorBanner, Badge } from '../components/ui';
 
 interface ProfileInfo {
   id: string;
@@ -18,6 +20,7 @@ interface ProfileInfo {
 }
 
 function ProfilePage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileInfo | null>(null);
   const [stats, setStats] = useState<DashboardData | null>(null);
@@ -60,22 +63,14 @@ function ProfilePage() {
       setEditing(false);
       hapticNotification('success');
     } catch (e: any) {
-      setSaveError(e?.message || "Ma'lumotlarni saqlashda xatolik yuz berdi");
+      setSaveError(e?.message || t('profile.saveError'));
       hapticNotification('error');
     } finally {
       setSaving(false);
     }
   }
 
-  function formatMoney(amount: number): string {
-    return new Intl.NumberFormat('uz-UZ').format(amount);
-  }
-
-  function formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
-  }
-
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   const displayName = profile?.full_name || getUserName();
 
@@ -84,23 +79,25 @@ function ProfilePage() {
       {/* Profile Header */}
       <section className="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-card">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center shrink-0">
             <span className="text-2xl font-bold text-white">
               {displayName.charAt(0).toUpperCase()}
             </span>
           </div>
-          <div className="flex-1">
-            <h1 className="font-bold text-xl text-text-primary dark:text-white">{displayName}</h1>
+          <div className="flex-1 min-w-0">
+            <h1 className="font-bold text-xl text-text-primary dark:text-white truncate">{displayName}</h1>
             {profile?.business_name && (
-              <p className="text-[14px] text-primary font-medium mt-0.5">{profile.business_name}</p>
+              <p className="text-[14px] text-primary font-medium mt-0.5 truncate">{profile.business_name}</p>
             )}
             <p className="text-[12px] text-text-hint mt-0.5">
-              {profile?.role === 'shop_owner' ? "Do'kon egasi" : profile?.role || 'Foydalanuvchi'}
+              {profile?.role === 'shop_owner' ? t('profile.roleShopOwner') : t('profile.roleUser')}
             </p>
           </div>
           <button
             onClick={() => setEditing(!editing)}
-            className="w-10 h-10 rounded-full bg-surface-card dark:bg-dark-input flex items-center justify-center"
+            aria-label={t('profile.edit')}
+            aria-expanded={editing}
+            className="w-11 h-11 rounded-full bg-surface-card dark:bg-dark-input flex items-center justify-center active:scale-[0.97] transition-transform"
           >
             <span className="material-symbols-outlined text-primary text-xl">
               {editing ? 'close' : 'edit'}
@@ -112,16 +109,16 @@ function ProfilePage() {
         {stats && (
           <div className="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
             <div className="text-center">
-              <p className="font-bold text-[18px] text-error tabular-nums">{formatMoney(stats.total_debt)}</p>
-              <p className="text-[10px] text-text-hint uppercase mt-0.5">Jami qarz</p>
+              <p className="font-bold text-[18px] text-error tabular-nums">{formatMoneyLocale(stats.total_debt)}</p>
+              <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.totalDebt')}</p>
             </div>
             <div className="text-center">
-              <p className="font-bold text-[18px] text-success tabular-nums">{formatMoney(stats.total_paid)}</p>
-              <p className="text-[10px] text-text-hint uppercase mt-0.5">To'langan</p>
+              <p className="font-bold text-[18px] text-success tabular-nums">{formatMoneyLocale(stats.total_paid)}</p>
+              <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.totalPaid')}</p>
             </div>
             <div className="text-center">
               <p className="font-bold text-[18px] text-primary tabular-nums">{stats.customer_count}</p>
-              <p className="text-[10px] text-text-hint uppercase mt-0.5">Mijozlar</p>
+              <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.customers')}</p>
             </div>
           </div>
         )}
@@ -130,62 +127,42 @@ function ProfilePage() {
       {/* Edit Form */}
       {editing && (
         <section className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-4 shadow-card animate-fade-in">
-          <h3 className="font-semibold text-[16px] text-text-primary dark:text-white">Ma'lumotlarni tahrirlash</h3>
+          <h3 className="font-semibold text-[16px] text-text-primary dark:text-white">{t('profile.editTitle')}</h3>
 
-          <div>
-            <label className="text-[12px] text-text-hint uppercase tracking-wider">Ism</label>
-            <input
-              type="text"
-              value={editForm.full_name}
-              onChange={(e) => setEditForm(prev => ({ ...prev, full_name: e.target.value }))}
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
+          <Input
+            label={t('profile.nameLabel')}
+            value={editForm.full_name}
+            onChange={(e) => setEditForm(prev => ({ ...prev, full_name: e.target.value }))}
+          />
 
-          <div>
-            <label className="text-[12px] text-text-hint uppercase tracking-wider">Telefon</label>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={editForm.phone}
-              onChange={(e) => setEditForm(prev => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
-              placeholder="+998 90 123 45 67"
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
+          <Input
+            label={t('profile.phoneLabel')}
+            type="tel"
+            inputMode="tel"
+            value={editForm.phone}
+            onChange={(e) => setEditForm(prev => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
+            placeholder="+998 90 123 45 67"
+          />
 
-          <div>
-            <label className="text-[12px] text-text-hint uppercase tracking-wider">Biznes nomi</label>
-            <input
-              type="text"
-              value={editForm.business_name}
-              onChange={(e) => setEditForm(prev => ({ ...prev, business_name: e.target.value }))}
-              placeholder="Do'kon nomi"
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[15px] text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
+          <Input
+            label={t('profile.businessNameLabel')}
+            value={editForm.business_name}
+            onChange={(e) => setEditForm(prev => ({ ...prev, business_name: e.target.value }))}
+            placeholder={t('profile.businessNamePlaceholder')}
+          />
 
-          {saveError && (
-            <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
-              <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
-              <span className="text-[13px] font-medium text-error-dark leading-relaxed">{saveError}</span>
-            </div>
-          )}
+          {saveError && <ErrorBanner message={saveError} />}
 
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="w-full py-3.5 bg-primary text-white font-medium text-[15px] rounded-xl shadow-button active:scale-[0.97] transition-transform disabled:opacity-50"
-          >
-            {saving ? 'Saqlanmoqda...' : 'Saqlash'}
-          </button>
+          <Button variant="primary" fullWidth loading={saving} onClick={handleSave}>
+            {saving ? t('profile.saving') : t('profile.save')}
+          </Button>
         </section>
       )}
 
       {/* Info Cards */}
       <section className="space-y-2">
         <h3 className="px-1 text-[12px] font-medium text-text-hint tracking-wider uppercase">
-          Hisob ma'lumotlari
+          {t('profile.accountInfo')}
         </h3>
         <div className="bg-white dark:bg-dark-card rounded-2xl divide-y divide-border/50 dark:divide-dark-border/50 overflow-hidden shadow-card">
           {profile?.phone && (
@@ -207,19 +184,17 @@ function ProfilePage() {
           <div className="flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
               <span className="material-symbols-outlined text-primary text-xl">telegram</span>
-              <p className="text-[15px] text-text-primary dark:text-white">Telegram orqali ulangan</p>
+              <p className="text-[15px] text-text-primary dark:text-white">{t('profile.connectedTelegram')}</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-medium bg-success-bg text-success-text">
-              Aktiv
-            </span>
+            <Badge tone="success">{t('profile.active')}</Badge>
           </div>
           {profile?.created_at && (
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
                 <span className="material-symbols-outlined text-primary text-xl">calendar_today</span>
                 <div>
-                  <p className="text-[15px] text-text-primary dark:text-white">Ro'yxatdan o'tgan</p>
-                  <p className="text-[12px] text-text-hint">{formatDate(profile.created_at)}</p>
+                  <p className="text-[15px] text-text-primary dark:text-white">{t('profile.registered')}</p>
+                  <p className="text-[12px] text-text-hint">{formatDateLocale(profile.created_at)}</p>
                 </div>
               </div>
             </div>
@@ -230,36 +205,36 @@ function ProfilePage() {
       {/* Quick Links */}
       <section className="space-y-2">
         <h3 className="px-1 text-[12px] font-medium text-text-hint tracking-wider uppercase">
-          Tezkor havolalar
+          {t('profile.quickLinks')}
         </h3>
         <div className="bg-white dark:bg-dark-card rounded-2xl divide-y divide-border/50 dark:divide-dark-border/50 overflow-hidden shadow-card">
           <button
             onClick={() => navigate('/settings')}
-            className="w-full flex items-center justify-between p-4 active:bg-surface-card dark:active:bg-dark-input transition-colors text-left"
+            className="w-full flex items-center justify-between p-4 min-h-[56px] active:bg-surface-card dark:active:bg-dark-input transition-colors text-left"
           >
             <div className="flex items-center gap-3">
               <span className="material-symbols-outlined text-primary text-xl">settings</span>
-              <p className="text-[15px] text-text-primary dark:text-white">Sozlamalar</p>
+              <p className="text-[15px] text-text-primary dark:text-white">{t('profile.settings')}</p>
             </div>
             <span className="material-symbols-outlined text-text-hint/50 text-lg">chevron_right</span>
           </button>
           <button
             onClick={() => navigate('/reputation')}
-            className="w-full flex items-center justify-between p-4 active:bg-surface-card dark:active:bg-dark-input transition-colors text-left"
+            className="w-full flex items-center justify-between p-4 min-h-[56px] active:bg-surface-card dark:active:bg-dark-input transition-colors text-left"
           >
             <div className="flex items-center gap-3">
               <span className="material-symbols-outlined text-primary text-xl">verified_user</span>
-              <p className="text-[15px] text-text-primary dark:text-white">Reputatsiya</p>
+              <p className="text-[15px] text-text-primary dark:text-white">{t('profile.reputation')}</p>
             </div>
             <span className="material-symbols-outlined text-text-hint/50 text-lg">chevron_right</span>
           </button>
           <button
             onClick={() => navigate('/insights')}
-            className="w-full flex items-center justify-between p-4 active:bg-surface-card dark:active:bg-dark-input transition-colors text-left"
+            className="w-full flex items-center justify-between p-4 min-h-[56px] active:bg-surface-card dark:active:bg-dark-input transition-colors text-left"
           >
             <div className="flex items-center gap-3">
               <span className="material-symbols-outlined text-primary text-xl">analytics</span>
-              <p className="text-[15px] text-text-primary dark:text-white">AI Tahlil</p>
+              <p className="text-[15px] text-text-primary dark:text-white">{t('profile.aiInsights')}</p>
             </div>
             <span className="material-symbols-outlined text-text-hint/50 text-lg">chevron_right</span>
           </button>

@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api, Reminder, Customer } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { formatDateTime, formatMoneyWithCurrency } from '../lib/format';
+import { Button, EmptyState, ErrorBanner, TextArea, Badge } from '../components/ui';
+import { PageSkeleton } from '../components/ui';
 
 function RemindersPage() {
+  const { t } = useTranslation();
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,52 +98,41 @@ function RemindersPage() {
     }
   }
 
-  function formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('uz-UZ', {
-      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-    });
-  }
-
   function getStatusColor(status: string) {
     switch (status) {
-      case 'sent': return 'bg-success-bg text-success-text';
-      case 'failed': return 'bg-error-bg text-error-dark';
-      default: return 'bg-warning-bg text-warning-dark';
+      case 'sent': return 'success';
+      case 'failed': return 'error';
+      default: return 'warning';
     }
   }
 
   function getStatusText(status: string) {
     switch (status) {
-      case 'sent': return 'Yuborilgan';
-      case 'failed': return 'Xatolik';
-      default: return 'Kutilmoqda';
+      case 'sent': return t('reminders.statusSent');
+      case 'failed': return t('reminders.statusFailed');
+      default: return t('reminders.statusPending');
     }
   }
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
       {error && (
-        <div className="flex items-start gap-2 bg-error-bg rounded-2xl p-3.5 animate-fade-in">
-          <span className="material-symbols-outlined text-error text-lg mt-0.5">error</span>
-          <span className="text-[13px] font-medium text-error-dark leading-relaxed">
-            Ma'lumotlarni yuklashda xatolik yuz berdi
-          </span>
-          <button
-            onClick={() => setReloadKey((k) => k + 1)}
-            className="ml-auto shrink-0 text-[13px] font-semibold text-error"
-          >
-            Qayta urinish
-          </button>
-        </div>
+        <ErrorBanner
+          message={t('reminders.loadError')}
+          onRetry={() => setReloadKey((k) => k + 1)}
+          retryLabel={t('reminders.retry')}
+        />
       )}
 
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-xl text-text-primary dark:text-white">Eslatmalar</h1>
+        <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('reminders.title')}</h1>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-button active:scale-[0.95] transition-transform"
+          aria-label={t('reminders.addTooltip')}
+          aria-expanded={showForm}
+          className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shadow-button active:scale-[0.95] transition-transform"
         >
           <span className="material-symbols-outlined text-white text-xl">
             {showForm ? 'close' : 'add'}
@@ -150,103 +143,91 @@ function RemindersPage() {
       {/* Create Form */}
       {showForm && (
         <form onSubmit={handleCreate} className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-4 shadow-card animate-fade-in">
-          <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">Yangi eslatma</h3>
+          <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('reminders.newTitle')}</h3>
 
           <div>
-            <label className="text-[12px] text-text-hint uppercase tracking-wider">Mijoz</label>
+            <label className="text-[12px] text-text-hint uppercase tracking-wider">{t('reminders.customerLabel')}</label>
             <select
               value={formData.customer_id}
               onChange={(e) => setFormData(prev => ({ ...prev, customer_id: e.target.value }))}
               className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none"
               required
             >
-              <option value="">Tanlang...</option>
+              <option value="">{t('reminders.selectPlaceholder')}</option>
               {customers.map(c => (
-                <option key={c.id} value={c.id}>{c.name} — {new Intl.NumberFormat('uz-UZ').format(c.total_debt)} UZS</option>
+                <option key={c.id} value={c.id}>{c.name} — {formatMoneyWithCurrency(c.total_debt)}</option>
               ))}
             </select>
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <label className="text-[12px] text-text-hint uppercase tracking-wider">Xabar</label>
+              <label className="text-[12px] text-text-hint uppercase tracking-wider">{t('reminders.messageLabel')}</label>
               {formData.customer_id && (
                 <button
                   type="button"
                   onClick={handleGenerateMessage}
-                  className="text-[12px] font-medium text-primary"
+                  className="min-h-[44px] text-[12px] font-medium text-primary"
                 >
-                  AI bilan yozish
+                  {t('reminders.aiWrite')}
                 </button>
               )}
             </div>
-            <textarea
+            <TextArea
               value={formData.message}
               onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
-              placeholder="Eslatma matni..."
+              placeholder={t('reminders.messagePlaceholder')}
               rows={3}
-              className="w-full mt-1 px-4 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none resize-none"
               required
             />
           </div>
 
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <label className="text-[12px] text-text-hint uppercase tracking-wider">Kanal</label>
-              <div className="flex gap-2 mt-1">
-                <button
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, channel: 'telegram' }))}
-                  className={`flex-1 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
-                    formData.channel === 'telegram'
-                      ? 'bg-primary text-white'
-                      : 'bg-surface-card dark:bg-dark-input text-text-hint'
-                  }`}
-                >
-                  Telegram
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, channel: 'sms' }))}
-                  className={`flex-1 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
-                    formData.channel === 'sms'
-                      ? 'bg-primary text-white'
-                      : 'bg-surface-card dark:bg-dark-input text-text-hint'
-                  }`}
-                >
-                  SMS
-                </button>
-              </div>
+          <div>
+            <label className="text-[12px] text-text-hint uppercase tracking-wider">{t('reminders.channelLabel')}</label>
+            <div className="flex gap-2 mt-1">
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, channel: 'telegram' }))}
+                className={`flex-1 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+                  formData.channel === 'telegram'
+                    ? 'bg-primary text-white'
+                    : 'bg-surface-card dark:bg-dark-input text-text-hint'
+                }`}
+              >
+                Telegram
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, channel: 'sms' }))}
+                className={`flex-1 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+                  formData.channel === 'sms'
+                    ? 'bg-primary text-white'
+                    : 'bg-surface-card dark:bg-dark-input text-text-hint'
+                }`}
+              >
+                SMS
+              </button>
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="w-full py-3.5 bg-primary text-white font-medium text-[15px] rounded-xl shadow-button active:scale-[0.97] transition-transform"
-          >
-            Yaratish
-          </button>
+          <Button type="submit" variant="primary" fullWidth>
+            {t('reminders.create')}
+          </Button>
         </form>
       )}
 
       {/* Reminders List */}
       {reminders.length === 0 && !showForm ? (
-        <div className="bg-white dark:bg-dark-card rounded-2xl p-10 text-center shadow-card">
-          <div className="w-16 h-16 rounded-full bg-primary/10 mx-auto flex items-center justify-center mb-4">
-            <span className="material-symbols-outlined text-primary text-3xl">notifications_none</span>
-          </div>
-          <p className="text-[16px] font-medium text-text-primary dark:text-white">Eslatmalar yo'q</p>
-          <p className="text-[13px] text-text-hint mt-2 max-w-[240px] mx-auto leading-relaxed">
-            Mijozlarga qarzdorlik haqida eslatma yuboring — Telegram yoki SMS orqali
-          </p>
-          <button
-            onClick={() => setShowForm(true)}
-            className="mt-5 px-6 py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform inline-flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined text-lg">add</span>
-            Birinchi eslatma
-          </button>
-        </div>
+        <EmptyState
+          icon="notifications_none"
+          title={t('reminders.emptyTitle')}
+          description={t('reminders.emptyHint')}
+          action={
+            <Button variant="primary" leftIcon="add" onClick={() => setShowForm(true)}>
+              {t('reminders.firstReminder')}
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-2">
           {reminders.map((reminder) => (
@@ -254,15 +235,15 @@ function RemindersPage() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <p className="font-medium text-[14px] text-text-primary dark:text-white">
-                    {reminder.customer_name || 'Mijoz'}
+                    {reminder.customer_name || t('reminders.customer')}
                   </p>
                   <p className="text-[12px] text-text-hint mt-0.5">
-                    {formatDate(reminder.scheduled_time)}
+                    {formatDateTime(reminder.scheduled_time)}
                   </p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${getStatusColor(reminder.status)}`}>
+                <Badge tone={getStatusColor(reminder.status)}>
                   {getStatusText(reminder.status)}
-                </span>
+                </Badge>
               </div>
 
               <p className="text-[13px] text-text-secondary dark:text-gray-300 mb-3 line-clamp-2">
@@ -270,26 +251,24 @@ function RemindersPage() {
               </p>
 
               <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                  reminder.channel === 'telegram' ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-600'
-                }`}>
+                <Badge tone={reminder.channel === 'telegram' ? 'primary' : 'neutral'}>
                   {reminder.channel === 'telegram' ? 'Telegram' : 'SMS'}
-                </span>
+                </Badge>
 
                 {reminder.status === 'pending' && (
                   <>
                     <button
                       onClick={() => handleSend(reminder.id)}
                       disabled={sending === reminder.id}
-                      className="ml-auto px-3 py-1.5 bg-primary text-white text-[12px] font-medium rounded-lg active:scale-[0.97] transition-transform disabled:opacity-50"
+                      className="ml-auto px-3 py-1.5 bg-primary text-white text-[12px] font-medium rounded-lg active:scale-[0.97] transition-transform disabled:opacity-50 min-h-[32px]"
                     >
-                      {sending === reminder.id ? '...' : 'Yuborish'}
+                      {sending === reminder.id ? t('reminders.sending') : t('reminders.send')}
                     </button>
                     <button
                       onClick={() => handleDelete(reminder.id)}
-                      className="px-2 py-1.5 text-error text-[12px] font-medium rounded-lg active:scale-[0.97]"
+                      className="px-2 py-1.5 text-error text-[12px] font-medium rounded-lg active:scale-[0.97] min-h-[32px]"
                     >
-                      O'chirish
+                      {t('reminders.delete')}
                     </button>
                   </>
                 )}
