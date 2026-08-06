@@ -1,10 +1,23 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '../lib/api';
+import { api, PendingChatAction } from '../lib/api';
+import { formatMoney } from '../lib/format';
 
 interface ChatMessage {
   role: 'user' | 'ai';
   text: string;
+  action?: PendingChatAction | null;
+}
+
+const AMOUNT_RE = /(\d[\d\s]{0,12}\d|\d)/g;
+
+function renderRichText(text: string): ReactNode {
+  const parts = text.split(AMOUNT_RE);
+  return parts.map((part, i) =>
+    part && AMOUNT_RE.test(part)
+      ? <strong key={i} className="font-bold text-primary tabular-nums">{part}</strong>
+      : <span key={i}>{part}</span>
+  );
 }
 
 function AIChatPage() {
@@ -18,23 +31,26 @@ function AIChatPage() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  async function handleSend(e: React.FormEvent) {
-    e.preventDefault();
-    if (!input.trim() || loading) return;
+  async function sendMessage(message: string) {
+    if (!message.trim() || loading) return;
 
-    const message = input.trim();
     setInput('');
-    setMessages(prev => [...prev, { role: 'user', text: message }]);
+    setMessages(prev => [...prev, { role: 'user', text: message.trim() }]);
     setLoading(true);
 
     try {
-      const response = await api.chat(message);
-      setMessages(prev => [...prev, { role: 'ai', text: response.reply }]);
+      const response = await api.chat(message.trim());
+      setMessages(prev => [...prev, { role: 'ai', text: response.reply, action: response.action }]);
     } catch {
       setMessages(prev => [...prev, { role: 'ai', text: t('aiChat.error') }]);
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleSend(e: React.FormEvent) {
+    e.preventDefault();
+    sendMessage(input);
   }
 
   const quickPrompts = [
@@ -43,6 +59,9 @@ function AIChatPage() {
     t('aiChat.quickPrompt3'),
     t('aiChat.quickPrompt4'),
   ];
+
+  const lastAiAction = messages.length > 0 ? messages[messages.length - 1].action : null;
+  const showConfirmCard = !loading && !!lastAiAction;
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)]">
@@ -62,7 +81,7 @@ function AIChatPage() {
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-5 py-3 space-y-3">
+      <div className="flex-1 overflow-y-auto px-5 py-3 space-y-4">
         {messages.map((msg, idx) => (
           <div
             key={idx}
@@ -73,14 +92,52 @@ function AIChatPage() {
                 <span className="material-symbols-outlined text-white text-sm fill-1">smart_toy</span>
               </div>
             )}
-            <div
-              className={`max-w-[80%] px-4 py-3 rounded-2xl text-[14px] leading-relaxed ${
-                msg.role === 'user'
-                  ? 'bg-primary text-white rounded-br-md'
-                  : 'bg-surface-card dark:bg-dark-card text-text-primary dark:text-white rounded-bl-md'
-              }`}
-            >
-              {msg.text}
+            <div className={`max-w-[80%] ${msg.role === 'ai' ? 'flex flex-col items-start' : ''}`}>
+              <div
+                className={`px-4 py-3 rounded-2xl text-[14px] leading-relaxed whitespace-pre-line ${
+                  msg.role === 'user'
+                    ? 'bg-primary text-white rounded-br-md'
+                    : 'bg-surface-card dark:bg-dark-card text-text-primary dark:text-white rounded-bl-md'
+                }`}
+              >
+                {renderRichText(msg.text)}
+              </div>
+
+              {/* Confirmation card for the latest pending action */}
+              {msg.action && msg.role === 'ai' && idx === messages.length - 1 && (
+                <div className="mt-2 w-full rounded-2xl bg-primary/5 dark:bg-primary/10 border border-primary/20 p-4 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-primary text-2xl fill-1 mt-0.5">
+                      {msg.action.type === 'delete_debt' ? 'delete_forever' : 'check_circle'}
+                    </span>
+                    <div className="flex-1">
+                      <p className="text-[12px] text-text-hint font-medium uppercase tracking-wider">
+                        {msg.action.type === 'delete_debt' ? t('aiChat.confirmDelete') : t('aiChat.confirmClose')}
+                      </p>
+                      <p className="text-[15px] font-bold text-text-primary dark:text-white mt-1">{msg.action.customer_name}</p>
+                      <p className="text-[22px] font-extrabold text-primary tabular-nums mt-1">
+                        {formatMoney(msg.action.amount)} <span className="text-[13px] font-semibold">so'm</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => sendMessage('Ha')}
+                      className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold text-[14px] shadow-button active:scale-[0.97] transition-transform flex items-center justify-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-lg">check</span>
+                      {t('aiChat.confirmYes')}
+                    </button>
+                    <button
+                      onClick={() => sendMessage('Yo\'q')}
+                      className="flex-1 py-3 rounded-xl bg-surface-card dark:bg-dark-input text-text-secondary font-medium text-[14px] active:scale-[0.97] transition-transform flex items-center justify-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-lg">close</span>
+                      {t('aiChat.confirmNo')}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -138,6 +195,9 @@ function AIChatPage() {
             <span className="material-symbols-outlined fill-1 text-xl">send</span>
           </button>
         </div>
+        {showConfirmCard && (
+          <p className="text-[12px] text-text-hint mt-2 text-center">{t('aiChat.confirmHint')}</p>
+        )}
       </form>
     </div>
   );

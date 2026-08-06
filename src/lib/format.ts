@@ -10,12 +10,13 @@ function getLocale(): string {
   return SUPPORTED_LOCALES[lang] || 'uz-UZ';
 }
 
-export function formatMoney(amount: number): string {
-  if (!Number.isFinite(amount)) return '0';
-  return new Intl.NumberFormat(getLocale()).format(amount);
+export function formatMoney(amount: number | string): string {
+  const value = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (!Number.isFinite(value)) return '0';
+  return new Intl.NumberFormat(getLocale()).format(value);
 }
 
-export function formatMoneyWithCurrency(amount: number): string {
+export function formatMoneyWithCurrency(amount: number | string): string {
   return `${formatMoney(amount)} UZS`;
 }
 
@@ -49,8 +50,10 @@ export function formatRelativeDay(dateStr: string): string {
   return date.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
 }
 
-export function formatCompactNumber(amount: number): string {
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toLocaleString(getLocale(), { maximumFractionDigits: 1 })}M`;
-  if (amount >= 1_000) return `${(amount / 1_000).toLocaleString(getLocale(), { maximumFractionDigits: 0 })}k`;
-  return String(amount);
+export function formatCompactNumber(amount: number | string): string {
+  const value = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (!Number.isFinite(value)) return '0';
+  if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString(getLocale(), { maximumFractionDigits: 1 })}M`;
+  if (value >= 1_000) return `${(value / 1_000).toLocaleString(getLocale(), { maximumFractionDigits: 0 })}k`;
+  return String(value);
 }

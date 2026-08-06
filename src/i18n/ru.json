@@ -217,6 +217,11 @@
   "aiChat.inputPlaceholder": "Напишите вопрос...",
   "aiChat.quickPromptsLabel": "Быстрые вопросы",
   "aiChat.send": "Отправить",
+  "aiChat.confirmClose": "Подтверждение закрытия долга",
+  "aiChat.confirmDelete": "Подтверждение удаления долга",
+  "aiChat.confirmYes": "Да, подтверждаю",
+  "aiChat.confirmNo": "Нет",
+  "aiChat.confirmHint": "Подтвердите, нажав кнопку выше, или напишите \"Да\"",
 
   "scan.cameraHint": "Направьте камеру на тетрадь",
   "scan.resultTitle": "Результат OCR",

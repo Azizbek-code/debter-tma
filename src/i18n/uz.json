@@ -217,6 +217,11 @@
   "aiChat.inputPlaceholder": "Savol yozing...",
   "aiChat.quickPromptsLabel": "Tezkor savollar",
   "aiChat.send": "Yuborish",
+  "aiChat.confirmClose": "Qarzni yopishni tasdiqlash",
+  "aiChat.confirmDelete": "Qarzni o'chirishni tasdiqlash",
+  "aiChat.confirmYes": "Ha, tasdiqlayman",
+  "aiChat.confirmNo": "Yo'q",
+  "aiChat.confirmHint": "Tasdiqlash uchun yuqoridagi tugmalardan foydalaning yoki \"Ha\" deb yozing",
 
   "scan.cameraHint": "Daftarni kameraga tuting",
   "scan.resultTitle": "OCR natijasi",

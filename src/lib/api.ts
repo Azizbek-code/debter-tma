@@ -298,8 +298,15 @@ export interface InsightsResponse {
   customers: CustomerInsight[];
 }
 
+export interface PendingChatAction {
+  type: 'close_debt' | 'delete_debt';
+  customer_name: string;
+  amount: number;
+}
+
 export interface ChatResponse {
   reply: string;
+  action?: PendingChatAction | null;
 }
 
 export interface ReputationScore {

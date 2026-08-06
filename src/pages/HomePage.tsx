@@ -34,6 +34,7 @@ function HomePage() {
   const [saved, setSaved] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const [micIssue, setMicIssue] = useState<MicIssueReason | null>(null);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     loadDashboard();
@@ -240,6 +241,7 @@ function HomePage() {
   }
 
   async function handleConfirm() {
+    if (savingRef.current || saved) return;
     const amount = parseFloat(amountInput.replace(/[\s,]+/g, ''));
     if (!amount || amount <= 0) {
       setVoiceError("Summani to'g'ri kiriting");
@@ -250,6 +252,7 @@ function HomePage() {
       return;
     }
 
+    savingRef.current = true;
     setSaving(true);
     setVoiceError('');
     try {
@@ -260,12 +263,13 @@ function HomePage() {
         type: typeInput,
         transcription: transcript || undefined,
       });
-      setSaved(true);
       hapticNotification('success');
       loadDashboard();
+      resetVoice();
     } catch (e: any) {
       setVoiceError(e?.message || "Saqlashda xatolik yuz berdi");
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
