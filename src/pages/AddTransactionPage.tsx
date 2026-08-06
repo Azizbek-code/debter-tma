@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError, Customer } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
-import { PageSkeleton, ErrorBanner, useToast } from '../components/ui';
+import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
 
 function AddTransactionPage() {
   const { t } = useTranslation();
@@ -157,6 +157,9 @@ function AddTransactionPage() {
 
   return (
     <div className="px-5 pt-5 pb-32" style={{ paddingBottom: keyboardHeight + 128 }}>
+      {/* First-visit hint */}
+      <FirstVisitHint pageKey="add" text={t('hints.add')} className="mb-5" />
+
       {/* Back button */}
       <button
         onClick={() => navigate(-1)}

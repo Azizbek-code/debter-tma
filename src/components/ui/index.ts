@@ -6,5 +6,6 @@ export { default as Badge } from './Badge';
 export { default as Avatar } from './Avatar';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorBanner } from './ErrorBanner';
+export { default as FirstVisitHint } from './FirstVisitHint';
 export { default as Skeleton, PageSkeleton, SkeletonList } from './Skeleton';
 export { ToastProvider, useToast } from './Toast';

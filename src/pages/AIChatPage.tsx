@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, PendingChatAction } from '../lib/api';
 import { formatMoney } from '../lib/format';
+import { FirstVisitHint } from '../components/ui';
 
 interface ChatMessage {
   role: 'user' | 'ai';
@@ -67,7 +68,8 @@ function AIChatPage() {
     <div className="flex flex-col h-[calc(100vh-8rem)]">
       {/* AI Welcome */}
       {messages.length === 0 && (
-        <div className="px-5 pt-5 pb-2">
+        <div className="px-5 pt-5 pb-2 space-y-3">
+          <FirstVisitHint pageKey="ai" text={t('hints.ai')} />
           <div className="bg-gradient-to-br from-primary/15 to-primary/5 dark:from-primary/20 dark:to-primary/5 border border-primary/20 rounded-2xl p-5 flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shrink-0 shadow-button">
               <span className="material-symbols-outlined text-white text-2xl fill-1">smart_toy</span>

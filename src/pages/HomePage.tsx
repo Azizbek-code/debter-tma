@@ -5,7 +5,7 @@ import { api, DashboardData, VoiceCandidate, Customer } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { diagnoseMicDenial, getTelegramPlatform, MicIssueReason } from '../lib/microphone';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
-import { PageSkeleton } from '../components/ui';
+import { PageSkeleton, FirstVisitHint } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
@@ -291,6 +291,9 @@ function HomePage() {
 
   return (
     <div className="px-5 pt-6 pb-28 space-y-5">
+      {/* First-visit hint */}
+      <FirstVisitHint pageKey="home" text={t('hints.home')} />
+
       {/* Pending Sync Banner */}
       {pendingCount > 0 && (
         <div className="bg-error-bg rounded-2xl px-4 py-3 flex items-center justify-between animate-fade-in">

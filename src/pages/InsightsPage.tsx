@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, InsightData, InsightsResponse, CustomerInsight } from '../lib/api';
 import { formatMoney } from '../lib/format';
-import { PageSkeleton, ErrorBanner, EmptyState } from '../components/ui';
+import { PageSkeleton, ErrorBanner, EmptyState, FirstVisitHint } from '../components/ui';
 
 function InsightsPage() {
   const { t } = useTranslation();
@@ -59,6 +59,9 @@ function InsightsPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
+      {/* First-visit hint */}
+      <FirstVisitHint pageKey="insights" text={t('hints.insights')} />
+
       {/* Tab Switcher */}
       <div className="flex gap-1 bg-surface-card dark:bg-dark-card rounded-xl p-1">
         <button

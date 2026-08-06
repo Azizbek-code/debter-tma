@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
 import { hapticImpact, hapticNotification } from '../lib/telegram';
 import { formatMoney } from '../lib/format';
-import { Button, Modal, Badge, ErrorBanner, useToast } from '../components/ui';
+import { Button, Modal, Badge, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
 
 interface ScanResult {
   id: string;
@@ -142,6 +142,11 @@ function ScanPage() {
         </div>
         <div className="w-10" />
       </header>
+
+      {/* First-visit hint */}
+      <div className="relative z-10 px-5 pt-1">
+        <FirstVisitHint pageKey="scan" text={t('hints.scan')} variant="dark" />
+      </div>
 
       {/* Mode Toggle */}
       <div className="relative z-10 flex justify-center px-6 py-2">

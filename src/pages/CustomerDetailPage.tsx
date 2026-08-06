@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
-import { PageSkeleton, ErrorBanner, useToast } from '../components/ui';
+import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
 
 function CustomerDetailPage() {
   const { t } = useTranslation();
@@ -214,6 +214,9 @@ function CustomerDetailPage() {
 
   return (
     <div className="px-5 pt-5 pb-28">
+      {/* First-visit hint */}
+      <FirstVisitHint pageKey="customerDetail" text={t('hints.customerDetail')} className="mb-5" />
+
       {/* Back Button */}
       <button
         onClick={() => navigate(-1)}

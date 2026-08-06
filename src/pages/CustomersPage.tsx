@@ -6,7 +6,7 @@ import { hapticSelection } from '../lib/telegram';
 import { cacheCustomers, getCachedCustomers } from '../lib/offline';
 import { formatPhoneDisplay } from '../lib/phone';
 import { formatMoney } from '../lib/format';
-import { Avatar, PageSkeleton, ErrorBanner, EmptyState } from '../components/ui';
+import { Avatar, PageSkeleton, ErrorBanner, EmptyState, FirstVisitHint } from '../components/ui';
 
 function CustomersPage() {
   const { t } = useTranslation();
@@ -64,6 +64,9 @@ function CustomersPage() {
 
   return (
     <div className="px-5 pt-5 pb-28">
+      {/* First-visit hint */}
+      <FirstVisitHint pageKey="customers" text={t('hints.customers')} className="mb-4" />
+
       {/* Search Input */}
       <div className="relative mb-4">
         <span className="material-symbols-outlined absolute left-4 top-3.5 text-text-hint text-xl">search</span>

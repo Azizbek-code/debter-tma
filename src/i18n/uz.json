@@ -411,5 +411,17 @@
   "common.no": "Yo'q",
   "toast.saved": "Saqlandi!",
   "toast.sent": "Yuborildi!",
-  "toast.error": "Xatolik yuz berdi"
+  "toast.error": "Xatolik yuz berdi",
+  "hints.gotIt": "Tushunarli",
+  "hints.home": "Qarzlaringiz shu yerda ko'rinadi. Pastdagi mikrofonni bosib \"Aziz, 50 ming\" deb ayting — qarz shu tariqa qo'shiladi.",
+  "hints.add": "Mijozni tanlang, summani kiriting va saqlang. Ovoz orqali qo'shish bosh sahifadagi mikrofon tugmasi orqali.",
+  "hints.customers": "Barcha mijozlaringiz shu yerda. Yuqoridagi qidiruv orqali tez topishingiz mumkin.",
+  "hints.customerDetail": "Mijozning qarzi va to'lovlar tarixi shu yerda. Qarz yoki to'lov qo'shish uchun quyidagi tugmalardan foydalaning.",
+  "hints.addCustomer": "Yangi mijoz qo'shish: ismini yozing, telefon va izoh ixtiyoriy.",
+  "hints.insights": "Hisobotlar shu yerda: qancha qarz berdingiz, qancha qaytdi — raqamlar va grafiklarda.",
+  "hints.ai": "AI bilan suhbat: \"Kim menga qarz?\" kabi savol bering — qarzlaringiz haqida javob oladi.",
+  "hints.scan": "Chekni suratga oling yoki yuklang — qarz avtomatik tanib, qo'shib beriladi.",
+  "hints.obligations": "Oylik majburiyatlaringiz (ijara, internet, kredit) shu yerda. Qo'shib qo'ysangiz, har oy eslatib boramiz.",
+  "hints.reminders": "Eslatmalar: mijozga qachon eslatish kerak bo'lsa, shu yerda belgilang.",
+  "hints.reputation": "Mijozlarning to'lov ishonchliligi shu yerda ko'rsatilgan."
 }
