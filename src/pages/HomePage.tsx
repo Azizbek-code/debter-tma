@@ -321,7 +321,7 @@ function HomePage() {
       <section className="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-card">
         <p className="text-[13px] text-text-hint font-medium uppercase tracking-wider mb-2">{t('home.debtStatus')}</p>
         <p className="font-bold text-[36px] text-text-primary dark:text-white leading-tight tabular-nums animate-count-up">
-          {dashboard ? formatMoney(dashboard.total_debt) : '0'}
+          {dashboard ? formatMoney(dashboard.outstanding_debt ?? dashboard.total_debt - dashboard.total_paid) : '0'}
           <span className="text-[15px] text-text-hint font-normal ml-1.5">UZS</span>
         </p>
 
@@ -356,6 +356,33 @@ function HomePage() {
           </p>
         </div>
       </section>
+
+      {/* Monthly Obligations */}
+      {dashboard && dashboard.obligation_month_total !== undefined && dashboard.obligation_month_total > 0 && (
+        <button
+          onClick={() => navigate('/obligations')}
+          className="w-full text-left bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card active:scale-[0.98] transition-transform"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.obligationsBlockTitle')}</p>
+            <span className="text-[12px] font-medium text-primary flex items-center gap-0.5">
+              {t('home.obligationsViewAll')}
+              <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+            </span>
+          </div>
+          <div className="flex items-end justify-between">
+            <div>
+              <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums">
+                {formatMoney(dashboard.obligation_month_remaining ?? 0)}
+              </p>
+              <p className="text-[11px] text-text-hint mt-0.5">
+                {t('home.obligationsPaid')}: {formatMoney(dashboard.obligation_month_paid ?? 0)}
+              </p>
+            </div>
+            <p className="text-[12px] text-text-hint">{t('home.obligationsRemaining')}</p>
+          </div>
+        </button>
+      )}
 
       {/* Voice Button — Single Tap Toggle */}
       <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">

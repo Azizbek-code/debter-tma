@@ -73,6 +73,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
     { path: '/insights', icon: 'insights', title: t('nav.statistics'), subtitle: t('nav.statisticsHint') },
     { path: '/reputation', icon: 'verified', title: t('nav.reputation'), subtitle: t('nav.reputationHint') },
     { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), subtitle: t('nav.remindersHint') },
+    { path: '/obligations', icon: 'account_balance_wallet', title: t('nav.obligations'), subtitle: t('nav.obligationsHint') },
     { path: '/subscription', icon: 'workspace_premium', title: t('nav.subscription'), subtitle: t('nav.subscriptionHint') },
     { path: '/export', icon: 'download', title: t('nav.export'), subtitle: t('nav.exportHint') },
   ];
@@ -157,9 +158,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         </div>
 
         {/* Footer */}
-        <div className="absolute bottom-0 left-0 right-0 p-5 border-t border-border/50 dark:border-dark-border/50">
-          <p className="text-center text-[12px] text-text-hint">Debter v2.1.0</p>
-        </div>
+        <div className="absolute bottom-0 left-0 right-0 p-5 border-t border-border/50 dark:border-dark-border/50" />
       </div>
     </div>
   );

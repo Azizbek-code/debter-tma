@@ -13,6 +13,7 @@ import ReputationPage from './pages/ReputationPage';
 import ProfilePage from './pages/ProfilePage';
 import SubscriptionPage from './pages/SubscriptionPage';
 import RemindersPage from './pages/RemindersPage';
+import ObligationsPage from './pages/ObligationsPage';
 import ExportPage from './pages/ExportPage';
 import OnboardingPage from './pages/OnboardingPage';
 import BottomNav from './components/BottomNav';
@@ -92,6 +93,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/subscription" element={<SubscriptionPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
+          <Route path="/obligations" element={<ObligationsPage />} />
           <Route path="/export" element={<ExportPage />} />
         </Routes>
       </div>

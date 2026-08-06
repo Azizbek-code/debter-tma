@@ -204,6 +204,9 @@ export interface DashboardData {
   today_paid?: number;
   customer_count: number;
   today_transactions?: number;
+  obligation_month_total?: number;
+  obligation_month_paid?: number;
+  obligation_month_remaining?: number;
 }
 
 export interface DashboardStats {
@@ -369,6 +372,25 @@ export interface UsageInfo {
   };
   plan: string;
   features: string[];
+}
+
+export interface Obligation {
+  id: string;
+  name: string;
+  amount: number;
+  category?: string | null;
+  due_day: number;
+  active: boolean;
+  paid_this_month: boolean;
+  paid_amount_this_month: number;
+  paid_at?: string | null;
+  created_at: string;
+}
+
+export interface ObligationSummary {
+  month_total: number;
+  month_paid: number;
+  month_remaining: number;
 }
 
 export interface Reminder {
@@ -628,6 +650,35 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ token, platform }),
     }),
+
+  // ===== OBLIGATIONS (OWN DEBTS) =====
+  getObligations: () => request<Obligation[]>('/obligations'),
+
+  getObligationSummary: () => request<ObligationSummary>('/obligations/summary'),
+
+  createObligation: (data: { name: string; amount: number; category?: string; due_day?: number }) =>
+    request<Obligation>('/obligations', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateObligation: (id: string, data: { name?: string; amount?: number; category?: string; due_day?: number }) =>
+    request<Obligation>(`/obligations/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  toggleObligation: (id: string) =>
+    request<Obligation>(`/obligations/${id}/toggle`, { method: 'POST' }),
+
+  deleteObligation: (id: string) =>
+    request<void>(`/obligations/${id}`, { method: 'DELETE' }),
+
+  payObligation: (id: string) =>
+    request<{ paid: boolean }>(`/obligations/${id}/pay`, { method: 'POST' }),
+
+  unpayObligation: (id: string) =>
+    request<{ paid: boolean }>(`/obligations/${id}/unpay`, { method: 'POST' }),
 };
 
 // === DEBUG UTILITIES ===
