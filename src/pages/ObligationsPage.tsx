@@ -100,8 +100,10 @@ function ObligationsPage() {
       hapticNotification('success');
       closeForm();
       await loadData();
-    } catch {
+    } catch (err) {
+      const message = err instanceof Error && err.message ? err.message : t('toast.error');
       hapticNotification('error');
+      setFormError(message);
     } finally {
       setSaving(false);
     }

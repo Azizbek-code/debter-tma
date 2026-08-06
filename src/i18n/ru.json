@@ -35,6 +35,7 @@
   "home.obligationsViewAll": "Все",
   "home.obligationsPaid": "Оплачено",
   "home.obligationsRemaining": "Осталось оплатить",
+  "home.obligationsEmpty": "Обязательств пока нет — добавьте",
   "home.customerLabel": "Клиент",
   "home.enterNamePlaceholder": "Введите имя...",
   "home.newCustomer": "Новый клиент: {{name}}",

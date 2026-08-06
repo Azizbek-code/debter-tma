@@ -35,6 +35,7 @@
   "home.obligationsViewAll": "Barchasi",
   "home.obligationsPaid": "To'langan",
   "home.obligationsRemaining": "To'lash qolgan",
+  "home.obligationsEmpty": "Hali majburiyat qo'shilmagan — qo'shing",
   "home.customerLabel": "Mijoz",
   "home.enterNamePlaceholder": "Ismni kiriting...",
   "home.newCustomer": "Yangi mijoz: {{name}}",

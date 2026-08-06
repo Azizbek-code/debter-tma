@@ -358,7 +358,7 @@ function HomePage() {
       </section>
 
       {/* Monthly Obligations */}
-      {dashboard && dashboard.obligation_month_total !== undefined && dashboard.obligation_month_total > 0 && (
+      {dashboard && dashboard.obligation_month_total !== undefined && (
         <button
           onClick={() => navigate('/obligations')}
           className="w-full text-left bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card active:scale-[0.98] transition-transform"
@@ -379,7 +379,11 @@ function HomePage() {
                 {t('home.obligationsPaid')}: {formatMoney(dashboard.obligation_month_paid ?? 0)}
               </p>
             </div>
-            <p className="text-[12px] text-text-hint">{t('home.obligationsRemaining')}</p>
+            <p className="text-[12px] text-text-hint">
+              {(dashboard.obligation_month_total ?? 0) > 0
+                ? t('home.obligationsRemaining')
+                : t('home.obligationsEmpty')}
+            </p>
           </div>
         </button>
       )}
