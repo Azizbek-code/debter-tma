@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, Customer } from '../lib/api';
+import { api, ApiError, Customer } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
 import { PageSkeleton, ErrorBanner, useToast } from '../components/ui';
@@ -104,7 +104,13 @@ function AddTransactionPage() {
       hapticNotification('success');
       toast(t('toast.saved'), 'success');
       navigate(-1);
-    } catch {
+    } catch (err) {
+      if (navigator.onLine && err instanceof ApiError) {
+        const message = err.message || t('toast.error');
+        hapticNotification('error');
+        toast(message, 'error');
+        return;
+      }
       await addPendingTransaction({
         customer_id: customerId,
         type,

@@ -409,5 +409,6 @@
   "common.yes": "Ha",
   "common.no": "Yo'q",
   "toast.saved": "Saqlandi!",
-  "toast.sent": "Yuborildi!"
+  "toast.sent": "Yuborildi!",
+  "toast.error": "Xatolik yuz berdi"
 }
