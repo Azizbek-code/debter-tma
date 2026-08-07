@@ -19,6 +19,8 @@ import OnboardingPage from './pages/OnboardingPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
+import FeatureGate from './components/FeatureGate';
+import { SubscriptionProvider } from './lib/subscription';
 import { showBackButton, hideBackButton } from './lib/telegram';
 import { api } from './lib/api';
 
@@ -74,32 +76,34 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-bg dark:bg-dark-bg text-text-primary dark:text-white pb-20">
-      <Header
-        onMenuClick={() => setDrawerOpen(true)}
-      />
-      <div key={location.pathname} className="page-transition">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/customers" element={<CustomersPage />} />
-          <Route path="/customers/:id" element={<CustomerDetailPage />} />
-          <Route path="/add-customer" element={<AddCustomerPage />} />
-          <Route path="/insights" element={<InsightsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/add" element={<AddTransactionPage />} />
-          <Route path="/ai" element={<AIChatPage />} />
-          <Route path="/scan" element={<ScanPage />} />
-          <Route path="/reputation" element={<ReputationPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/subscription" element={<SubscriptionPage />} />
-          <Route path="/reminders" element={<RemindersPage />} />
-          <Route path="/obligations" element={<ObligationsPage />} />
-          <Route path="/export" element={<ExportPage />} />
-        </Routes>
+    <SubscriptionProvider>
+      <div className="min-h-screen bg-surface-bg dark:bg-dark-bg text-text-primary dark:text-white pb-20">
+        <Header
+          onMenuClick={() => setDrawerOpen(true)}
+        />
+        <div key={location.pathname} className="page-transition">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/customers/:id" element={<CustomerDetailPage />} />
+            <Route path="/add-customer" element={<AddCustomerPage />} />
+            <Route path="/insights" element={<FeatureGate feature="analytics"><InsightsPage /></FeatureGate>} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/add" element={<AddTransactionPage />} />
+            <Route path="/ai" element={<FeatureGate feature="ai_chat"><AIChatPage /></FeatureGate>} />
+            <Route path="/scan" element={<FeatureGate feature="ai_receipt_scan"><ScanPage /></FeatureGate>} />
+            <Route path="/reputation" element={<ReputationPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/subscription" element={<SubscriptionPage />} />
+            <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
+            <Route path="/obligations" element={<ObligationsPage />} />
+            <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
+          </Routes>
+        </div>
+        <BottomNav />
+        <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       </div>
-      <BottomNav />
-      <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-    </div>
+    </SubscriptionProvider>
   );
 }
 

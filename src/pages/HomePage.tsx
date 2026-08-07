@@ -7,12 +7,14 @@ import { diagnoseMicDenial, getTelegramPlatform, MicIssueReason } from '../lib/m
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import { PageSkeleton, FirstVisitHint } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
+import { useSubscription } from '../lib/subscription';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
 
 function HomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { canUse } = useSubscription();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
@@ -72,6 +74,11 @@ function HomePage() {
 
   // ===== VOICE RECORDING =====
   function handleMicPress() {
+    if (!canUse('ai_voice')) {
+      hapticImpact('medium');
+      navigate('/subscription');
+      return;
+    }
     if (voiceStep === 'processing') return;
 
     if (voiceStep === 'recording') {
@@ -395,20 +402,26 @@ function HomePage() {
       <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
         <div className="flex items-center gap-4">
           <div className="relative">
-            {voiceStep === 'recording' && (
+            {!canUse('ai_voice') && (
+              <div className="absolute inset-0 bg-gray-300/40 dark:bg-gray-500/20 rounded-full w-[64px] h-[64px] -m-1" />
+            )}
+            {canUse('ai_voice') && voiceStep === 'recording' && (
               <>
                 <div className="absolute inset-0 w-[72px] h-[72px] -m-2 rounded-full bg-error/20 animate-ping" />
                 <div className="absolute inset-0 w-[72px] h-[72px] -m-2 rounded-full bg-error/10 animate-pulse" />
               </>
             )}
-            {voiceStep === 'idle' && (
+            {canUse('ai_voice') && voiceStep === 'idle' && (
               <div className="absolute inset-0 bg-primary/10 rounded-full w-[64px] h-[64px] -m-1 animate-pulse" />
             )}
             <button
               onClick={handleMicPress}
               disabled={voiceStep === 'processing'}
+              aria-label={t('home.voiceInput')}
               className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center shadow-button active:scale-[0.95] transition-all ${
-                voiceStep === 'recording'
+                !canUse('ai_voice')
+                  ? 'bg-gray-300 dark:bg-gray-600'
+                  : voiceStep === 'recording'
                   ? 'bg-error scale-110'
                   : voiceStep === 'processing'
                   ? 'bg-gray-400 dark:bg-gray-600'
@@ -419,22 +432,27 @@ function HomePage() {
                 <span className="material-symbols-outlined text-white text-2xl animate-spin">sync</span>
               ) : voiceStep === 'recording' ? (
                 <span className="material-symbols-outlined text-white text-2xl">stop</span>
-              ) : (
+              ) : canUse('ai_voice') ? (
                 <span className="material-symbols-outlined text-white text-2xl fill-1">mic</span>
+              ) : (
+                <span className="material-symbols-outlined text-white text-2xl fill-1">lock</span>
               )}
             </button>
           </div>
           <div className="flex-1">
             <p className="text-[15px] font-semibold text-text-primary dark:text-white">
-              {voiceStep === 'recording'
+              {!canUse('ai_voice')
+                ? t('lock.title')
+                : voiceStep === 'recording'
                 ? t('home.recording')
                 : voiceStep === 'processing'
                 ? t('home.processing')
                 : t('home.voiceInput')}
             </p>
             <p className="text-[13px] text-text-hint mt-0.5">
-              {voiceStep === 'idle' && t('home.voiceHint')}
-              {voiceStep === 'recording' && t('home.recordingHint')}
+              {!canUse('ai_voice') && t('home.voiceLockedHint')}
+              {canUse('ai_voice') && voiceStep === 'idle' && t('home.voiceHint')}
+              {canUse('ai_voice') && voiceStep === 'recording' && t('home.recordingHint')}
             </p>
           </div>
         </div>

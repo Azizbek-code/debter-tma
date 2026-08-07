@@ -4,9 +4,11 @@ import { api, SubscriptionPlan, UsageInfo } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatMoneyWithCurrency } from '../lib/format';
 import { PageSkeleton, ErrorBanner, Badge } from '../components/ui';
+import { useSubscription } from '../lib/subscription';
 
 function SubscriptionPage() {
   const { t } = useTranslation();
+  const { refresh: refreshSubscription } = useSubscription();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [usage, setUsage] = useState<UsageInfo | null>(null);
   const [currentPlan, setCurrentPlan] = useState<string | null>(null);
@@ -46,6 +48,7 @@ function SubscriptionPage() {
       await api.subscribe(planId);
       hapticNotification('success');
       await loadData();
+      refreshSubscription();
     } catch (e: any) {
       setSubscribeError(e?.message || t('subscription.subscribeError'));
       hapticNotification('error');
@@ -70,6 +73,8 @@ function SubscriptionPage() {
   if (loading) return <PageSkeleton />;
 
   const unlimited = t('subscription.unlimited');
+  const isTrialActive = usage?.plan === 'trial' && usage?.trial?.active;
+  const trialDaysLeft = usage?.trial?.days_left ?? 0;
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
@@ -82,6 +87,29 @@ function SubscriptionPage() {
       ) : (
         <>
           <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('subscription.title')}</h1>
+
+          {/* Trial Banner */}
+          {isTrialActive && (
+            <section className="bg-gradient-to-r from-primary to-primary/70 text-white rounded-2xl p-5 shadow-button animate-fade-in">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[22px] fill-1">rocket_launch</span>
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-[16px]">{t('subscription.trialTitle')}</h3>
+                  <p className="text-[13px] text-white/85 mt-0.5 leading-relaxed">
+                    {t('subscription.trialSubtitle')}
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-2 bg-white/20 rounded-full px-3 py-1.5">
+                    <span className="material-symbols-outlined text-[16px]">schedule</span>
+                    <span className="text-[13px] font-semibold">
+                      {t('subscription.trialDaysLeft', { days: trialDaysLeft })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Usage Stats */}
           {usage && (
@@ -141,7 +169,8 @@ function SubscriptionPage() {
           <section className="space-y-3">
             {subscribeError && <ErrorBanner message={subscribeError} />}
             {plans.map((plan) => {
-              const isCurrent = plan.name === currentPlan;
+              const isTrialOnFreePlan = isTrialActive && plan.name === 'free';
+              const isCurrent = plan.name === currentPlan || isTrialOnFreePlan;
               const isPro = plan.name === 'pro';
               const price = parseInt(plan.price_monthly);
               const priceLabel = price === 0 ? t('subscription.free') : formatMoneyWithCurrency(price);
@@ -168,7 +197,9 @@ function SubscriptionPage() {
                       </div>
                     </div>
                     {isCurrent && (
-                      <Badge tone="primary">{t('subscription.current')}</Badge>
+                      <Badge tone="primary">
+                        {isTrialOnFreePlan ? t('subscription.trialBadge') : t('subscription.current')}
+                      </Badge>
                     )}
                     {isPro && !isCurrent && (
                       <Badge tone="primary">{t('subscription.recommended')}</Badge>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useSubscription } from '../lib/subscription';
 
 interface NavigationDrawerProps {
   open: boolean;
@@ -11,6 +12,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
+  const { canUse } = useSubscription();
   const panelRef = useRef<HTMLDivElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
@@ -68,14 +70,14 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
   const menuItems = [
     { path: '/', icon: 'home', title: t('nav.home'), subtitle: t('nav.homeHint') },
     { path: '/customers', icon: 'people', title: t('nav.customers'), subtitle: t('nav.customersHint') },
-    { path: '/scan', icon: 'document_scanner', title: t('nav.scanner'), subtitle: t('nav.scannerHint') },
-    { path: '/ai', icon: 'smart_toy', title: t('nav.aiAssistant'), subtitle: t('nav.aiAssistantHint') },
-    { path: '/insights', icon: 'insights', title: t('nav.statistics'), subtitle: t('nav.statisticsHint') },
+    { path: '/scan', icon: 'document_scanner', title: t('nav.scanner'), subtitle: t('nav.scannerHint'), feature: 'ai_receipt_scan' },
+    { path: '/ai', icon: 'smart_toy', title: t('nav.aiAssistant'), subtitle: t('nav.aiAssistantHint'), feature: 'ai_chat' },
+    { path: '/insights', icon: 'insights', title: t('nav.statistics'), subtitle: t('nav.statisticsHint'), feature: 'analytics' },
     { path: '/reputation', icon: 'verified', title: t('nav.reputation'), subtitle: t('nav.reputationHint') },
-    { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), subtitle: t('nav.remindersHint') },
+    { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), subtitle: t('nav.remindersHint'), feature: 'reminders' },
     { path: '/obligations', icon: 'account_balance_wallet', title: t('nav.obligations'), subtitle: t('nav.obligationsHint') },
     { path: '/subscription', icon: 'workspace_premium', title: t('nav.subscription'), subtitle: t('nav.subscriptionHint') },
-    { path: '/export', icon: 'download', title: t('nav.export'), subtitle: t('nav.exportHint') },
+    { path: '/export', icon: 'download', title: t('nav.export'), subtitle: t('nav.exportHint'), feature: 'export' },
   ];
 
   const bottomItems = [
@@ -108,6 +110,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         <div className="px-3 space-y-0.5">
           {menuItems.map((item) => {
             const active = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
+            const locked = item.feature ? !canUse(item.feature) : false;
             return (
               <button
                 key={item.path}
@@ -122,10 +125,13 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
                 }`}>
                   <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
                 </div>
-                <div>
+                <div className="flex-1">
                   <p className={`font-medium text-[15px] ${active ? 'text-primary' : 'text-text-primary dark:text-white'}`}>{item.title}</p>
                   <p className="text-[11px] text-text-hint">{item.subtitle}</p>
                 </div>
+                {locked && (
+                  <span className="material-symbols-outlined text-[18px] text-text-hint fill-1">lock</span>
+                )}
               </button>
             );
           })}

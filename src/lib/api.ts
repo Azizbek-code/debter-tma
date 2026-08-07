@@ -324,6 +324,12 @@ export interface ConsentResponse {
   consent_given: boolean;
 }
 
+export interface TrialInfo {
+  active: boolean;
+  ends_at: string | null;
+  days_left: number;
+}
+
 export interface SubscriptionPlan {
   id: string;
   name: string;
@@ -351,6 +357,7 @@ export interface UserSubscription {
     ai_calls_count: number;
   };
   features: string[];
+  trial?: TrialInfo;
   subscription?: {
     id: string;
     status: string;
@@ -372,6 +379,7 @@ export interface UsageInfo {
   };
   plan: string;
   features: string[];
+  trial?: TrialInfo;
 }
 
 export interface Obligation {
