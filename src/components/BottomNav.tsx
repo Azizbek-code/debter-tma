@@ -18,10 +18,10 @@ function BottomNav() {
 
   const navItems: NavItem[] = [
     { path: '/', label: t('bottomNav.home'), icon: 'home' },
-    { path: '/scan', label: t('bottomNav.scanner'), icon: 'document_scanner', feature: 'ai_receipt_scan' },
     { path: '/customers', label: t('bottomNav.customers'), icon: 'people' },
+    { path: '/scan', label: t('bottomNav.scanner'), icon: 'document_scanner', feature: 'ai_receipt_scan' },
     { path: '/ai', label: t('bottomNav.aiChat'), icon: 'smart_toy', feature: 'ai_chat' },
-    { path: '/insights', label: t('bottomNav.statistics'), icon: 'insights', feature: 'analytics' },
+    { path: '/settings', label: t('bottomNav.settings'), icon: 'settings' },
   ];
 
   function handleNav(path: string) {

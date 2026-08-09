@@ -24,7 +24,7 @@ import { SubscriptionProvider } from './lib/subscription';
 import { showBackButton, hideBackButton } from './lib/telegram';
 import { api } from './lib/api';
 
-const TAB_ROOTS = ['/', '/scan', '/customers', '/ai', '/insights'];
+const TAB_ROOTS = ['/', '/customers', '/scan', '/ai', '/settings'];
 
 function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);

@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, DashboardData, VoiceCandidate, Customer } from '../lib/api';
+import { api, DashboardData, VoiceCandidate, Customer, RecentActivity } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { diagnoseMicDenial, getTelegramPlatform, MicIssueReason } from '../lib/microphone';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import { PageSkeleton, FirstVisitHint } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
 import { useSubscription } from '../lib/subscription';
+import { formatMoney, formatRelativeDay } from '../lib/format';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
 
@@ -18,6 +19,8 @@ function HomePage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
+  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Voice recording state
   const [voiceStep, setVoiceStep] = useState<VoiceStep>('idle');
@@ -41,6 +44,7 @@ function HomePage() {
   useEffect(() => {
     loadDashboard();
     checkPending();
+    loadRecentActivity();
   }, []);
 
   async function checkPending() {
@@ -68,9 +72,24 @@ function HomePage() {
     }
   }
 
-  function formatMoney(amount: number): string {
-    return new Intl.NumberFormat('uz-UZ').format(amount);
+  async function loadRecentActivity() {
+    try {
+      const list = await api.getRecentActivity(10);
+      setRecentActivity(list);
+    } catch {
+      setRecentActivity([]);
+    }
   }
+
+  function formatActivityDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    const time = date.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+    return `${formatRelativeDay(dateStr)}, ${time}`;
+  }
+
+  const filteredRecent = recentActivity.filter((a) =>
+    a.customer_name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
 
   // ===== VOICE RECORDING =====
   function handleMicPress() {
@@ -327,39 +346,54 @@ function HomePage() {
         </div>
       </div>
 
-      {/* Main Balance Card */}
-      <section className="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-card">
-        <p className="text-[13px] text-text-hint font-medium uppercase tracking-wider mb-2">{t('home.debtStatus')}</p>
-        <p className="font-bold text-[36px] text-text-primary dark:text-white leading-tight tabular-nums animate-count-up">
-          {dashboard ? formatMoney(dashboard.outstanding_debt ?? dashboard.total_debt - dashboard.total_paid) : '0'}
-          <span className="text-[15px] text-text-hint font-normal ml-1.5">UZS</span>
-        </p>
-
-        <div className="flex gap-8 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
-          <div>
-            <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.paid')}</p>
-            <p className="font-semibold text-[17px] text-success tabular-nums mt-0.5">
-              {dashboard ? formatMoney(dashboard.total_paid) : '0'}
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.customers')}</p>
-            <p className="font-semibold text-[17px] text-text-primary dark:text-white tabular-nums mt-0.5">
-              {dashboard?.customer_count ?? 0}
-            </p>
-          </div>
+      {/* Balance Cards */}
+      <section className="grid grid-cols-1 gap-3">
+        <div className="bg-surface-card dark:bg-dark-card rounded-3xl p-5 border border-error/25 dark:border-error/20 shadow-card">
+          <p className="text-[13px] text-text-secondary dark:text-white/70 font-medium">{t('home.owedToYou')}</p>
+          <p className="font-bold text-[28px] text-error leading-tight tabular-nums tracking-tight mt-1 animate-count-up">
+            {dashboard ? formatMoney(dashboard.outstanding_debt ?? dashboard.total_debt - dashboard.total_paid) : '0'}
+            <span className="text-[13px] text-text-hint font-normal ml-1.5">so'm</span>
+          </p>
         </div>
+        <div className="bg-surface-card dark:bg-dark-card rounded-3xl p-4 border border-border/50 dark:border-dark-border/50">
+          <p className="text-[13px] text-text-secondary dark:text-white/70 font-medium">{t('home.totalPaid')}</p>
+          <p className="font-bold text-[20px] text-success tabular-nums tracking-tight mt-1 animate-count-up">
+            {dashboard ? formatMoney(dashboard.total_paid) : '0'}
+            <span className="text-[12px] text-text-hint font-normal ml-1.5">so'm</span>
+          </p>
+        </div>
+      </section>
+
+      {/* Search */}
+      <section className="relative">
+        <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-[20px] text-text-hint pointer-events-none">search</span>
+        <input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') navigate('/customers');
+          }}
+          placeholder={t('home.searchPlaceholder')}
+          className="w-full h-12 pl-11 pr-12 rounded-2xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white placeholder:text-text-hint outline-none border border-transparent focus:border-primary/40"
+        />
+        <button
+          onClick={() => navigate('/customers')}
+          aria-label={t('home.searchGoToCustomers')}
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center active:scale-[0.95] transition-transform"
+        >
+          <span className="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+        </button>
       </section>
 
       {/* Today's returns + Overdue */}
       <section className="grid grid-cols-2 gap-3">
-        <div className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card">
           <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.paidToday')}</p>
           <p className="font-bold text-[20px] text-success tabular-nums mt-1">
             {dashboard?.today_paid ? formatMoney(dashboard.today_paid) : '0'}
           </p>
         </div>
-        <div className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card">
           <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.overdue')}</p>
           <p className={`font-bold text-[20px] tabular-nums mt-1 ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
             {dashboard?.overdue_debt ? formatMoney(dashboard.overdue_debt) : '0'}
@@ -371,7 +405,7 @@ function HomePage() {
       {dashboard && dashboard.obligation_month_total !== undefined && (
         <button
           onClick={() => navigate('/obligations')}
-          className="w-full text-left bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card active:scale-[0.98] transition-transform"
+          className="w-full text-left bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card active:scale-[0.98] transition-transform"
         >
           <div className="flex items-center justify-between mb-2">
             <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.obligationsBlockTitle')}</p>
@@ -399,7 +433,7 @@ function HomePage() {
       )}
 
       {/* Voice Button — Single Tap Toggle */}
-      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+      <section className="bg-surface-card dark:bg-dark-card rounded-2xl p-5 shadow-card">
         <div className="flex items-center gap-4">
           <div className="relative">
             {!canUse('ai_voice') && (
@@ -473,7 +507,7 @@ function HomePage() {
 
       {/* Voice Result — Editable Confirmation */}
       {voiceStep === 'result' && (
-        <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-4 animate-fade-in">
+        <section className="bg-surface-card dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-4 animate-fade-in">
           {transcript && (
             <div className="flex items-start gap-2">
               <span className="material-symbols-outlined text-primary text-lg mt-0.5 fill-1">verified</span>
@@ -625,7 +659,7 @@ function HomePage() {
       <section className="grid grid-cols-2 gap-3">
         <button
           onClick={() => navigate('/add?type=debt')}
-          className="flex items-center gap-3 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
+          className="flex items-center gap-3 p-4 bg-surface-card dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
         >
           <div className="w-10 h-10 rounded-full bg-error-bg flex items-center justify-center">
             <span className="material-symbols-outlined text-error text-xl">add</span>
@@ -638,7 +672,7 @@ function HomePage() {
 
         <button
           onClick={() => navigate('/add?type=payment')}
-          className="flex items-center gap-3 p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
+          className="flex items-center gap-3 p-4 bg-surface-card dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
         >
           <div className="w-10 h-10 rounded-full bg-success-bg flex items-center justify-center">
             <span className="material-symbols-outlined text-success text-xl">payments</span>
@@ -653,41 +687,63 @@ function HomePage() {
       {/* Recent Activity */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-[17px] text-text-primary dark:text-white">{t('home.recentActions')}</h2>
+          <h2 className="font-semibold text-[17px] text-text-primary dark:text-white">{t('home.recentTitle')}</h2>
           <button onClick={() => navigate('/customers')} className="text-[13px] font-medium text-primary">
             {t('home.viewAll')}
           </button>
         </div>
 
-        <div>
-          {dashboard && dashboard.today_transactions === 0 ? (
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-8 text-center shadow-card">
-              <div className="w-14 h-14 rounded-full bg-surface-card dark:bg-dark-input mx-auto flex items-center justify-center mb-3">
-                <span className="material-symbols-outlined text-text-hint/50 text-2xl">receipt_long</span>
-              </div>
-              <p className="text-[14px] text-text-hint">{t('home.noActionsToday')}</p>
-              <p className="text-[12px] text-text-hint/70 mt-1">{t('home.plusHint')}</p>
+        {filteredRecent.length === 0 ? (
+          <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-8 text-center shadow-card">
+            <div className="w-14 h-14 rounded-full bg-primary/10 mx-auto flex items-center justify-center mb-3">
+              <span className="material-symbols-outlined text-primary/60 text-2xl">receipt_long</span>
             </div>
-          ) : (
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-primary text-xl fill-1">trending_up</span>
-                  </div>
-                  <div>
-                    <p className="text-[13px] text-text-hint">{t('home.todayActions')}</p>
-                    <p className="font-bold text-[24px] text-primary tabular-nums animate-count-up">
-                      {dashboard?.today_transactions ?? 0}
+            <p className="text-[14px] text-text-hint">{t('home.noRecentActivity')}</p>
+            <p className="text-[12px] text-text-hint/70 mt-1">{t('home.plusHint')}</p>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {filteredRecent.map((item) => {
+              const isPayment = item.type === 'payment';
+              return (
+                <div key={item.id} className="bg-surface-card dark:bg-dark-card rounded-2xl p-3.5 border border-border/30 dark:border-dark-border/30">
+                  <div className="flex items-center gap-3">
+                    <div className={`relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
+                      isPayment ? 'bg-success-bg' : 'bg-error-bg'
+                    }`}>
+                      <span className={`text-[15px] font-semibold ${isPayment ? 'text-success-text' : 'text-error-dark'}`}>
+                        {item.customer_name.charAt(0).toUpperCase()}
+                      </span>
+                      <span className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full ${isPayment ? 'bg-success' : 'bg-error'} flex items-center justify-center border-2 border-surface-bg dark:border-dark-bg`}>
+                        <span className="material-symbols-outlined text-white text-[9px] fill-1">
+                          {isPayment ? 'arrow_downward' : 'arrow_upward'}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[16px] font-semibold text-text-primary dark:text-white truncate">{item.customer_name}</p>
+                      <p className="text-[12px] text-text-hint mt-0.5">{formatActivityDate(item.created_at)}</p>
+                    </div>
+                    <p className={`text-[16px] font-bold tabular-nums ${isPayment ? 'text-success' : 'text-error'}`}>
+                      {isPayment ? '+' : '−'} {formatMoney(item.amount)}
+                      <span className="text-[11px] font-medium text-text-hint ml-1">so'm</span>
                     </p>
                   </div>
                 </div>
-                <span className="material-symbols-outlined text-text-hint/30 text-2xl">chevron_right</span>
-              </div>
-            </div>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
+
+      {/* FAB */}
+      <button
+        onClick={() => navigate('/add')}
+        aria-label={t('home.addTransaction')}
+        className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-button active:scale-[0.95] transition-transform"
+      >
+        <span className="material-symbols-outlined text-[28px] fill-1">add</span>
+      </button>
     </div>
   );
 }
