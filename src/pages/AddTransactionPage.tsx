@@ -1,10 +1,26 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, ApiError, Customer } from '../lib/api';
+import { api, ApiError, Customer, Transaction } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
+import { formatMoney, formatDate } from '../lib/format';
 import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
+
+const QUICK_AMOUNTS = [10000, 50000, 100000, 500000, 1000000];
+
+function paymentQuickChips(max: number): number[] {
+  const chips = new Set<number>();
+  if (max > 0) {
+    chips.add(max);
+    chips.add(Math.floor(max / 2));
+    chips.add(Math.floor(max / 4));
+    for (const p of QUICK_AMOUNTS) {
+      if (p <= max) chips.add(p);
+    }
+  }
+  return [...chips].sort((a, b) => a - b);
+}
 
 function AddTransactionPage() {
   const { t } = useTranslation();
@@ -27,6 +43,38 @@ function AddTransactionPage() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [search, setSearch] = useState('');
+  const [customerDebts, setCustomerDebts] = useState<Transaction[]>([]);
+  const [debtsLoading, setDebtsLoading] = useState(false);
+
+  useEffect(() => {
+    loadCustomers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  // Load the selected customer's debts so the payment flow can show what is
+  // owed and suggest amounts that never exceed it.
+  useEffect(() => {
+    let active = true;
+    if (type !== 'payment' || !customerId) {
+      setCustomerDebts([]);
+      return;
+    }
+    setDebtsLoading(true);
+    api
+      .getTransactions({ customer_id: customerId, type: 'debt' })
+      .then((debts) => {
+        if (active) setCustomerDebts(debts);
+      })
+      .catch(() => {
+        if (active) setCustomerDebts([]);
+      })
+      .finally(() => {
+        if (active) setDebtsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [customerId, type]);
 
   useEffect(() => {
     loadCustomers();
@@ -78,9 +126,26 @@ function AddTransactionPage() {
   const amountValid = /^\d+$/.test(amount) && parseInt(amount, 10) > 0;
   const showAmountError = amount.length > 0 && !amountValid;
 
+  const selectedCustomer = customers.find(c => c.id === customerId);
+  const outstanding = Math.max((selectedCustomer?.total_debt ?? 0) - (selectedCustomer?.total_paid ?? 0), 0);
+  const activeDebts = customerDebts
+    .filter(d => d.debt_status !== 'paid' && (d.amount - (d.paid_amount ?? 0)) > 0)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const quickChips = type === 'payment'
+    ? paymentQuickChips(outstanding)
+    : QUICK_AMOUNTS;
+  const parsedAmount = amountValid ? parseInt(amount, 10) : 0;
+  const overPayment = type === 'payment' && selectedCustomer && parsedAmount > outstanding;
+  const canSubmit = customerId && amountValid && !overPayment;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!customerId || !amountValid) return;
+    if (overPayment) {
+      hapticNotification('error');
+      toast(t('addTransaction.paymentOverDebt', { max: formatMoney(outstanding) }), 'error');
+      return;
+    }
 
     const parsedAmount = parseInt(amount, 10);
 
@@ -131,8 +196,6 @@ function AddTransactionPage() {
         c.phone?.includes(search)
       )
     : customers;
-
-  const selectedCustomer = customers.find(c => c.id === customerId);
 
   if (loading) return <PageSkeleton />;
 
@@ -220,7 +283,7 @@ function AddTransactionPage() {
                 </div>
                 <span className="font-medium text-[15px] text-text-primary dark:text-white">{selectedCustomer.name}</span>
               </div>
-              <button type="button" onClick={() => setCustomerId('')} className="text-[13px] font-medium text-primary">
+              <button type="button" onClick={() => { setCustomerId(''); setAmount(''); }} className="text-[13px] font-medium text-primary">
                 {t('addTransaction.changeCustomer')}
               </button>
             </div>
@@ -241,7 +304,7 @@ function AddTransactionPage() {
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => { setCustomerId(c.id); setSearch(''); }}
+                    onClick={() => { setCustomerId(c.id); setSearch(''); setAmount(''); }}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl active:bg-surface-card transition-colors text-left"
                   >
                     <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
@@ -278,20 +341,68 @@ function AddTransactionPage() {
           {showAmountError && (
             <p className="text-[12px] font-medium text-error mt-1">{t('addTransaction.amountError')}</p>
           )}
+          {overPayment && (
+            <p className="text-[12px] font-medium text-error mt-1">
+              {t('addTransaction.paymentOverDebt', { max: formatMoney(outstanding) })}
+            </p>
+          )}
+
+          {/* Payment: show outstanding + debts, and cap suggestions to what is owed */}
+          {type === 'payment' && selectedCustomer && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between rounded-xl bg-surface-card dark:bg-dark-input px-4 py-3">
+                <span className="text-[13px] font-medium text-text-secondary">{t('addTransaction.remainingDebt')}</span>
+                <span className="font-bold text-[16px] tabular-nums text-primary">{formatMoney(outstanding)} so'm</span>
+              </div>
+
+              {activeDebts.length > 0 && (
+                <div className="space-y-1.5">
+                  {activeDebts.map(d => {
+                    const remaining = Math.max((d.amount ?? 0) - (d.paid_amount ?? 0), 0);
+                    return (
+                      <div
+                        key={d.id}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-surface-card dark:bg-dark-input px-3 py-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13px] font-medium text-text-primary dark:text-white truncate">
+                            {d.description || t('addTransaction.debtItem')}
+                          </p>
+                          <p className="text-[11px] text-text-hint">{formatDate(d.created_at)}</p>
+                        </div>
+                        <span className="text-[13px] font-semibold tabular-nums text-error shrink-0">
+                          {formatMoney(remaining)} so'm
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {debtsLoading && (
+                <p className="text-[12px] text-text-hint flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-sm animate-spin">sync</span>
+                  {t('addTransaction.loadingDebts')}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Quick amounts */}
-          <div className="flex flex-wrap gap-2">
-            {[10000, 50000, 100000, 500000, 1000000].map(q => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => setAmount(q.toString())}
-                className="px-4 py-2.5 bg-surface-card dark:bg-dark-input rounded-lg text-[13px] font-medium tabular-nums text-text-secondary active:bg-primary active:text-white transition-colors min-h-[44px]"
-              >
-                {q >= 1000000 ? `${q/1000000}M` : `${q/1000}k`}
-              </button>
-            ))}
-          </div>
+          {quickChips.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {quickChips.map(q => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => setAmount(q.toString())}
+                  className="px-4 py-2.5 bg-surface-card dark:bg-dark-input rounded-lg text-[13px] font-medium tabular-nums text-text-secondary active:bg-primary active:text-white transition-colors min-h-[44px]"
+                >
+                  {q >= 1000000 ? `${q/1000000}M` : q >= 100000 ? `${q/1000}k` : formatMoney(q)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Description */}
@@ -323,7 +434,7 @@ function AddTransactionPage() {
         >
           <button
             type="submit"
-            disabled={submitting || !customerId || !amountValid}
+            disabled={submitting || !canSubmit}
             className={`w-full h-[52px] rounded-2xl font-semibold text-[16px] text-white flex items-center justify-center gap-2 active:scale-[0.97] transition-all disabled:opacity-40 shadow-button ${
               type === 'debt' ? 'bg-error' : 'bg-primary'
             }`}

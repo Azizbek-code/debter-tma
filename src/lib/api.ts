@@ -252,6 +252,9 @@ export interface Transaction {
   description?: string;
   created_at: string;
   source?: string;
+  paid_amount?: number;
+  debt_status?: 'active' | 'paid' | 'overdue' | 'upcoming';
+  due_date?: string;
 }
 
 export interface InsightData {

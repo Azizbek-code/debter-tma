@@ -277,6 +277,19 @@ function HomePage() {
       setVoiceError("Mijozni tanlang yoki yangi mijoz ismini kiriting");
       return;
     }
+    // Same over-payment rule as the manual flow: a payment can never exceed
+    // the customer's outstanding debt. The backend enforces it too.
+    if (typeInput === 'payment' && selectedCustomer) {
+      const matched = customerSuggestions.find(c => c.id === selectedCustomer.id);
+      const outstanding = matched
+        ? Math.max((matched.total_debt ?? 0) - (matched.total_paid ?? 0), 0)
+        : 0;
+      if (amount > outstanding) {
+        hapticNotification('error');
+        setVoiceError(t('addTransaction.paymentOverDebt', { max: formatMoney(outstanding) }));
+        return;
+      }
+    }
 
     savingRef.current = true;
     setSaving(true);
