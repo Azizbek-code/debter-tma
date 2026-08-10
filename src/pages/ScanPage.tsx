@@ -125,7 +125,7 @@ function ScanPage() {
   const disabled = scanning;
 
   return (
-    <div className="relative min-h-screen bg-black overflow-hidden flex flex-col">
+    <div className="relative min-h-dvh bg-black overflow-hidden flex flex-col">
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 to-black/40 z-[1]" />
 
       {/* Top Header */}

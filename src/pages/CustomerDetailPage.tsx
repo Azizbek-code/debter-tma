@@ -494,7 +494,7 @@ function CustomerDetailPage() {
               <span className="material-symbols-outlined text-lg">close</span>
             </button>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
             <button
               onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).telegram)}
               className="h-11 rounded-xl bg-primary text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform shadow-button"

@@ -177,7 +177,7 @@ function ObligationsPage() {
       {/* Monthly Summary */}
       <section className="bg-white dark:bg-dark-card rounded-3xl p-5 shadow-card">
         <p className="text-[11px] text-text-hint uppercase tracking-wider mb-3">{t('obligations.monthSummary')}</p>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 min-[400px]:gap-3">
           <div>
             <p className="text-[11px] text-text-hint">{t('obligations.monthTotal')}</p>
             <p className="font-bold text-[16px] text-text-primary dark:text-white tabular-nums mt-0.5">
@@ -190,7 +190,7 @@ function ObligationsPage() {
               {formatMoney(summary.month_paid)}
             </p>
           </div>
-          <div className="text-right">
+          <div className="min-[400px]:text-right">
             <p className="text-[11px] text-text-hint">{t('obligations.monthRemaining')}</p>
             <p className={`font-bold text-[16px] tabular-nums mt-0.5 ${summary.month_remaining > 0 ? 'text-error' : 'text-success'}`}>
               {formatMoney(summary.month_remaining)}
@@ -314,7 +314,7 @@ function ObligationsPage() {
                     {t('obligations.dueDay', { day: obligation.due_day })}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0 min-w-0">
                   <p className="font-bold text-[15px] text-text-primary dark:text-white tabular-nums">
                     {formatMoney(obligation.amount)}
                   </p>
@@ -324,7 +324,7 @@ function ObligationsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mt-3">
+              <div className="flex flex-wrap items-center gap-2 mt-3">
                 {obligation.paid_this_month ? (
                   <button
                     onClick={() => handleUnpay(obligation.id)}

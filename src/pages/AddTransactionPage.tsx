@@ -268,7 +268,7 @@ function AddTransactionPage() {
   if (savedTx) {
     const isDebt = savedTx.type === 'debt';
     return (
-      <div className="px-5 pt-10 pb-10 min-h-screen flex flex-col">
+      <div className="px-5 pt-10 pb-10 min-h-dvh flex flex-col">
         <div className="flex-1 flex flex-col items-center justify-center text-center">
           <div className={`w-20 h-20 rounded-full flex items-center justify-center ${isDebt ? 'bg-error-bg' : 'bg-success-bg'}`}>
             <span className={`material-symbols-outlined text-4xl ${isDebt ? 'text-error' : 'text-success'}`}>
@@ -295,7 +295,7 @@ function AddTransactionPage() {
           ) : receipt.mode === 'share' && receipt.imageUrl && receipt.shareText ? (
             <div className="mt-6 w-full max-w-sm space-y-2">
               <p className="text-[13px] text-text-hint">{t('receipt.shareReady')}</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
                 <button
                   onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).telegram)}
                   className="h-12 rounded-2xl bg-primary text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform shadow-button"

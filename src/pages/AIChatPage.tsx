@@ -65,7 +65,7 @@ function AIChatPage() {
   const showConfirmCard = !loading && !!lastAiAction;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)]">
+    <div className="flex flex-col h-[calc(100dvh-8rem)]">
       {/* AI Welcome */}
       {messages.length === 0 && (
         <div className="px-5 pt-5 pb-2 space-y-3">
