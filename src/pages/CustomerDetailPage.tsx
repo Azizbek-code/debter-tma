@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
+import { useDigitalReceipt } from '../lib/useDigitalReceipt';
+import { buildShareLinks, formatMoney, openReceiptShare } from '../lib/receipt';
+import { ReceiptItem } from '../components/ReceiptTemplate';
 import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
 
 function CustomerDetailPage() {
@@ -43,10 +46,6 @@ function CustomerDetailPage() {
     }
   }
 
-  function formatMoney(amount: number): string {
-    return new Intl.NumberFormat('uz-UZ').format(amount);
-  }
-
   function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
     const now = new Date();
@@ -63,6 +62,7 @@ function CustomerDetailPage() {
   const [sendingLink, setSendingLink] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const receipt = useDigitalReceipt();
 
   async function copyText(text: string): Promise<void> {
     try {
@@ -82,25 +82,57 @@ function CustomerDetailPage() {
   }
 
   async function handleNotify() {
-    if (!id) return;
+    if (!id || !customer) return;
+
+    const outstanding = Math.max((customer.total_debt || 0) - (customer.total_paid || 0), 0);
+    if (outstanding <= 0) {
+      hapticNotification('error');
+      toast(t('receipt.noDebt'), 'error');
+      return;
+    }
+
+    const lastDebt = transactions.find((tx) => tx.type === 'debt');
+    const dueDate = lastDebt?.due_date;
+
+    const items: ReceiptItem[] = [
+      { label: t('receipt.debtItem'), value: `${formatMoney(outstanding)} so'm` },
+    ];
+    if (lastDebt?.description) {
+      items.push({ label: t('receipt.note'), value: lastDebt.description });
+    }
+
     setNotifying(true);
     setNotifySuccess(false);
+    receipt.reset();
     try {
-      await api.sendQuickReminder(id);
-      hapticNotification('success');
-      setNotifySuccess(true);
-      setTimeout(() => setNotifySuccess(false), 3000);
-    } catch {
-      try {
-        await api.inviteCustomer(id);
+      const ok = await receipt.send({
+        customer,
+        totalLabel: t('receipt.totalLabel'),
+        items,
+        amount: outstanding,
+        status: dueDate
+          ? `${t('receipt.dueLabel')}: ${dueDate.slice(0, 10)}`
+          : t('receipt.statusNasiya'),
+        statusColor: '#E74C3C',
+        botMessage: (profile) => {
+          const shop = profile.business_name || profile.full_name || '';
+          return `${t('receipt.greeting', { name: customer.name })} ${formatMoney(outstanding)} so'm qarzingiz bor. ${shop}`;
+        },
+        shareText: (profile) => {
+          const shop = profile.business_name || profile.full_name || '';
+          return `${t('receipt.greeting', { name: customer.name })}\n${shop}\nQarz: ${formatMoney(outstanding)} so'm`;
+        },
+      });
+      if (ok) {
         hapticNotification('success');
-        toast(t('toast.sent'), 'success');
-        setNotifySuccess(true);
-        setTimeout(() => setNotifySuccess(false), 3000);
-      } catch (err: any) {
-        hapticNotification('error');
-        alert(err.message || t('common.error'));
+        if (receipt.mode === 'bot') {
+          setNotifySuccess(true);
+          setTimeout(() => setNotifySuccess(false), 4000);
+        }
       }
+    } catch (err: any) {
+      hapticNotification('error');
+      toast(err?.message || t('receipt.error'), 'error');
     } finally {
       setNotifying(false);
     }
@@ -439,6 +471,61 @@ function CustomerDetailPage() {
           </span>
         </button>
       </section>
+
+      {/* Digital receipt result */}
+      {receipt.mode === 'bot' && !notifying && (
+        <div className="mb-6 rounded-2xl bg-success-bg dark:bg-green-900/20 p-4 flex items-center gap-3 animate-fade-in">
+          <span className="material-symbols-outlined text-success text-lg">check_circle</span>
+          <p className="text-[14px] font-semibold text-success-text flex-1">{t('receipt.sentToBot')}</p>
+          <button onClick={() => receipt.reset()} className="p-1 text-text-hint" aria-label={t('common.close')}>
+            <span className="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+      )}
+
+      {receipt.mode === 'share' && receipt.imageUrl && receipt.shareText && (
+        <div className="mb-6 rounded-2xl bg-white dark:bg-dark-card p-4 shadow-card space-y-3 animate-fade-in">
+          <div className="flex items-center gap-3">
+            <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+            <p className="text-[14px] font-semibold text-text-primary dark:text-white flex-1">
+              {t('receipt.shareReady')}
+            </p>
+            <button onClick={() => receipt.reset()} className="p-1 text-text-hint" aria-label={t('common.close')}>
+              <span className="material-symbols-outlined text-lg">close</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).telegram)}
+              className="h-11 rounded-xl bg-primary text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform shadow-button"
+            >
+              <span className="material-symbols-outlined text-lg">send</span>
+              {t('receipt.sendInTelegram')}
+            </button>
+            <button
+              onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).whatsapp)}
+              className="h-11 rounded-xl bg-success text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
+            >
+              <span className="material-symbols-outlined text-lg">chat</span>
+              {t('receipt.sendInWhatsApp')}
+            </button>
+          </div>
+          <button
+            onClick={async () => {
+              try {
+                await copyText(`${receipt.shareText}\n${receipt.imageUrl}`);
+                toast(t('receipt.copied'), 'success');
+              } catch {
+                toast(t('receipt.error'), 'error');
+              }
+            }}
+            className="w-full h-11 rounded-xl bg-surface-card dark:bg-dark-input text-[13px] font-medium text-text-secondary flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
+          >
+            <span className="material-symbols-outlined text-lg">content_copy</span>
+            {t('receipt.copyLink')}
+          </button>
+        </div>
+      )}
 
       {/* Transaction History */}
       <section>

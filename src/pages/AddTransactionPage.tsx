@@ -5,6 +5,9 @@ import { api, ApiError, Customer, Transaction } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
 import { formatMoney, formatDate } from '../lib/format';
+import { useDigitalReceipt } from '../lib/useDigitalReceipt';
+import { buildShareLinks, openReceiptShare } from '../lib/receipt';
+import { ReceiptItem } from '../components/ReceiptTemplate';
 import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
 
 const QUICK_AMOUNTS = [10000, 50000, 100000, 500000, 1000000];
@@ -45,6 +48,13 @@ function AddTransactionPage() {
   const [search, setSearch] = useState('');
   const [customerDebts, setCustomerDebts] = useState<Transaction[]>([]);
   const [debtsLoading, setDebtsLoading] = useState(false);
+  const [savedTx, setSavedTx] = useState<{
+    customerId: string;
+    type: 'debt' | 'payment';
+    amount: number;
+    description?: string;
+  } | null>(null);
+  const receipt = useDigitalReceipt();
 
   useEffect(() => {
     loadCustomers();
@@ -158,6 +168,13 @@ function AddTransactionPage() {
           amount: parsedAmount,
           description: description || undefined,
         });
+        hapticNotification('success');
+        setSavedTx({
+          customerId,
+          type,
+          amount: parsedAmount,
+          description: description || undefined,
+        });
       } else {
         await addPendingTransaction({
           customer_id: customerId,
@@ -165,10 +182,10 @@ function AddTransactionPage() {
           amount: parsedAmount,
           description: description || undefined,
         });
+        hapticNotification('success');
+        toast(t('addTransaction.offlineWarning'), 'warning');
+        navigate(-1);
       }
-      hapticNotification('success');
-      toast(t('toast.saved'), 'success');
-      navigate(-1);
     } catch (err) {
       if (navigator.onLine && err instanceof ApiError) {
         const message = err.message || t('toast.error');
@@ -196,6 +213,142 @@ function AddTransactionPage() {
         c.phone?.includes(search)
       )
     : customers;
+
+  const savedCustomer = savedTx ? customers.find((c) => c.id === savedTx.customerId) : undefined;
+
+  async function handleSendReceipt() {
+    if (!savedTx || !savedCustomer) return;
+    const isDebt = savedTx.type === 'debt';
+    const items: ReceiptItem[] = [
+      {
+        label: savedTx.description || (isDebt ? t('receipt.debtItem') : t('receipt.paymentItem')),
+        value: `${formatMoney(savedTx.amount)} so'm`,
+      },
+    ];
+    receipt.reset();
+    try {
+      const ok = await receipt.send({
+        customer: savedCustomer,
+        totalLabel: isDebt ? t('receipt.totalLabel') : t('receipt.paymentLabel'),
+        items,
+        amount: savedTx.amount,
+        status: isDebt ? t('receipt.statusNasiya') : t('receipt.statusPaid'),
+        statusColor: isDebt ? '#E74C3C' : '#27AE60',
+        botMessage: (profile) => {
+          const shop = profile.business_name || profile.full_name || '';
+          return isDebt
+            ? `${t('receipt.greeting', { name: savedCustomer.name })} ${formatMoney(savedTx.amount)} so'm qarz yozildi. ${shop}`
+            : `${t('receipt.greeting', { name: savedCustomer.name })} ${formatMoney(savedTx.amount)} so'm to'lov qabul qilindi. Rahmat! ${shop}`;
+        },
+        shareText: (profile) => {
+          const shop = profile.business_name || profile.full_name || '';
+          return isDebt
+            ? `${t('receipt.greeting', { name: savedCustomer.name })}\n${shop}\nQarz: ${formatMoney(savedTx.amount)} so'm`
+            : `${t('receipt.greeting', { name: savedCustomer.name })}\n${shop}\nTo'lov: ${formatMoney(savedTx.amount)} so'm`;
+        },
+      });
+      if (ok) hapticNotification('success');
+    } catch (err: any) {
+      hapticNotification('error');
+      toast(err?.message || t('receipt.error'), 'error');
+    }
+  }
+
+  async function copyReceiptShare(): Promise<void> {
+    if (!receipt.imageUrl || !receipt.shareText) return;
+    try {
+      await navigator.clipboard.writeText(`${receipt.shareText}\n${receipt.imageUrl}`);
+      toast(t('receipt.copied'), 'success');
+    } catch {
+      toast(t('receipt.error'), 'error');
+    }
+  }
+
+  // === SUCCESS SCREEN (offer to send the digital receipt) ===
+  if (savedTx) {
+    const isDebt = savedTx.type === 'debt';
+    return (
+      <div className="px-5 pt-10 pb-10 min-h-screen flex flex-col">
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <div className={`w-20 h-20 rounded-full flex items-center justify-center ${isDebt ? 'bg-error-bg' : 'bg-success-bg'}`}>
+            <span className={`material-symbols-outlined text-4xl ${isDebt ? 'text-error' : 'text-success'}`}>
+              {isDebt ? 'add' : 'payments'}
+            </span>
+          </div>
+          <h1 className="mt-5 font-bold text-xl text-text-primary dark:text-white">
+            {t('addTransaction.savedTitle')}
+          </h1>
+          <p className="mt-1 text-[14px] text-text-hint">
+            {savedCustomer?.name} — {formatMoney(savedTx.amount)} so'm
+          </p>
+
+          {receipt.generating ? (
+            <p className="mt-6 text-[13px] text-text-hint flex items-center gap-2">
+              <span className="material-symbols-outlined animate-spin text-lg">sync</span>
+              {t('receipt.generating')}
+            </p>
+          ) : receipt.mode === 'bot' ? (
+            <div className="mt-6 w-full max-w-sm rounded-2xl bg-success-bg p-4 flex items-center gap-3">
+              <span className="material-symbols-outlined text-success text-lg">check_circle</span>
+              <p className="text-[13px] font-semibold text-success-text">{t('receipt.sentToBot')}</p>
+            </div>
+          ) : receipt.mode === 'share' && receipt.imageUrl && receipt.shareText ? (
+            <div className="mt-6 w-full max-w-sm space-y-2">
+              <p className="text-[13px] text-text-hint">{t('receipt.shareReady')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).telegram)}
+                  className="h-12 rounded-2xl bg-primary text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform shadow-button"
+                >
+                  <span className="material-symbols-outlined text-lg">send</span>
+                  {t('receipt.sendInTelegram')}
+                </button>
+                <button
+                  onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).whatsapp)}
+                  className="h-12 rounded-2xl bg-success text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
+                >
+                  <span className="material-symbols-outlined text-lg">chat</span>
+                  {t('receipt.sendInWhatsApp')}
+                </button>
+              </div>
+              <button
+                onClick={copyReceiptShare}
+                className="w-full h-11 rounded-xl bg-surface-card dark:bg-dark-input text-[13px] font-medium text-text-secondary flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
+              >
+                <span className="material-symbols-outlined text-lg">content_copy</span>
+                {t('receipt.copyLink')}
+              </button>
+            </div>
+          ) : (
+            <div className="mt-6 w-full max-w-sm space-y-3">
+              <button
+                onClick={handleSendReceipt}
+                className="w-full h-[52px] bg-primary text-white rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-button"
+              >
+                <span className="material-symbols-outlined text-lg">receipt_long</span>
+                {t('addTransaction.sendReceipt')}
+              </button>
+              <button
+                onClick={() => navigate(-1)}
+                className="w-full h-[52px] bg-surface-card dark:bg-dark-input text-text-secondary rounded-2xl font-semibold text-[15px] active:scale-[0.97] transition-transform"
+              >
+                {t('addTransaction.skipReceipt')}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {!receipt.generating && receipt.mode !== null && (
+          <button
+            onClick={() => navigate(-1)}
+            className="w-full h-[52px] bg-surface-card dark:bg-dark-input text-text-secondary rounded-2xl font-semibold text-[15px] active:scale-[0.97] transition-transform"
+          >
+            {t('addTransaction.done')}
+          </button>
+        )}
+      </div>
+    );
+  }
 
   if (loading) return <PageSkeleton />;
 

@@ -241,6 +241,7 @@ export interface Customer {
   total_debt: number;
   total_paid: number;
   last_transaction?: string;
+  is_linked?: boolean;
   created_at?: string;
 }
 
@@ -591,6 +592,21 @@ export const api = {
 
   deleteReminder: (id: string) =>
     request<void>(`/reminders/${id}`, { method: 'DELETE' }),
+
+  // ===== DIGITAL RECEIPTS (IOU) =====
+  sendReceipt: async (customerId: string, imageBlob: Blob, message?: string) => {
+    const formData = new FormData();
+    formData.append('image', imageBlob, 'receipt.png');
+    formData.append('customer_id', customerId);
+    if (message) formData.append('message', message);
+    return uploadFile<{ sent: boolean; channel: string }>('/receipts/send-receipt', formData);
+  },
+
+  uploadReceipt: async (imageBlob: Blob) => {
+    const formData = new FormData();
+    formData.append('image', imageBlob, 'receipt.png');
+    return uploadFile<{ url: string }>('/receipts/upload', formData);
+  },
 
   // ===== SUBSCRIPTION =====
   getPlans: () => request<SubscriptionPlan[]>('/subscription/plans'),

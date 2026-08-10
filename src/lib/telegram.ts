@@ -58,6 +58,7 @@ interface TelegramWebApp {
   };
   setHeaderColor: (color: string) => void;
   setBackgroundColor: (color: string) => void;
+  openLink: (url: string, options?: { try_instant_view?: boolean }) => void;
   onEvent: (eventType: string, callback: () => void) => void;
   offEvent: (eventType: string, callback: () => void) => void;
 }
@@ -106,6 +107,18 @@ export function hapticSelection(): void {
 
 export function closeTelegram(): void {
   tg?.close();
+}
+
+export function openLink(url: string): void {
+  try {
+    if (tg) {
+      tg.openLink(url);
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
 }
 
 export function getUserName(): string {
