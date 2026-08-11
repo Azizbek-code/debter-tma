@@ -12,7 +12,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'system',
+  theme: 'light',
   resolved: 'light',
   setTheme: () => {},
 });
@@ -54,7 +54,9 @@ function getInitialTheme(): ThemeMode {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
   } catch { /* ignore */ }
-  return 'system';
+  // Default to light (white) theme so the app always opens clean unless the
+  // user explicitly picks dark/system in Settings.
+  return 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

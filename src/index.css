@@ -2,11 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Semantic color tokens — adapt automatically to light/dark.
+   Values are RGB triplets so Tailwind can compose alpha modifiers
+   (e.g. bg-primary/10) via rgb(var(--color-x) / <alpha-value>). */
+:root {
+  --color-primary: 22 40 57;           /* #162839 */
+  --color-accent: 22 40 57;
+  --color-surface-bg: 251 249 250;     /* #FBF9FA */
+  --color-surface-card: 245 243 244;   /* #F5F3F4 */
+  --color-surface-input: 239 237 239;  /* #EFEDEF */
+  --color-surface-muted: 232 230 231;  /* #E8E6E7 */
+  --color-border: 196 198 205;         /* #C4C6CD */
+  --color-text-primary: 22 40 57;      /* #162839 */
+  --color-text-secondary: 67 71 76;    /* #43474C */
+  --color-text-hint: 116 119 125;      /* #74777D */
+  --color-text-disabled: 142 142 147;  /* #8E8E93 */
+  --color-error: 231 76 60;            /* #E74C3C */
+  --color-error-dark: 192 57 43;       /* #C0392B */
+  --color-error-light: 255 107 107;    /* #FF6B6B */
+  --color-success: 39 174 96;          /* #27AE60 */
+  --color-success-light: 46 204 113;   /* #2ECC71 */
+  --color-success-text: 0 109 55;      /* #006D37 */
+  --color-warning: 243 156 18;         /* #F39C12 */
+  --color-warning-light: 245 176 65;   /* #F5B041 */
+  --color-warning-dark: 185 119 14;    /* #B9770E */
+}
+
+.dark {
+  --color-primary: 94 129 172;         /* #5E81AC */
+  --color-accent: 94 129 172;
+  --color-surface-bg: 15 20 25;        /* #0F1419 */
+  --color-surface-card: 30 41 59;      /* #1E293B */
+  --color-surface-input: 37 48 65;     /* #253041 */
+  --color-surface-muted: 42 54 72;     /* #2A3648 */
+  --color-border: 51 65 85;            /* #334155 */
+  --color-text-primary: 245 245 247;   /* #F5F5F7 */
+  --color-text-secondary: 179 189 203; /* #B3BDCB */
+  --color-text-hint: 138 148 165;      /* #8A94A5 */
+  --color-text-disabled: 94 104 118;   /* #5E6876 */
+  --color-error: 240 113 107;          /* #F0716B */
+  --color-error-dark: 255 138 128;     /* #FF8A80 */
+  --color-error-light: 255 138 128;
+  --color-success: 61 220 132;         /* #3DDC84 */
+  --color-success-light: 92 230 160;   /* #5CE6A0 */
+  --color-success-text: 76 229 143;    /* #4CE58F */
+  --color-warning: 245 176 65;         /* #F5B041 */
+  --color-warning-light: 250 205 122;  /* #FACD7A */
+  --color-warning-dark: 245 176 65;
+}
+
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #FBF9FA;
-    color: #162839;
+    background-color: rgb(var(--color-surface-bg));
+    color: rgb(var(--color-text-primary));
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
@@ -15,11 +64,6 @@
     min-height: 100vh;
     min-height: 100dvh;
     transition: background-color 0.25s ease, color 0.25s ease;
-  }
-
-  html.dark body {
-    background-color: #0F1419;
-    color: #F5F5F7;
   }
 
   :focus-visible {
@@ -148,12 +192,6 @@
   bottom: 0;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
   animation: shimmer 2s infinite;
-}
-
-/* Dark mode support */
-html.dark body {
-  background-color: #0F1419;
-  color: #F5F5F7;
 }
 
 /* Scrollbar styling */
