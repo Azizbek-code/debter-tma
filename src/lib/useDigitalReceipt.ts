@@ -47,7 +47,17 @@ export function useDigitalReceipt() {
     try {
       const profile = await ensureProfile();
       const botMessage = input.botMessage ? input.botMessage(profile) : undefined;
-      const shareText = input.shareText ? input.shareText(profile) : undefined;
+      let shareText = input.shareText ? input.shareText(profile) : undefined;
+
+      // Append the personal bot invite link so the customer can bind their
+      // Telegram account and see the debt inside the bot (central profile).
+      if (shareText) {
+        const invite = await api.createInvite(input.customer.id).catch(() => null);
+        if (invite) {
+          shareText += `\n\n🤖 Qarzingizni Debter botda ko'rish uchun:\n${invite.link}`;
+        }
+      }
+
       const result = await sendDigitalReceipt({ ...input, profile, botMessage, shareText });
       setState({ generating: false, mode: result.mode, imageUrl: result.imageUrl, shareText });
       return true;

@@ -637,6 +637,12 @@ export const api = {
       }
     ),
 
+  createInvite: (customerId: string) =>
+    request<{ token: string; link: string; expires_at: string }>('/debtor/invite', {
+      method: 'POST',
+      body: JSON.stringify({ customer_id: customerId }),
+    }),
+
   getQrLink: () => request<{ link: string }>('/debtor/qr-link'),
 
   // ===== REPUTATION =====
