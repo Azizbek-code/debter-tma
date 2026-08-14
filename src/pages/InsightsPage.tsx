@@ -100,23 +100,23 @@ function InsightsPage() {
         <>
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-4 min-[400px]:p-5 shadow-card border border-border/30 dark:border-dark-border/30 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
                 <span className="material-symbols-outlined text-primary text-xl">monitoring</span>
               </div>
               <p className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.totalDebt')}</p>
-              <p className="font-bold text-[24px] text-text-primary dark:text-white tabular-nums mt-1">
+              <p className="font-bold text-[20px] min-[400px]:text-[24px] text-text-primary dark:text-white tabular-nums mt-1 break-words">
                 {riskData ? formatMoney(riskData.total_outstanding) : '0'}
               </p>
               <p className="text-[10px] text-text-hint mt-0.5">{t('insights.uzsBalance')}</p>
             </div>
 
-            <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
+            <div className="bg-white dark:bg-dark-card rounded-2xl p-4 min-[400px]:p-5 shadow-card border border-border/30 dark:border-dark-border/30 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-error/10 flex items-center justify-center mb-3">
                 <span className="material-symbols-outlined text-error text-xl">warning</span>
               </div>
               <p className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.risky')}</p>
-              <p className="font-bold text-[24px] text-error tabular-nums mt-1">
+              <p className="font-bold text-[20px] min-[400px]:text-[24px] text-error tabular-nums mt-1 break-words">
                 {riskData ? riskData.summary.critical + riskData.summary.high : 0}
               </p>
               <p className="text-[12px] text-text-hint mt-0.5">{t('insights.riskyCustomers')}</p>

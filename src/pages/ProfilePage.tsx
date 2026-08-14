@@ -109,17 +109,17 @@ function ProfilePage() {
 
         {/* Stats */}
         {stats && (
-          <div className="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
-            <div className="text-center">
-              <p className="font-bold text-[18px] text-error tabular-nums">{formatMoneyLocale(stats.total_debt)}</p>
+          <div className="grid grid-cols-3 gap-2 min-[400px]:gap-3 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
+            <div className="min-w-0">
+              <p className="font-bold text-[15px] min-[400px]:text-[18px] text-error tabular-nums break-words">{formatMoneyLocale(stats.total_debt)}</p>
               <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.totalDebt')}</p>
             </div>
-            <div className="text-center">
-              <p className="font-bold text-[18px] text-success tabular-nums">{formatMoneyLocale(stats.total_paid)}</p>
+            <div className="min-w-0">
+              <p className="font-bold text-[15px] min-[400px]:text-[18px] text-success tabular-nums break-words">{formatMoneyLocale(stats.total_paid)}</p>
               <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.totalPaid')}</p>
             </div>
-            <div className="text-center">
-              <p className="font-bold text-[18px] text-text-primary dark:text-white tabular-nums">{stats.customer_count}</p>
+            <div className="min-w-0">
+              <p className="font-bold text-[15px] min-[400px]:text-[18px] text-text-primary dark:text-white tabular-nums break-words">{stats.customer_count}</p>
               <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.customers')}</p>
             </div>
           </div>

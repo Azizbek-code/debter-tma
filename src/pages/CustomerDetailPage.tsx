@@ -396,15 +396,15 @@ function CustomerDetailPage() {
 
         {/* Debt Summary */}
         <div className="grid grid-cols-2 gap-4 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
-          <div>
+          <div className="min-w-0">
             <p className="text-[12px] text-text-hint uppercase tracking-wider">{t('customerDetail.totalDebt')}</p>
-            <p className="font-bold text-[28px] text-error tabular-nums mt-0.5">
+            <p className="font-bold text-[22px] min-[420px]:text-[28px] text-error tabular-nums mt-0.5 break-words">
               {formatMoney(customer.total_debt)}
             </p>
           </div>
-          <div className="text-right">
+          <div className="text-right min-w-0">
             <p className="text-[12px] text-text-hint uppercase tracking-wider">{t('customerDetail.paid')}</p>
-            <p className="font-bold text-[28px] text-success tabular-nums mt-0.5">
+            <p className="font-bold text-[22px] min-[420px]:text-[28px] text-success tabular-nums mt-0.5 break-words">
               {formatMoney(customer.total_paid)}
             </p>
           </div>

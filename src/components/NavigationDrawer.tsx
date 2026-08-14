@@ -107,7 +107,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         </div>
 
         {/* Menu Items */}
-        <div className="px-3 space-y-0.5">
+        <div className="px-3 pb-6 space-y-0.5">
           {menuItems.map((item) => {
             const active = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
             const locked = item.feature ? !canUse(item.feature) : false;
@@ -162,9 +162,6 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
             );
           })}
         </div>
-
-        {/* Footer */}
-        <div className="absolute bottom-0 left-0 right-0 p-5 border-t border-border/50 dark:border-dark-border/50" />
       </div>
     </div>
   );

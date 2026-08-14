@@ -177,10 +177,10 @@ function ObligationsPage() {
       {/* Monthly Summary */}
       <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
         <p className="text-[10px] text-text-hint uppercase tracking-wider mb-1">{t('obligations.monthSummary')}</p>
-        <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums">
+        <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums break-words">
           {formatMoney(summary.month_total)}
         </p>
-        <div className="flex items-center gap-5 mt-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-2">
           <p className="text-[16px] text-success tabular-nums">
             {formatMoney(summary.month_paid)}
           </p>

@@ -403,28 +403,28 @@ function HomePage() {
       )}
 
       {/* Greeting */}
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[22px] font-bold text-text-primary dark:text-white">{t('home.greeting', { name: getUserName() })}</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[20px] min-[400px]:text-[22px] font-bold text-text-primary dark:text-white truncate">{t('home.greeting', { name: getUserName() })}</p>
           <p className="text-[14px] text-text-hint mt-0.5">{t('home.debtStatus')}</p>
         </div>
-        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
           <span className="material-symbols-outlined text-white text-xl fill-1">person</span>
         </div>
       </div>
 
       {/* Balance Cards */}
       <section className="grid grid-cols-2 gap-3">
-        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-error/30 dark:border-error/20 shadow-card">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-error/30 dark:border-error/20 shadow-card min-w-0">
           <p className="text-[12px] text-text-hint font-medium">{t('home.owedToYou')}</p>
-          <p className="font-bold text-[28px] text-error leading-tight tabular-nums tracking-tight mt-1 animate-count-up">
+          <p className="font-bold text-[20px] min-[400px]:text-[24px] min-[480px]:text-[28px] text-error leading-tight tabular-nums tracking-tight mt-1 break-words animate-count-up">
             {dashboard ? formatMoney(dashboard.outstanding_debt ?? dashboard.total_debt - dashboard.total_paid) : '0'}
             <span className="text-[14px] text-text-hint font-normal ml-1">so'm</span>
           </p>
         </div>
-        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-success/30 dark:border-success/20 shadow-card">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-success/30 dark:border-success/20 shadow-card min-w-0">
           <p className="text-[12px] text-text-hint font-medium">{t('home.totalPaid')}</p>
-          <p className="font-bold text-[28px] text-success leading-tight tabular-nums tracking-tight mt-1 animate-count-up">
+          <p className="font-bold text-[20px] min-[400px]:text-[24px] min-[480px]:text-[28px] text-success leading-tight tabular-nums tracking-tight mt-1 break-words animate-count-up">
             {dashboard ? formatMoney(dashboard.total_paid) : '0'}
             <span className="text-[14px] text-text-hint font-normal ml-1">so'm</span>
           </p>
@@ -454,15 +454,15 @@ function HomePage() {
 
       {/* Today's returns + Overdue */}
       <section className="grid grid-cols-2 gap-3">
-        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card min-w-0">
           <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('home.paidToday')}</p>
-          <p className="font-bold text-[24px] text-text-primary dark:text-white tabular-nums mt-1">
+          <p className="font-bold text-[20px] min-[400px]:text-[24px] text-text-primary dark:text-white tabular-nums mt-1 break-words">
             {dashboard?.today_paid ? formatMoney(dashboard.today_paid) : '0'}
           </p>
         </div>
-        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card min-w-0">
           <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('home.overdue')}</p>
-          <p className={`font-bold text-[24px] tabular-nums mt-1 ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
+          <p className={`font-bold text-[20px] min-[400px]:text-[24px] tabular-nums mt-1 break-words ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
             {dashboard?.overdue_debt ? formatMoney(dashboard.overdue_debt) : '0'}
           </p>
         </div>
