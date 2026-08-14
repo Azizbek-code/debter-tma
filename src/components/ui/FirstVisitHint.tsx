@@ -36,8 +36,8 @@ function FirstVisitHint({ pageKey, text, className = '', variant = 'light' }: Fi
       role="status"
       className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 animate-fade-in ${
         dark
-          ? 'bg-white/10 backdrop-blur-xl text-white'
-          : 'bg-primary/10 text-text-primary dark:text-white'
+          ? 'bg-[#2d3436]/60 backdrop-blur-xl text-white'
+          : 'bg-surface-muted text-text-primary dark:text-white'
       } ${className}`}
     >
       <span
@@ -51,7 +51,7 @@ function FirstVisitHint({ pageKey, text, className = '', variant = 'light' }: Fi
         onClick={dismiss}
         aria-label={t('hints.gotIt')}
         className={`shrink-0 min-h-[44px] -mr-2 px-3 text-[12px] font-semibold active:scale-[0.95] transition-transform ${
-          dark ? 'text-white' : 'text-primary'
+          dark ? 'text-white' : 'text-text-secondary'
         }`}
       >
         {t('hints.gotIt')}

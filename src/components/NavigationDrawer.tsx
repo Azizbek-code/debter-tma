@@ -99,11 +99,11 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
       >
         {/* Header */}
         <div className="px-6 pt-12 pb-6">
-          <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center mb-3">
             <span className="material-symbols-outlined text-white text-xl fill-1">account_balance_wallet</span>
           </div>
-          <h2 className="font-bold text-xl text-text-primary dark:text-white">Debter</h2>
-          <p className="text-[13px] text-text-hint mt-1">{t('nav.drawerSubtitle')}</p>
+          <h2 className="font-bold text-[18px] text-text-primary dark:text-white">Debter</h2>
+          <p className="text-[12px] text-text-hint mt-0.5">{t('nav.drawerSubtitle')}</p>
         </div>
 
         {/* Menu Items */}

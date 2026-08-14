@@ -14,7 +14,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const baseClasses =
-  'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none select-none min-h-[44px]';
+  'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all active:scale-[0.96] disabled:opacity-40 disabled:pointer-events-none select-none min-h-[44px]';
 
 const variantClasses: Record<Variant, string> = {
   primary: 'bg-primary text-white shadow-button',

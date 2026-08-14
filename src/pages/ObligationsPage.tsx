@@ -161,7 +161,7 @@ function ObligationsPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('obligations.title')}</h1>
+        <h1 className="font-bold text-[18px] text-text-primary dark:text-white">{t('obligations.title')}</h1>
         <button
           onClick={openCreate}
           aria-label={t('obligations.addTooltip')}
@@ -175,27 +175,18 @@ function ObligationsPage() {
       </div>
 
       {/* Monthly Summary */}
-      <section className="bg-white dark:bg-dark-card rounded-3xl p-5 shadow-card">
-        <p className="text-[11px] text-text-hint uppercase tracking-wider mb-3">{t('obligations.monthSummary')}</p>
-        <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 min-[400px]:gap-3">
-          <div>
-            <p className="text-[11px] text-text-hint">{t('obligations.monthTotal')}</p>
-            <p className="font-bold text-[16px] text-text-primary dark:text-white tabular-nums mt-0.5">
-              {formatMoney(summary.month_total)}
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] text-text-hint">{t('obligations.monthPaid')}</p>
-            <p className="font-bold text-[16px] text-success tabular-nums mt-0.5">
-              {formatMoney(summary.month_paid)}
-            </p>
-          </div>
-          <div className="min-[400px]:text-right">
-            <p className="text-[11px] text-text-hint">{t('obligations.monthRemaining')}</p>
-            <p className={`font-bold text-[16px] tabular-nums mt-0.5 ${summary.month_remaining > 0 ? 'text-error' : 'text-success'}`}>
-              {formatMoney(summary.month_remaining)}
-            </p>
-          </div>
+      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+        <p className="text-[10px] text-text-hint uppercase tracking-wider mb-1">{t('obligations.monthSummary')}</p>
+        <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums">
+          {formatMoney(summary.month_total)}
+        </p>
+        <div className="flex items-center gap-5 mt-2">
+          <p className="text-[16px] text-success tabular-nums">
+            {formatMoney(summary.month_paid)}
+          </p>
+          <p className={`text-[16px] tabular-nums ${summary.month_remaining > 0 ? 'text-error' : 'text-success'}`}>
+            {formatMoney(summary.month_remaining)}
+          </p>
         </div>
       </section>
 

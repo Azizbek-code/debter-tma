@@ -466,5 +466,6 @@
   "hints.scan": "Chekni suratga oling yoki yuklang — qarz avtomatik tanib, qo'shib beriladi.",
   "hints.obligations": "Oylik majburiyatlaringiz (ijara, internet, kredit) shu yerda. Qo'shib qo'ysangiz, har oy eslatib boramiz.",
   "hints.reminders": "Eslatmalar: mijozga qachon eslatish kerak bo'lsa, shu yerda belgilang.",
-  "hints.reputation": "Mijozlarning to'lov ishonchliligi shu yerda ko'rsatilgan."
+  "hints.reputation": "Mijozlarning to'lov ishonchliligi shu yerda ko'rsatilgan.",
+  "header.close": "Yopish"
 }

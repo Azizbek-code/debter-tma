@@ -63,26 +63,28 @@ function InsightsPage() {
       <FirstVisitHint pageKey="insights" text={t('hints.insights')} />
 
       {/* Tab Switcher */}
-      <div className="flex gap-1 bg-surface-card dark:bg-dark-card rounded-xl p-1">
+      <div className="flex border-b border-border/50 dark:border-dark-border/50">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`flex-1 min-h-[44px] py-2.5 rounded-lg text-[14px] font-medium transition-all ${
-            activeTab === 'overview'
-              ? 'bg-white dark:bg-dark-input text-text-primary dark:text-white shadow-sm'
-              : 'text-text-hint'
+          className={`relative flex-1 py-3 text-[14px] font-medium transition-all ${
+            activeTab === 'overview' ? 'text-primary' : 'text-text-hint'
           }`}
         >
           {t('insights.overviewTab')}
+          {activeTab === 'overview' && (
+            <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary rounded-full" />
+          )}
         </button>
         <button
           onClick={() => setActiveTab('risk')}
-          className={`flex-1 min-h-[44px] py-2.5 rounded-lg text-[14px] font-medium transition-all ${
-            activeTab === 'risk'
-              ? 'bg-white dark:bg-dark-input text-text-primary dark:text-white shadow-sm'
-              : 'text-text-hint'
+          className={`relative flex-1 py-3 text-[14px] font-medium transition-all ${
+            activeTab === 'risk' ? 'text-primary' : 'text-text-hint'
           }`}
         >
           {t('insights.riskTab')}
+          {activeTab === 'risk' && (
+            <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary rounded-full" />
+          )}
         </button>
       </div>
 
@@ -100,13 +102,13 @@ function InsightsPage() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-                <span className="material-symbols-outlined text-primary text-xl">trending_up</span>
+                <span className="material-symbols-outlined text-primary text-xl">monitoring</span>
               </div>
               <p className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.totalDebt')}</p>
-              <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums mt-1">
+              <p className="font-bold text-[24px] text-text-primary dark:text-white tabular-nums mt-1">
                 {riskData ? formatMoney(riskData.total_outstanding) : '0'}
               </p>
-              <p className="text-[11px] text-text-hint mt-0.5">{t('insights.uzsBalance')}</p>
+              <p className="text-[10px] text-text-hint mt-0.5">{t('insights.uzsBalance')}</p>
             </div>
 
             <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border border-border/30 dark:border-dark-border/30">
@@ -114,10 +116,10 @@ function InsightsPage() {
                 <span className="material-symbols-outlined text-error text-xl">warning</span>
               </div>
               <p className="text-[11px] text-text-hint uppercase tracking-wider font-medium">{t('insights.risky')}</p>
-              <p className="font-bold text-[20px] text-error tabular-nums mt-1">
+              <p className="font-bold text-[24px] text-error tabular-nums mt-1">
                 {riskData ? riskData.summary.critical + riskData.summary.high : 0}
               </p>
-              <p className="text-[11px] text-text-hint mt-0.5">{t('insights.riskyCustomers')}</p>
+              <p className="text-[12px] text-text-hint mt-0.5">{t('insights.riskyCustomers')}</p>
             </div>
           </div>
 

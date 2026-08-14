@@ -449,7 +449,7 @@ function AddTransactionPage() {
                   placeholder={t('addTransaction.searchCustomer')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-11 pl-10 pr-4 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[14px] outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-11 pl-10 pr-4 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[14px] outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <div className="max-h-40 overflow-y-auto space-y-0.5">
@@ -485,7 +485,7 @@ function AddTransactionPage() {
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))}
               className={`w-full h-14 px-4 pr-16 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[28px] font-bold tabular-nums outline-none focus:ring-2 ${
-                showAmountError ? 'ring-2 ring-error/40' : 'focus:ring-primary/20'
+                showAmountError ? 'ring-2 ring-error/40' : 'focus:ring-primary/40'
               }`}
               required
             />
@@ -568,7 +568,7 @@ function AddTransactionPage() {
             placeholder={t('addTransaction.descriptionPlaceholder')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full h-12 px-4 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[15px] outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full h-12 px-4 bg-surface-card dark:bg-dark-input rounded-xl text-text-primary dark:text-white text-[15px] outline-none focus:ring-2 focus:ring-primary/40"
           />
         </div>
 

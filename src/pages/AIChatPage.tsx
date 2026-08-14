@@ -70,13 +70,13 @@ function AIChatPage() {
       {messages.length === 0 && (
         <div className="px-5 pt-5 pb-2 space-y-3">
           <FirstVisitHint pageKey="ai" text={t('hints.ai')} />
-          <div className="bg-gradient-to-br from-primary/15 to-primary/5 dark:from-primary/20 dark:to-primary/5 border border-primary/20 rounded-2xl p-5 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shrink-0 shadow-button">
-              <span className="material-symbols-outlined text-white text-2xl fill-1">smart_toy</span>
+          <div className="bg-white dark:bg-dark-card rounded-2xl p-5 flex items-center gap-4 shadow-card">
+            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-white text-xl fill-1">smart_toy</span>
             </div>
             <div>
-              <h3 className="font-bold text-[17px] text-text-primary dark:text-white">{t('aiChat.title')}</h3>
-              <p className="text-[13px] text-text-hint mt-1 leading-relaxed">{t('aiChat.subtitle')}</p>
+              <h3 className="font-bold text-[16px] text-text-primary dark:text-white">{t('aiChat.title')}</h3>
+              <p className="text-[12px] text-text-hint mt-0.5">{t('aiChat.subtitle')}</p>
             </div>
           </div>
         </div>
@@ -163,13 +163,13 @@ function AIChatPage() {
       {/* Quick Prompts */}
       {messages.length === 0 && (
         <div className="px-5 pb-2">
-          <p className="text-[12px] text-text-hint font-medium uppercase tracking-wider mb-2">{t('aiChat.quickPromptsLabel')}</p>
+          <p className="text-[10px] text-text-hint font-medium uppercase tracking-wider mb-2">{t('aiChat.quickPromptsLabel')}</p>
           <div className="grid grid-cols-2 gap-2">
             {quickPrompts.map((prompt, idx) => (
               <button
                 key={idx}
                 onClick={() => { setInput(prompt); }}
-                className="px-3 py-3 bg-white dark:bg-dark-card rounded-xl text-[13px] font-medium text-text-primary dark:text-white text-left shadow-card border border-border/20 dark:border-dark-border/20 active:scale-[0.97] transition-transform leading-snug"
+                className="px-3 py-3 bg-white dark:bg-dark-card rounded-2xl text-[12px] font-medium text-text-primary dark:text-white text-left shadow-card border border-border/30 dark:border-dark-border/30 active:scale-[0.97] transition-transform leading-snug"
               >
                 {prompt}
               </button>
@@ -186,13 +186,13 @@ function AIChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t('aiChat.inputPlaceholder')}
-            className="flex-1 h-11 px-4 rounded-xl bg-surface-card dark:bg-dark-card text-[14px] text-text-primary dark:text-white placeholder:text-text-hint outline-none focus:ring-2 focus:ring-primary/20"
+            className="flex-1 h-12 px-5 rounded-4xl bg-surface-muted dark:bg-dark-input text-[14px] text-text-primary dark:text-white placeholder:text-text-hint outline-none focus:ring-2 focus:ring-primary/20"
           />
           <button
             type="submit"
             aria-label={t('aiChat.send')}
             disabled={loading || !input.trim()}
-            className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-30 active:scale-[0.97] transition-transform"
+            className="w-12 h-12 rounded-full bg-surface-muted dark:bg-dark-input text-text-secondary dark:text-white flex items-center justify-center disabled:opacity-30 active:scale-[0.97] transition-transform"
           >
             <span className="material-symbols-outlined fill-1 text-xl">send</span>
           </button>

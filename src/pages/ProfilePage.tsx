@@ -79,19 +79,19 @@ function ProfilePage() {
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
       {/* Profile Header */}
-      <section className="bg-white dark:bg-dark-card rounded-3xl p-6 shadow-card">
+      <section className="bg-white dark:bg-dark-card rounded-2xl p-6 shadow-card">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center shrink-0">
-            <span className="text-2xl font-bold text-white">
+          <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center shrink-0">
+            <span className="text-3xl font-bold text-white">
               {displayName.charAt(0).toUpperCase()}
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="font-bold text-xl text-text-primary dark:text-white truncate">{displayName}</h1>
-            {profile?.business_name && (
-              <p className="text-[14px] text-primary font-medium mt-0.5 truncate">{profile.business_name}</p>
-            )}
-            <p className="text-[12px] text-text-hint mt-0.5">
+            <h1 className="font-bold text-[20px] text-text-primary dark:text-white truncate">{displayName}</h1>
+            <p className="text-[14px] text-text-hint mt-0.5 truncate">
+              {profile?.business_name || 'app-store'}
+            </p>
+            <p className="text-[14px] text-text-hint mt-0.5 truncate">
               {profile?.role === 'shop_owner' ? t('profile.roleShopOwner') : t('profile.roleUser')}
             </p>
           </div>
@@ -99,7 +99,7 @@ function ProfilePage() {
             onClick={() => setEditing(!editing)}
             aria-label={t('profile.edit')}
             aria-expanded={editing}
-            className="w-11 h-11 rounded-full bg-surface-card dark:bg-dark-input flex items-center justify-center active:scale-[0.97] transition-transform"
+            className="w-11 h-11 rounded-full bg-surface-muted dark:bg-dark-input flex items-center justify-center active:scale-[0.97] transition-transform"
           >
             <span className="material-symbols-outlined text-primary text-xl">
               {editing ? 'close' : 'edit'}
@@ -119,7 +119,7 @@ function ProfilePage() {
               <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.totalPaid')}</p>
             </div>
             <div className="text-center">
-              <p className="font-bold text-[18px] text-primary tabular-nums">{stats.customer_count}</p>
+              <p className="font-bold text-[18px] text-text-primary dark:text-white tabular-nums">{stats.customer_count}</p>
               <p className="text-[10px] text-text-hint uppercase mt-0.5">{t('profile.customers')}</p>
             </div>
           </div>

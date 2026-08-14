@@ -259,23 +259,23 @@ function CustomerDetailPage() {
       </button>
 
       {/* Customer Header Card */}
-      <section className="bg-white dark:bg-dark-card rounded-3xl p-6 mb-5 shadow-card">
+      <section className="bg-white dark:bg-dark-card rounded-2xl p-6 mb-5 shadow-card">
         {!editing ? (
           <>
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-xl font-semibold text-white">
+              <div className="w-[60px] h-[60px] rounded-full bg-primary flex items-center justify-center shrink-0">
+                <span className="text-2xl font-bold text-white">
                   {customer.name.charAt(0).toUpperCase()}
                 </span>
               </div>
-              <div className="flex-1">
-                <h1 className="font-bold text-xl text-text-primary dark:text-white">{customer.name}</h1>
+              <div className="flex-1 min-w-0">
+                <h1 className="font-bold text-[22px] text-text-primary dark:text-white truncate">{customer.name}</h1>
                 {customer.phone ? (
                   <p className="text-[14px] text-text-hint mt-0.5">{formatPhoneDisplay(customer.phone)}</p>
                 ) : !addingPhone ? (
                   <button
                     onClick={() => setAddingPhone(true)}
-                    className="text-[13px] text-primary mt-0.5 flex items-center gap-1"
+                    className="text-[14px] text-primary mt-0.5 flex items-center gap-1"
                   >
                     <span className="material-symbols-outlined text-sm">add</span>
                     Raqam qo'shish
@@ -287,7 +287,7 @@ function CustomerDetailPage() {
               </div>
               <button
                 onClick={startEdit}
-                className="w-10 h-10 rounded-full bg-surface-card dark:bg-dark-input flex items-center justify-center active:scale-[0.95] transition-transform shrink-0"
+                className="w-10 h-10 rounded-full bg-surface-muted dark:bg-dark-input flex items-center justify-center active:scale-[0.95] transition-transform shrink-0"
                 aria-label="Mijozni tahrirlash"
               >
                 <span className="material-symbols-outlined text-primary text-xl">edit</span>
@@ -397,14 +397,14 @@ function CustomerDetailPage() {
         {/* Debt Summary */}
         <div className="grid grid-cols-2 gap-4 mt-5 pt-5 border-t border-border/50 dark:border-dark-border/50">
           <div>
-            <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('customerDetail.totalDebt')}</p>
-            <p className="font-bold text-[22px] text-error tabular-nums mt-0.5">
+            <p className="text-[12px] text-text-hint uppercase tracking-wider">{t('customerDetail.totalDebt')}</p>
+            <p className="font-bold text-[28px] text-error tabular-nums mt-0.5">
               {formatMoney(customer.total_debt)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('customerDetail.paid')}</p>
-            <p className="font-bold text-[22px] text-success tabular-nums mt-0.5">
+            <p className="text-[12px] text-text-hint uppercase tracking-wider">{t('customerDetail.paid')}</p>
+            <p className="font-bold text-[28px] text-success tabular-nums mt-0.5">
               {formatMoney(customer.total_paid)}
             </p>
           </div>
@@ -417,20 +417,20 @@ function CustomerDetailPage() {
           onClick={() => navigate(`/add?customer=${id}&type=debt`)}
           className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
         >
-          <div className="w-10 h-10 rounded-full bg-error-bg flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-[#ffebee] flex items-center justify-center">
             <span className="material-symbols-outlined text-error text-lg">add</span>
           </div>
-          <span className="text-[10px] font-medium text-text-secondary">{t('customerDetail.addDebt')}</span>
+          <span className="text-[12px] font-medium text-text-secondary">{t('customerDetail.addDebt')}</span>
         </button>
 
         <button
           onClick={() => navigate(`/add?customer=${id}&type=payment`)}
           className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card"
         >
-          <div className="w-10 h-10 rounded-full bg-success-bg flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-[#e8f5e9] flex items-center justify-center">
             <span className="material-symbols-outlined text-success text-lg">payments</span>
           </div>
-          <span className="text-[10px] font-medium text-text-secondary">{t('customerDetail.payment')}</span>
+          <span className="text-[12px] font-medium text-text-secondary">{t('customerDetail.payment')}</span>
         </button>
 
         <button
@@ -438,16 +438,16 @@ function CustomerDetailPage() {
           disabled={notifying}
           className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
         >
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${notifySuccess ? 'bg-success-bg' : 'bg-primary/10'}`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${notifySuccess ? 'bg-[#e8f5e9]' : 'bg-surface-muted dark:bg-dark-input'}`}>
             {notifying ? (
               <span className="material-symbols-outlined text-primary text-lg animate-spin">sync</span>
             ) : notifySuccess ? (
               <span className="material-symbols-outlined text-success text-lg">check</span>
             ) : (
-              <span className="material-symbols-outlined text-primary text-lg">notifications</span>
+              <span className="material-symbols-outlined text-text-secondary text-lg">schedule</span>
             )}
           </div>
-          <span className="text-[10px] font-medium text-text-secondary">
+          <span className="text-[12px] font-medium text-text-secondary">
             {notifySuccess ? t('customerDetail.reminderSent') : t('customerDetail.reminder')}
           </span>
         </button>
@@ -457,7 +457,7 @@ function CustomerDetailPage() {
           disabled={sendingLink}
           className="flex flex-col items-center gap-2 p-3 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.97] transition-transform shadow-card disabled:opacity-50"
         >
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${(linkSent || linkCopied) ? 'bg-success-bg' : 'bg-violet-50 dark:bg-violet-900/20'}`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${(linkSent || linkCopied) ? 'bg-[#e8f5e9]' : 'bg-violet-50 dark:bg-violet-900/20'}`}>
             {sendingLink ? (
               <span className="material-symbols-outlined text-violet-500 text-lg animate-spin">sync</span>
             ) : (linkSent || linkCopied) ? (
@@ -466,7 +466,7 @@ function CustomerDetailPage() {
               <span className="material-symbols-outlined text-violet-500 text-lg">link</span>
             )}
           </div>
-          <span className="text-[10px] font-medium text-text-secondary">
+          <span className="text-[12px] font-medium text-text-secondary">
             {linkSent ? 'Yuborildi!' : linkCopied ? 'Nusxalandi!' : 'Qarz link'}
           </span>
         </button>

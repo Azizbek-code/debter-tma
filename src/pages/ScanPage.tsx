@@ -150,13 +150,13 @@ function ScanPage() {
 
       {/* Mode Toggle */}
       <div className="relative z-10 flex justify-center px-6 py-2">
-        <div className="flex gap-1 bg-white/10 backdrop-blur-xl rounded-xl p-1" role="tablist" aria-label="Scan mode">
+        <div className="flex gap-1.5" role="tablist" aria-label="Scan mode">
           <button
             role="tab"
             aria-selected={mode === 'receipt'}
             onClick={() => setMode('receipt')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all min-h-[44px] ${
-              mode === 'receipt' ? 'bg-white text-black' : 'text-white/70'
+            className={`px-5 py-2.5 rounded-3xl text-[13px] font-medium transition-all min-h-[44px] ${
+              mode === 'receipt' ? 'bg-white text-black shadow-lg' : 'bg-transparent text-white/70'
             }`}
           >
             {t('scan.receiptTab')}
@@ -165,8 +165,8 @@ function ScanPage() {
             role="tab"
             aria-selected={mode === 'ledger'}
             onClick={() => setMode('ledger')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all min-h-[44px] ${
-              mode === 'ledger' ? 'bg-white text-black' : 'text-white/70'
+            className={`px-5 py-2.5 rounded-3xl text-[13px] font-medium transition-all min-h-[44px] ${
+              mode === 'ledger' ? 'bg-white text-black shadow-lg' : 'bg-transparent text-white/70'
             }`}
           >
             {t('scan.ledgerTab')}

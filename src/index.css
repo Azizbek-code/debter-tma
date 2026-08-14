@@ -6,36 +6,36 @@
    Values are RGB triplets so Tailwind can compose alpha modifiers
    (e.g. bg-primary/10) via rgb(var(--color-x) / <alpha-value>). */
 :root {
-  --color-primary: 22 40 57;           /* #162839 */
-  --color-accent: 22 40 57;
-  --color-surface-bg: 251 249 250;     /* #FBF9FA */
-  --color-surface-card: 245 243 244;   /* #F5F3F4 */
-  --color-surface-input: 239 237 239;  /* #EFEDEF */
-  --color-surface-muted: 232 230 231;  /* #E8E6E7 */
-  --color-border: 196 198 205;         /* #C4C6CD */
-  --color-text-primary: 22 40 57;      /* #162839 */
-  --color-text-secondary: 67 71 76;    /* #43474C */
-  --color-text-hint: 116 119 125;      /* #74777D */
+  --color-primary: 26 26 46;           /* #1A1A2E */
+  --color-accent: 26 26 46;
+  --color-surface-bg: 255 255 255;     /* #FFFFFF */
+  --color-surface-card: 255 255 255;   /* #FFFFFF */
+  --color-surface-input: 245 246 250;  /* #F5F6FA */
+  --color-surface-muted: 245 246 250;  /* #F5F6FA */
+  --color-border: 223 230 233;         /* #DFE6E9 */
+  --color-text-primary: 26 26 46;      /* #1A1A2E */
+  --color-text-secondary: 99 110 114;  /* #636E72 */
+  --color-text-hint: 99 110 114;       /* #636E72 */
   --color-text-disabled: 142 142 147;  /* #8E8E93 */
   --color-error: 231 76 60;            /* #E74C3C */
   --color-error-dark: 192 57 43;       /* #C0392B */
   --color-error-light: 255 107 107;    /* #FF6B6B */
-  --color-success: 39 174 96;          /* #27AE60 */
+  --color-success: 0 184 148;          /* #00B894 */
   --color-success-light: 46 204 113;   /* #2ECC71 */
-  --color-success-text: 0 109 55;      /* #006D37 */
+  --color-success-text: 0 129 103;     /* #008167 */
   --color-warning: 243 156 18;         /* #F39C12 */
   --color-warning-light: 245 176 65;   /* #F5B041 */
   --color-warning-dark: 185 119 14;    /* #B9770E */
 }
 
 .dark {
-  --color-primary: 94 129 172;         /* #5E81AC */
-  --color-accent: 94 129 172;
-  --color-surface-bg: 15 20 25;        /* #0F1419 */
-  --color-surface-card: 30 41 59;      /* #1E293B */
-  --color-surface-input: 37 48 65;     /* #253041 */
-  --color-surface-muted: 42 54 72;     /* #2A3648 */
-  --color-border: 51 65 85;            /* #334155 */
+  --color-primary: 111 135 179;        /* #6F87B3 */
+  --color-accent: 111 135 179;
+  --color-surface-bg: 26 26 46;        /* #1A1A2E */
+  --color-surface-card: 35 35 63;      /* #23233F */
+  --color-surface-input: 45 45 77;     /* #2D2D4D */
+  --color-surface-muted: 45 45 77;     /* #2D2D4D */
+  --color-border: 58 58 94;            /* #3A3A5E */
   --color-text-primary: 245 245 247;   /* #F5F5F7 */
   --color-text-secondary: 179 189 203; /* #B3BDCB */
   --color-text-hint: 138 148 165;      /* #8A94A5 */
@@ -43,7 +43,7 @@
   --color-error: 240 113 107;          /* #F0716B */
   --color-error-dark: 255 138 128;     /* #FF8A80 */
   --color-error-light: 255 138 128;
-  --color-success: 61 220 132;         /* #3DDC84 */
+  --color-success: 0 200 160;          /* #00C8A0 */
   --color-success-light: 92 230 160;   /* #5CE6A0 */
   --color-success-text: 76 229 143;    /* #4CE58F */
   --color-warning: 245 176 65;         /* #F5B041 */
@@ -143,7 +143,7 @@
 }
 
 .dark .skeleton {
-  background: linear-gradient(90deg, #1E293B 25%, #334155 50%, #1E293B 75%);
+  background: linear-gradient(90deg, #23233F 25%, #3A3A5E 50%, #23233F 75%);
   background-size: 200% 100%;
 }
 

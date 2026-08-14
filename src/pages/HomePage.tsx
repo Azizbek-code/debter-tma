@@ -21,6 +21,9 @@ function HomePage() {
   const [pendingCount, setPendingCount] = useState(0);
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [pullDistance, setPullDistance] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const touchStartRef = useRef<number | null>(null);
 
   // Voice recording state
   const [voiceStep, setVoiceStep] = useState<VoiceStep>('idle');
@@ -78,6 +81,36 @@ function HomePage() {
       setRecentActivity(list);
     } catch {
       setRecentActivity([]);
+    }
+  }
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    setPullDistance(0);
+    await Promise.all([loadDashboard(), loadRecentActivity(), checkPending()]);
+    setRefreshing(false);
+  }
+
+  function onTouchStart(e: React.TouchEvent) {
+    if (refreshing || window.scrollY > 0) return;
+    touchStartRef.current = e.touches[0].clientY;
+  }
+
+  function onTouchMove(e: React.TouchEvent) {
+    if (touchStartRef.current === null || refreshing || window.scrollY > 0) return;
+    const delta = e.touches[0].clientY - touchStartRef.current;
+    if (delta > 0) {
+      setPullDistance(Math.min(80, delta * 0.5));
+    }
+  }
+
+  function onTouchEnd() {
+    touchStartRef.current = null;
+    if (pullDistance >= 55) {
+      hapticImpact('light');
+      handleRefresh();
+    } else {
+      setPullDistance(0);
     }
   }
 
@@ -329,7 +362,28 @@ function HomePage() {
   if (loading) return <PageSkeleton />;
 
   return (
-    <div className="px-5 pt-6 pb-28 space-y-5">
+    <div
+      className="px-5 pt-6 pb-28 space-y-5"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Pull-to-refresh indicator */}
+      {(pullDistance > 0 || refreshing) && (
+        <div
+          className="flex items-center justify-center gap-2 overflow-hidden transition-[height]"
+          style={{ height: refreshing ? 44 : pullDistance }}
+          aria-hidden="true"
+        >
+          <span
+            className={`material-symbols-outlined text-primary ${refreshing ? 'animate-spin' : ''}`}
+            style={{ transform: refreshing ? undefined : `rotate(${pullDistance * 4.5}deg)` }}
+          >
+            refresh
+          </span>
+        </div>
+      )}
+
       {/* First-visit hint */}
       <FirstVisitHint pageKey="home" text={t('hints.home')} />
 
@@ -351,28 +405,28 @@ function HomePage() {
       {/* Greeting */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[17px] font-semibold text-text-primary dark:text-white">{t('home.greeting', { name: getUserName() })}</p>
-          <p className="text-[13px] text-text-hint mt-0.5">{t('home.debtStatus')}</p>
+          <p className="text-[22px] font-bold text-text-primary dark:text-white">{t('home.greeting', { name: getUserName() })}</p>
+          <p className="text-[14px] text-text-hint mt-0.5">{t('home.debtStatus')}</p>
         </div>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <span className="material-symbols-outlined text-primary text-xl fill-1">person</span>
+        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+          <span className="material-symbols-outlined text-white text-xl fill-1">person</span>
         </div>
       </div>
 
       {/* Balance Cards */}
-      <section className="grid grid-cols-1 gap-3">
-        <div className="bg-surface-card dark:bg-dark-card rounded-3xl p-5 border border-error/25 dark:border-error/20 shadow-card">
-          <p className="text-[13px] text-text-secondary dark:text-white/70 font-medium">{t('home.owedToYou')}</p>
+      <section className="grid grid-cols-2 gap-3">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-error/30 dark:border-error/20 shadow-card">
+          <p className="text-[12px] text-text-hint font-medium">{t('home.owedToYou')}</p>
           <p className="font-bold text-[28px] text-error leading-tight tabular-nums tracking-tight mt-1 animate-count-up">
             {dashboard ? formatMoney(dashboard.outstanding_debt ?? dashboard.total_debt - dashboard.total_paid) : '0'}
-            <span className="text-[13px] text-text-hint font-normal ml-1.5">so'm</span>
+            <span className="text-[14px] text-text-hint font-normal ml-1">so'm</span>
           </p>
         </div>
-        <div className="bg-surface-card dark:bg-dark-card rounded-3xl p-4 border border-border/50 dark:border-dark-border/50">
-          <p className="text-[13px] text-text-secondary dark:text-white/70 font-medium">{t('home.totalPaid')}</p>
-          <p className="font-bold text-[20px] text-success tabular-nums tracking-tight mt-1 animate-count-up">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-success/30 dark:border-success/20 shadow-card">
+          <p className="text-[12px] text-text-hint font-medium">{t('home.totalPaid')}</p>
+          <p className="font-bold text-[28px] text-success leading-tight tabular-nums tracking-tight mt-1 animate-count-up">
             {dashboard ? formatMoney(dashboard.total_paid) : '0'}
-            <span className="text-[12px] text-text-hint font-normal ml-1.5">so'm</span>
+            <span className="text-[14px] text-text-hint font-normal ml-1">so'm</span>
           </p>
         </div>
       </section>
@@ -387,28 +441,28 @@ function HomePage() {
             if (e.key === 'Enter') navigate('/customers');
           }}
           placeholder={t('home.searchPlaceholder')}
-          className="w-full h-12 pl-11 pr-12 rounded-2xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white placeholder:text-text-hint outline-none border border-transparent focus:border-primary/40"
+          className="w-full h-12 pl-11 pr-12 rounded-2xl bg-surface-muted dark:bg-dark-input text-[14px] text-text-primary dark:text-white placeholder:text-text-hint outline-none border border-transparent focus:border-primary/40"
         />
         <button
           onClick={() => navigate('/customers')}
           aria-label={t('home.searchGoToCustomers')}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center active:scale-[0.95] transition-transform"
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-primary flex items-center justify-center active:scale-[0.95] transition-transform"
         >
-          <span className="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+          <span className="material-symbols-outlined text-[18px] text-white">arrow_forward</span>
         </button>
       </section>
 
       {/* Today's returns + Overdue */}
       <section className="grid grid-cols-2 gap-3">
         <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.paidToday')}</p>
-          <p className="font-bold text-[20px] text-success tabular-nums mt-1">
+          <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('home.paidToday')}</p>
+          <p className="font-bold text-[24px] text-text-primary dark:text-white tabular-nums mt-1">
             {dashboard?.today_paid ? formatMoney(dashboard.today_paid) : '0'}
           </p>
         </div>
         <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 shadow-card">
-          <p className="text-[11px] text-text-hint uppercase tracking-wider">{t('home.overdue')}</p>
-          <p className={`font-bold text-[20px] tabular-nums mt-1 ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
+          <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('home.overdue')}</p>
+          <p className={`font-bold text-[24px] tabular-nums mt-1 ${(dashboard?.overdue_debt ?? 0) > 0 ? 'text-error' : 'text-text-primary dark:text-white'}`}>
             {dashboard?.overdue_debt ? formatMoney(dashboard.overdue_debt) : '0'}
           </p>
         </div>

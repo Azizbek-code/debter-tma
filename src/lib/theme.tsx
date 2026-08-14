@@ -43,7 +43,7 @@ function applyTheme(mode: ThemeMode): 'light' | 'dark' {
     document.documentElement.classList.toggle('dark', resolved === 'dark');
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) {
-      themeColor.setAttribute('content', resolved === 'dark' ? '#0F1419' : '#FFFFFF');
+      themeColor.setAttribute('content', resolved === 'dark' ? '#1A1A2E' : '#FFFFFF');
     }
   }
   return resolved;

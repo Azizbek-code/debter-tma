@@ -75,7 +75,7 @@ function CustomersPage() {
           placeholder={t('customers.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full h-12 pl-12 pr-4 rounded-2xl bg-surface-card dark:bg-dark-card text-text-primary dark:text-white placeholder:text-text-hint text-[15px] outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+          className="w-full h-12 pl-12 pr-4 rounded-2xl bg-surface-muted dark:bg-dark-input text-text-primary dark:text-white placeholder:text-text-hint text-[15px] outline-none focus:ring-2 focus:ring-primary/20 transition-all"
         />
       </div>
 
@@ -83,29 +83,29 @@ function CustomersPage() {
         <ErrorBanner message={t('addTransaction.usingCachedData')} className="mb-4" />
       )}
 
-      {/* Stats Chips */}
-      <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
-        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card border border-border/20 dark:border-dark-border/20">
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl px-3 py-3 shadow-card border border-border/20 dark:border-dark-border/20">
           <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('customers.total')}</p>
-          <p className="font-bold text-[16px] text-primary tabular-nums mt-0.5">{customers.length}</p>
+          <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums mt-0.5">{customers.length}</p>
         </div>
-        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card border border-border/20 dark:border-dark-border/20">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl px-3 py-3 shadow-card border border-border/20 dark:border-dark-border/20">
           <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('customers.active')}</p>
-          <p className="font-bold text-[16px] text-error tabular-nums mt-0.5">{activeCount}</p>
+          <p className="font-bold text-[20px] text-error tabular-nums mt-0.5">{activeCount}</p>
         </div>
-        <div className="flex-shrink-0 px-4 py-2.5 bg-white dark:bg-dark-card rounded-2xl shadow-card border border-border/20 dark:border-dark-border/20">
+        <div className="bg-surface-card dark:bg-dark-card rounded-2xl px-3 py-3 shadow-card border border-border/20 dark:border-dark-border/20">
           <p className="text-[10px] text-text-hint uppercase tracking-wider font-medium">{t('customers.totalDebt')}</p>
-          <p className="font-bold text-[16px] text-text-primary dark:text-white tabular-nums mt-0.5">{formatMoney(totalDebt)}</p>
+          <p className="font-bold text-[14px] text-text-primary dark:text-white tabular-nums mt-0.5 truncate">{formatMoney(totalDebt)}</p>
         </div>
       </div>
 
       {/* Add Customer Button */}
       <button
         onClick={() => navigate('/add-customer')}
-        className="w-full flex items-center justify-center gap-2 py-3.5 mb-5 border border-dashed border-primary/30 rounded-2xl text-primary font-medium text-[14px] bg-primary/10 dark:bg-primary/15 active:scale-[0.98] transition-transform"
+        className="w-full flex items-center justify-center gap-2 py-3.5 mb-5 border border-dashed border-primary/40 rounded-2xl text-primary font-medium text-[14px] bg-surface-muted dark:bg-primary/15 active:scale-[0.98] transition-transform"
       >
         <span className="material-symbols-outlined text-lg">person_add</span>
-        {t('customers.addNew')}
+        + {t('customers.addNew')}
       </button>
 
       {/* Customer List */}
@@ -125,26 +125,26 @@ function CustomersPage() {
               <button
                 key={customer.id}
                 onClick={() => handleCustomerClick(customer)}
-                className="w-full flex items-center justify-between p-4 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.98] transition-transform shadow-card"
+                className="w-full flex items-center justify-between p-3.5 bg-white dark:bg-dark-card rounded-2xl active:scale-[0.98] transition-transform shadow-card"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <Avatar name={customer.name} size="md" />
-                  <div className="text-left">
-                    <p className="font-medium text-[15px] text-text-primary dark:text-white">{customer.name}</p>
+                  <div className="text-left min-w-0">
+                    <p className="font-bold text-[16px] text-text-primary dark:text-white truncate">{customer.name}</p>
                     {customer.phone && (
-                      <p className="text-[13px] text-text-hint mt-0.5">{formatPhoneDisplay(customer.phone)}</p>
+                      <p className="text-[12px] text-text-hint mt-0.5">{formatPhoneDisplay(customer.phone)}</p>
                     )}
                   </div>
                 </div>
-                <div className="text-right flex items-center gap-2">
+                <div className="text-right flex items-center gap-2 shrink-0">
                   <div>
-                    <p className={`font-bold text-[15px] tabular-nums ${customer.total_debt > 0 ? 'text-error' : 'text-success'}`}>
+                    <p className={`font-bold text-[16px] tabular-nums ${customer.total_debt > 0 ? 'text-error' : 'text-success'}`}>
                       {formatMoney(customer.total_debt)}
                     </p>
-                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                    <span className={`inline-block mt-0.5 text-[10px] font-medium px-2 py-0.5 rounded-full ${
                       customer.total_debt > 0
-                        ? 'bg-error-bg text-error-dark'
-                        : 'bg-success-bg text-success-text'
+                        ? 'bg-error/10 text-error'
+                        : 'bg-success/10 text-success-text'
                     }`}>
                       {customer.total_debt > 0 ? t('customers.debt') : t('customers.settled')}
                     </span>

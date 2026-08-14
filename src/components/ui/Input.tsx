@@ -1,7 +1,7 @@
 import { forwardRef, InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from 'react';
 
 const inputBase =
-  'w-full bg-surface-card dark:bg-dark-input text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all';
+  'w-full bg-surface-card dark:bg-dark-input text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/40 transition-all';
 
 interface FieldShellProps {
   label?: string;
