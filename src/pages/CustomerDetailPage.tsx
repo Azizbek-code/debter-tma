@@ -6,6 +6,7 @@ import { hapticNotification } from '../lib/telegram';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
 import { useDigitalReceipt } from '../lib/useDigitalReceipt';
 import { buildShareLinks, formatMoney, openReceiptShare } from '../lib/receipt';
+import { currencySuffix } from '../lib/currency';
 import { ReceiptItem } from '../components/ReceiptTemplate';
 import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
 
@@ -95,7 +96,7 @@ function CustomerDetailPage() {
     const dueDate = lastDebt?.due_date;
 
     const items: ReceiptItem[] = [
-      { label: t('receipt.debtItem'), value: `${formatMoney(outstanding)} so'm` },
+      { label: t('receipt.debtItem'), value: `${formatMoney(outstanding)} ${currencySuffix()}` },
     ];
     if (lastDebt?.description) {
       items.push({ label: t('receipt.note'), value: lastDebt.description });
@@ -116,11 +117,11 @@ function CustomerDetailPage() {
         statusColor: '#E74C3C',
         botMessage: (profile) => {
           const shop = profile.business_name || profile.full_name || '';
-          return `${t('receipt.greeting', { name: customer.name })} ${formatMoney(outstanding)} so'm qarzingiz bor. ${shop}`;
+          return `${t('receipt.greeting', { name: customer.name })} ${formatMoney(outstanding)} ${currencySuffix()} qarzingiz bor. ${shop}`;
         },
         shareText: (profile) => {
           const shop = profile.business_name || profile.full_name || '';
-          return `${t('receipt.greeting', { name: customer.name })}\n${shop}\nQarz: ${formatMoney(outstanding)} so'm`;
+          return `${t('receipt.greeting', { name: customer.name })}\n${shop}\nQarz: ${formatMoney(outstanding)} ${currencySuffix()}`;
         },
       });
       if (ok) {

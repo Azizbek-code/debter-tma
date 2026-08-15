@@ -5,6 +5,7 @@ import { getUserName, hapticNotification } from '../lib/telegram';
 import { api, DashboardData } from '../lib/api';
 import { formatPhoneInput, formatPhoneDisplay } from '../lib/phone';
 import { formatMoney as formatMoneyLocale, formatDate as formatDateLocale } from '../lib/format';
+import { setCurrency } from '../lib/currency';
 import { PageSkeleton, Button, Input, ErrorBanner, Badge, useToast } from '../components/ui';
 
 interface ProfileInfo {
@@ -15,6 +16,7 @@ interface ProfileInfo {
   business_name?: string;
   role: string;
   language: string;
+  currency?: string;
   telegram_id?: string;
   created_at: string;
 }
@@ -43,6 +45,7 @@ function ProfilePage() {
       ]);
       if (profileData) {
         setProfile(profileData);
+        setCurrency(profileData.currency || 'UZS');
         setEditForm({
           full_name: profileData.full_name || '',
           phone: formatPhoneDisplay(profileData.phone || ''),

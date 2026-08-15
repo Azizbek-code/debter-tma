@@ -23,6 +23,7 @@ import FeatureGate from './components/FeatureGate';
 import { SubscriptionProvider } from './lib/subscription';
 import { showBackButton, hideBackButton } from './lib/telegram';
 import { api } from './lib/api';
+import { setCurrency } from './lib/currency';
 
 const TAB_ROOTS = ['/', '/customers', '/scan', '/ai', '/settings'];
 
@@ -40,6 +41,10 @@ function App() {
       setCheckingUser(false);
       return;
     }
+    // Load the user's currency preference for amount formatting.
+    api.getProfile()
+      .then((p: any) => p?.currency && setCurrency(p.currency))
+      .catch(() => null);
     // Check if user is new (no customers yet)
     api.getDashboard()
       .then((data) => {

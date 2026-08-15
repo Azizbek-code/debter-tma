@@ -9,6 +9,7 @@ import { PageSkeleton, FirstVisitHint } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
 import { useSubscription } from '../lib/subscription';
 import { formatMoney, formatRelativeDay } from '../lib/format';
+import { currencySuffix } from '../lib/currency';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
 
@@ -419,14 +420,14 @@ function HomePage() {
           <p className="text-[12px] text-text-hint font-medium">{t('home.owedToYou')}</p>
           <p className="font-bold text-[20px] min-[400px]:text-[24px] min-[480px]:text-[28px] text-error leading-tight tabular-nums tracking-tight mt-1 break-words animate-count-up">
             {dashboard ? formatMoney(dashboard.outstanding_debt ?? dashboard.total_debt - dashboard.total_paid) : '0'}
-            <span className="text-[14px] text-text-hint font-normal ml-1">so'm</span>
+            <span className="text-[14px] text-text-hint font-normal ml-1">{currencySuffix()}</span>
           </p>
         </div>
         <div className="bg-surface-card dark:bg-dark-card rounded-2xl p-4 border border-success/30 dark:border-success/20 shadow-card min-w-0">
           <p className="text-[12px] text-text-hint font-medium">{t('home.totalPaid')}</p>
           <p className="font-bold text-[20px] min-[400px]:text-[24px] min-[480px]:text-[28px] text-success leading-tight tabular-nums tracking-tight mt-1 break-words animate-count-up">
             {dashboard ? formatMoney(dashboard.total_paid) : '0'}
-            <span className="text-[14px] text-text-hint font-normal ml-1">so'm</span>
+            <span className="text-[14px] text-text-hint font-normal ml-1">{currencySuffix()}</span>
           </p>
         </div>
       </section>
@@ -793,7 +794,7 @@ function HomePage() {
                     </div>
                     <p className={`text-[16px] font-bold tabular-nums ${isPayment ? 'text-success' : 'text-error'}`}>
                       {isPayment ? '+' : '−'} {formatMoney(item.amount)}
-                      <span className="text-[11px] font-medium text-text-hint ml-1">so'm</span>
+                      <span className="text-[11px] font-medium text-text-hint ml-1">{currencySuffix()}</span>
                     </p>
                   </div>
                 </div>

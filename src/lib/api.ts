@@ -429,7 +429,7 @@ export const api = {
   // ===== PROFILE & SETTINGS =====
   getProfile: () => request<any>('/settings/profile'),
 
-  updateProfile: (data: { full_name?: string; phone?: string; business_name?: string; language?: string }) =>
+  updateProfile: (data: { full_name?: string; phone?: string; business_name?: string; language?: string; currency?: string }) =>
     request<any>('/settings/preferences', {
       method: 'PUT',
       body: JSON.stringify(data),

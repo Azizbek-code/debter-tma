@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, PendingChatAction } from '../lib/api';
 import { formatMoney } from '../lib/format';
+import { currencySuffix } from '../lib/currency';
 import { FirstVisitHint } from '../components/ui';
 
 interface ChatMessage {
@@ -118,7 +119,7 @@ function AIChatPage() {
                       </p>
                       <p className="text-[15px] font-bold text-text-primary dark:text-white mt-1">{msg.action.customer_name}</p>
                       <p className="text-[22px] font-extrabold text-primary tabular-nums mt-1">
-                        {formatMoney(msg.action.amount)} <span className="text-[13px] font-semibold">so'm</span>
+                        {formatMoney(msg.action.amount)} <span className="text-[13px] font-semibold">{currencySuffix()}</span>
                       </p>
                     </div>
                   </div>

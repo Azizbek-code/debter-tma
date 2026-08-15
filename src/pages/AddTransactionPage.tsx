@@ -5,6 +5,7 @@ import { api, ApiError, Customer, Transaction } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
 import { formatMoney, formatDate } from '../lib/format';
+import { currencySuffix, getCurrency } from '../lib/currency';
 import { useDigitalReceipt } from '../lib/useDigitalReceipt';
 import { buildShareLinks, openReceiptShare } from '../lib/receipt';
 import { ReceiptItem } from '../components/ReceiptTemplate';
@@ -222,7 +223,7 @@ function AddTransactionPage() {
     const items: ReceiptItem[] = [
       {
         label: savedTx.description || (isDebt ? t('receipt.debtItem') : t('receipt.paymentItem')),
-        value: `${formatMoney(savedTx.amount)} so'm`,
+        value: `${formatMoney(savedTx.amount)} ${currencySuffix()}`,
       },
     ];
     receipt.reset();
@@ -237,14 +238,14 @@ function AddTransactionPage() {
         botMessage: (profile) => {
           const shop = profile.business_name || profile.full_name || '';
           return isDebt
-            ? `${t('receipt.greeting', { name: savedCustomer.name })} ${formatMoney(savedTx.amount)} so'm qarz yozildi. ${shop}`
-            : `${t('receipt.greeting', { name: savedCustomer.name })} ${formatMoney(savedTx.amount)} so'm to'lov qabul qilindi. Rahmat! ${shop}`;
+            ? `${t('receipt.greeting', { name: savedCustomer.name })} ${formatMoney(savedTx.amount)} ${currencySuffix()} qarz yozildi. ${shop}`
+            : `${t('receipt.greeting', { name: savedCustomer.name })} ${formatMoney(savedTx.amount)} ${currencySuffix()} to'lov qabul qilindi. Rahmat! ${shop}`;
         },
         shareText: (profile) => {
           const shop = profile.business_name || profile.full_name || '';
           return isDebt
-            ? `${t('receipt.greeting', { name: savedCustomer.name })}\n${shop}\nQarz: ${formatMoney(savedTx.amount)} so'm`
-            : `${t('receipt.greeting', { name: savedCustomer.name })}\n${shop}\nTo'lov: ${formatMoney(savedTx.amount)} so'm`;
+            ? `${t('receipt.greeting', { name: savedCustomer.name })}\n${shop}\nQarz: ${formatMoney(savedTx.amount)} ${currencySuffix()}`
+            : `${t('receipt.greeting', { name: savedCustomer.name })}\n${shop}\nTo'lov: ${formatMoney(savedTx.amount)} ${currencySuffix()}`;
         },
       });
       if (ok) hapticNotification('success');
@@ -279,7 +280,7 @@ function AddTransactionPage() {
             {t('addTransaction.savedTitle')}
           </h1>
           <p className="mt-1 text-[14px] text-text-hint">
-            {savedCustomer?.name} — {formatMoney(savedTx.amount)} so'm
+            {savedCustomer?.name} — {formatMoney(savedTx.amount)} {currencySuffix()}
           </p>
 
           {receipt.generating ? (
@@ -489,7 +490,7 @@ function AddTransactionPage() {
               }`}
               required
             />
-            <span className="absolute right-4 top-[18px] text-[13px] font-medium text-text-hint">UZS</span>
+            <span className="absolute right-4 top-[18px] text-[13px] font-medium text-text-hint">{getCurrency()}</span>
           </div>
           {showAmountError && (
             <p className="text-[12px] font-medium text-error mt-1">{t('addTransaction.amountError')}</p>
@@ -505,7 +506,7 @@ function AddTransactionPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-xl bg-surface-card dark:bg-dark-input px-4 py-3">
                 <span className="text-[13px] font-medium text-text-secondary">{t('addTransaction.remainingDebt')}</span>
-                <span className="font-bold text-[16px] tabular-nums text-primary">{formatMoney(outstanding)} so'm</span>
+                <span className="font-bold text-[16px] tabular-nums text-primary">{formatMoney(outstanding)} {currencySuffix()}</span>
               </div>
 
               {activeDebts.length > 0 && (
@@ -524,7 +525,7 @@ function AddTransactionPage() {
                           <p className="text-[11px] text-text-hint">{formatDate(d.created_at)}</p>
                         </div>
                         <span className="text-[13px] font-semibold tabular-nums text-error shrink-0">
-                          {formatMoney(remaining)} so'm
+                          {formatMoney(remaining)} {currencySuffix()}
                         </span>
                       </div>
                     );

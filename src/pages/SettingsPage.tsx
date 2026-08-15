@@ -5,7 +5,15 @@ import { getLocalKeys, registerKeys, recoverKeys, clearLocalKeys } from '../lib/
 import { getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import { changeLanguage } from '../i18n';
 import { useTheme } from '../lib/theme';
+import { api } from '../lib/api';
+import { setCurrency, getCurrency } from '../lib/currency';
 import { Modal, Input, Button, Badge } from '../components/ui';
+
+const CURRENCY_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'UZS', label: "UZS — so'm" },
+  { value: 'KGS', label: 'KGS — som' },
+  { value: 'USD', label: 'USD — $' },
+];
 
 function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -19,10 +27,36 @@ function SettingsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [currency, setCurrencyState] = useState(getCurrency());
+  const [savingCurrency, setSavingCurrency] = useState(false);
 
   useEffect(() => {
     checkState();
+    api.getProfile()
+      .then((p: any) => {
+        if (p?.currency) {
+          setCurrency(p.currency);
+          setCurrencyState(p.currency);
+        }
+      })
+      .catch(() => null);
   }, []);
+
+  async function handleCurrencyChange(value: string) {
+    setCurrencyState(value);
+    setSavingCurrency(true);
+    try {
+      await api.updateProfile({ currency: value });
+      setCurrency(value);
+      setSuccess('Currency updated');
+      hapticNotification('success');
+    } catch (e: any) {
+      setError(e?.message || 'Failed to update currency');
+      hapticNotification('error');
+    } finally {
+      setSavingCurrency(false);
+    }
+  }
 
   async function checkState() {
     const keys = await getLocalKeys();
@@ -245,6 +279,38 @@ function SettingsPage() {
               <option value="ru">Русский</option>
               <option value="uz">O'zbekcha</option>
             </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Currency Section */}
+      <div className="space-y-2">
+        <h3 className="px-1 text-[12px] font-medium text-text-hint tracking-wider uppercase">Currency</h3>
+        <div className="bg-white dark:bg-dark-card rounded-2xl overflow-hidden shadow-card p-4">
+          <div className="flex items-center gap-3 mb-3">
+            <span className="material-symbols-outlined text-primary text-xl">currency_exchange</span>
+            <p className="font-medium text-[15px] text-text-primary dark:text-white">Currency</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Currency">
+            {CURRENCY_OPTIONS.map((option) => {
+              const selected = currency === option.value;
+              return (
+                <button
+                  key={option.value}
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={savingCurrency}
+                  onClick={() => handleCurrencyChange(option.value)}
+                  className={`flex items-center justify-center gap-1 min-h-[44px] rounded-xl border-2 transition-all active:scale-[0.97] disabled:opacity-50 ${
+                    selected
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border/60 dark:border-dark-border/60 text-text-hint'
+                  }`}
+                >
+                  <span className="text-[14px] font-semibold">{option.value}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

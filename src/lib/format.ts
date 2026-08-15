@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { formatMoneyWithCurrency as formatMoneyWithCurrencyImpl } from './currency';
 
 const SUPPORTED_LOCALES: Record<string, string> = {
   uz: 'uz-UZ',
@@ -16,8 +17,8 @@ export function formatMoney(amount: number | string): string {
   return new Intl.NumberFormat(getLocale()).format(value);
 }
 
-export function formatMoneyWithCurrency(amount: number | string): string {
-  return `${formatMoney(amount)} UZS`;
+export function formatMoneyWithCurrency(amount: number | string, currency?: string): string {
+  return formatMoneyWithCurrencyImpl(amount, currency);
 }
 
 export function formatDate(dateStr: string, options?: Intl.DateTimeFormatOptions): string {

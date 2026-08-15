@@ -9,6 +9,7 @@ export interface ProfileInfo {
   full_name?: string;
   phone?: string;
   business_name?: string;
+  currency?: string;
 }
 
 export interface ReceiptSendResult {

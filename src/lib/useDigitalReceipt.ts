@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { api, Customer } from './api';
 import { ProfileInfo, sendDigitalReceipt } from './receipt';
 import { ReceiptItem } from '../components/ReceiptTemplate';
+import { setCurrency } from './currency';
 
 export interface ReceiptFlowState {
   generating: boolean;
@@ -36,6 +37,7 @@ export function useDigitalReceipt() {
     if (profileRef.current) return profileRef.current;
     try {
       profileRef.current = await api.getProfile();
+      if (profileRef.current?.currency) setCurrency(profileRef.current.currency);
     } catch {
       profileRef.current = {};
     }
