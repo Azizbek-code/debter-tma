@@ -435,6 +435,14 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
+  // ===== CURRENCY CONVERTER =====
+  getCurrencyRates: () => request<{ base: string; rates: Record<string, number>; updatedAt: string; source: 'live' | 'fallback' }>('/currency/rates'),
+
+  convertCurrency: (amount: number, from: string, to: string) =>
+    request<{ amount: number; from: string; to: string; result: number; rate: number; updatedAt: string; source: 'live' | 'fallback' }>(
+      `/currency/convert?amount=${encodeURIComponent(amount)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+    ),
+
   // ===== DASHBOARD =====
   getDashboard: () => request<DashboardData>('/dashboard'),
 

@@ -397,6 +397,8 @@
   "nav.subscriptionHint": "Reja va limitlar",
   "nav.export": "Eksport",
   "nav.exportHint": "Ma'lumotlarni yuklab olish",
+  "nav.converter": "Valyuta konvertori",
+  "nav.converterHint": "Jonli valyuta kurslari",
   "nav.profile": "Profil",
   "nav.profileHint": "Shaxsiy ma'lumotlar",
   "nav.menu": "Menyu",
@@ -467,5 +469,17 @@
   "hints.obligations": "Oylik majburiyatlaringiz (ijara, internet, kredit) shu yerda. Qo'shib qo'ysangiz, har oy eslatib boramiz.",
   "hints.reminders": "Eslatmalar: mijozga qachon eslatish kerak bo'lsa, shu yerda belgilang.",
   "hints.reputation": "Mijozlarning to'lov ishonchliligi shu yerda ko'rsatilgan.",
-  "header.close": "Yopish"
+  "header.close": "Yopish",
+  "converter.title": "Valyuta konvertori",
+  "converter.amount": "Summa",
+  "converter.from": "Qaysi valyutadan",
+  "converter.to": "Qaysi valyutaga",
+  "converter.swap": "Almashtirish",
+  "converter.result": "Natija",
+  "converter.rate": "1 {from} = {rate} {to}",
+  "converter.live": "Jonli kurs",
+  "converter.approximate": "Taxminiy kurs",
+  "converter.updated": "Yangilangan: {date}",
+  "converter.empty": "Summa kiriting — natija shu yerda ko'rinadi.",
+  "converter.error": "Kurslarni yuklashda xatolik. Qaytadan urinib ko'ring."
 }

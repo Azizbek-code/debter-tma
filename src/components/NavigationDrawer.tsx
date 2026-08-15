@@ -76,6 +76,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
     { path: '/reputation', icon: 'verified', title: t('nav.reputation'), subtitle: t('nav.reputationHint') },
     { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), subtitle: t('nav.remindersHint'), feature: 'reminders' },
     { path: '/obligations', icon: 'account_balance_wallet', title: t('nav.obligations'), subtitle: t('nav.obligationsHint') },
+    { path: '/convert', icon: 'currency_exchange', title: t('nav.converter'), subtitle: t('nav.converterHint') },
     { path: '/subscription', icon: 'workspace_premium', title: t('nav.subscription'), subtitle: t('nav.subscriptionHint') },
     { path: '/export', icon: 'download', title: t('nav.export'), subtitle: t('nav.exportHint'), feature: 'export' },
   ];

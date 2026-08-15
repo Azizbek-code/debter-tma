@@ -397,6 +397,8 @@
   "nav.subscriptionHint": "План и лимиты",
   "nav.export": "Экспорт",
   "nav.exportHint": "Скачать данные",
+  "nav.converter": "Конвертер валют",
+  "nav.converterHint": "Живые курсы валют",
   "nav.profile": "Профиль",
   "nav.profileHint": "Личные данные",
   "nav.menu": "Меню",
@@ -467,5 +469,17 @@
   "hints.obligations": "Ваши ежемесячные обязательства (аренда, интернет, кредит) — здесь.",
   "hints.reminders": "Напоминания: укажите, когда напомнить клиенту о долге.",
   "hints.reputation": "Надёжность клиентов по платежам — здесь.",
-  "header.close": "Закрыть"
+  "header.close": "Закрыть",
+  "converter.title": "Конвертер валют",
+  "converter.amount": "Сумма",
+  "converter.from": "Из какой валюты",
+  "converter.to": "В какую валюту",
+  "converter.swap": "Поменять",
+  "converter.result": "Результат",
+  "converter.rate": "1 {from} = {rate} {to}",
+  "converter.live": "Живой курс",
+  "converter.approximate": "Приблизительный курс",
+  "converter.updated": "Обновлено: {date}",
+  "converter.empty": "Введите сумму — результат появится здесь.",
+  "converter.error": "Ошибка загрузки курсов. Попробуйте ещё раз."
 }

@@ -16,6 +16,7 @@ import RemindersPage from './pages/RemindersPage';
 import ObligationsPage from './pages/ObligationsPage';
 import ExportPage from './pages/ExportPage';
 import OnboardingPage from './pages/OnboardingPage';
+import ConverterPage from './pages/ConverterPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
@@ -103,6 +104,7 @@ function App() {
             <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
             <Route path="/obligations" element={<ObligationsPage />} />
             <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
+            <Route path="/convert" element={<ConverterPage />} />
           </Routes>
         </div>
         <BottomNav />
