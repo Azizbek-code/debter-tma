@@ -220,6 +220,8 @@
   "settings.nothingToSync": "Нечего синхронизировать",
   "settings.syncError": "Ошибка синхронизации",
   "settings.keysDeleted": "Ключи удалены",
+  "settings.currencyUpdated": "Валюта обновлена",
+  "settings.currencyConverted": "Все долги автоматически конвертированы",
   "aiChat.title": "Debter AI Помощник",
   "aiChat.subtitle": "Задайте любой вопрос по управлению долгами",
   "aiChat.error": "Произошла ошибка. Попробуйте снова.",

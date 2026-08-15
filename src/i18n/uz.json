@@ -220,6 +220,8 @@
   "settings.nothingToSync": "Sinxronlashtiriladigan amal yo'q",
   "settings.syncError": "Sinxronlashtirishda xatolik",
   "settings.keysDeleted": "Kalitlar o'chirildi",
+  "settings.currencyUpdated": "Valyuta yangilandi",
+  "settings.currencyConverted": "Barcha qarzlaringiz avtomatik konvert qilindi",
   "aiChat.title": "Debter AI Yordamchi",
   "aiChat.subtitle": "Qarz boshqaruvi bo'yicha har qanday savol bering",
   "aiChat.error": "Xatolik yuz berdi. Qaytadan urinib ko'ring.",

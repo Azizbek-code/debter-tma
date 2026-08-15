@@ -46,9 +46,9 @@ function SettingsPage() {
     setCurrencyState(value);
     setSavingCurrency(true);
     try {
-      await api.updateProfile({ currency: value });
+      const res: any = await api.updateProfile({ currency: value });
       setCurrency(value);
-      setSuccess('Currency updated');
+      setSuccess(res?.converted ? t('settings.currencyConverted') : t('settings.currencyUpdated'));
       hapticNotification('success');
     } catch (e: any) {
       setError(e?.message || 'Failed to update currency');
