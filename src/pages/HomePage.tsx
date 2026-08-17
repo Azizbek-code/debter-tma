@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, DashboardData, VoiceCandidate, Customer, RecentActivity } from '../lib/api';
+import { api, DashboardData, VoiceCandidate, Customer, RecentActivity, handleLimitError } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { diagnoseMicDenial, getTelegramPlatform, MicIssueReason } from '../lib/microphone';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
@@ -340,6 +340,7 @@ function HomePage() {
       loadDashboard();
       resetVoice();
     } catch (e: any) {
+      if (handleLimitError(e)) return;
       setVoiceError(e?.message || "Saqlashda xatolik yuz berdi");
     } finally {
       savingRef.current = false;

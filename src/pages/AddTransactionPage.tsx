@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, ApiError, Customer, Transaction } from '../lib/api';
+import { api, ApiError, Customer, Transaction, handleLimitError } from '../lib/api';
 import { addPendingTransaction, getCachedCustomers } from '../lib/offline';
 import { hapticNotification } from '../lib/telegram';
 import { formatMoney, formatDate } from '../lib/format';
@@ -188,6 +188,7 @@ function AddTransactionPage() {
         navigate(-1);
       }
     } catch (err) {
+      if (handleLimitError(err)) return;
       if (navigator.onLine && err instanceof ApiError) {
         const message = err.message || t('toast.error');
         hapticNotification('error');

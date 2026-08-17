@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, PendingChatAction } from '../lib/api';
+import { api, PendingChatAction, handleLimitError } from '../lib/api';
 import { formatMoney } from '../lib/format';
 import { currencySuffix } from '../lib/currency';
 import { FirstVisitHint } from '../components/ui';
@@ -43,7 +43,8 @@ function AIChatPage() {
     try {
       const response = await api.chat(message.trim());
       setMessages(prev => [...prev, { role: 'ai', text: response.reply, action: response.action }]);
-    } catch {
+    } catch (err) {
+      if (handleLimitError(err)) return;
       setMessages(prev => [...prev, { role: 'ai', text: t('aiChat.error') }]);
     } finally {
       setLoading(false);

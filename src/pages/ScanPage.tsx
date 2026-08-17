@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, ApiError } from '../lib/api';
+import { api, ApiError, handleLimitError } from '../lib/api';
 import { hapticImpact, hapticNotification } from '../lib/telegram';
 import { formatMoney } from '../lib/format';
 import { Button, Modal, Badge, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
@@ -69,6 +69,7 @@ function ScanPage() {
         hapticNotification('warning');
       }
     } catch (err) {
+      if (handleLimitError(err)) return;
       hapticNotification('error');
       setScanError(err instanceof ApiError ? err.message : t('scan.scanError'));
     } finally {
@@ -115,6 +116,7 @@ function ScanPage() {
       closeSheet();
       navigate('/customers');
     } catch (err) {
+      if (handleLimitError(err)) return;
       hapticNotification('error');
       setSaveError(err instanceof ApiError ? err.message : t('scan.saveError'));
     } finally {

@@ -12,6 +12,24 @@ export class ApiError extends Error {
   }
 }
 
+export class SubscriptionLimitError extends ApiError {
+  subscription?: any;
+
+  constructor(message: string, subscription?: any) {
+    super(message, 403);
+    this.name = 'SubscriptionLimitError';
+    this.subscription = subscription;
+  }
+}
+
+export function handleLimitError(err: unknown): boolean {
+  if (err instanceof SubscriptionLimitError) {
+    try { window.location.href = '/subscription'; } catch { /* ignore */ }
+    return true;
+  }
+  return false;
+}
+
 const FALLBACK_ERROR = 'Xatolik yuz berdi. Qaytadan urinib ko\'ring.';
 
 // === CACHE LAYER ===
@@ -76,18 +94,26 @@ function getAuthHeaders(): HeadersInit {
 async function parseErrorResponse(response: Response): Promise<ApiError> {
   let message = FALLBACK_ERROR;
   let details: unknown;
+  let subscription: any;
 
   try {
     const json = await response.json();
     if (json && typeof json === 'object') {
       if (typeof json.message === 'string') message = json.message;
       details = json.errors || json.error || undefined;
+      if (json.error && typeof json.error === 'object') {
+        subscription = json.error.subscription;
+      }
     }
   } catch {
     try {
       const text = await response.text();
       if (text) message = text.slice(0, 200);
     } catch { /* ignore */ }
+  }
+
+  if (response.status === 403 && subscription) {
+    return new SubscriptionLimitError(message, subscription);
   }
 
   if (response.status === 401) {
