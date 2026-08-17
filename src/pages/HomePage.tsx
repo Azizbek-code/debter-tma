@@ -2,22 +2,44 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, DashboardData, VoiceCandidate, RecentActivity, Debtor, handleLimitError } from '../lib/api';
-import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
-import { diagnoseMicDenial, getTelegramPlatform } from '../lib/microphone';
+import { getUserName, hapticImpact } from '../lib/telegram';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import { PageSkeleton, FirstVisitHint } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
-import { useSubscription } from '../lib/subscription';
 import { formatMoney, formatRelativeDay } from '../lib/format';
 import { currencySuffix } from '../lib/currency';
-import VoiceFab from '../components/VoiceFab';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
 
-function HomePage() {
+interface HomePageProps {
+  voiceStep: VoiceStep;
+  onMicToggle: () => void;
+  voiceResult: any;
+  voiceError: string | null;
+  onVoiceResultClear: () => void;
+}
+
+function TypewriterText({ text, speed = 30 }: { text: string; speed?: number }) {
+  const [displayed, setDisplayed] = useState('');
+
+  useEffect(() => {
+    setDisplayed('');
+    if (!text) return;
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) clearInterval(timer);
+    }, speed);
+    return () => clearInterval(timer);
+  }, [text, speed]);
+
+  return <span>{displayed}<span className="inline-block w-[2px] h-[1em] bg-primary/60 animate-pulse ml-0.5 align-text-bottom" /></span>;
+}
+
+function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceError: voiceErrorProp, onVoiceResultClear }: HomePageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { canUse } = useSubscription();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
@@ -30,11 +52,7 @@ function HomePage() {
   const [apiError, setApiError] = useState('');
   const touchStartRef = useRef<number | null>(null);
 
-  const [voiceStep, setVoiceStep] = useState<VoiceStep>('idle');
   const [transcript, setTranscript] = useState('');
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-
   const [customerQuery, setCustomerQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<VoiceCandidate | null>(null);
   const [newCustomerName, setNewCustomerName] = useState<string | null>(null);
@@ -63,6 +81,32 @@ function HomePage() {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
+
+  useEffect(() => {
+    if (voiceResult?.extracted) {
+      const ext = voiceResult.extracted;
+      setTranscript(voiceResult.transcription || '');
+      if (ext.customer_name) {
+        setCustomerQuery(ext.customer_name);
+        if (ext.matched_customer) {
+          setSelectedCustomer({ id: ext.matched_customer.id, name: ext.matched_customer.name, phone: ext.matched_customer.phone });
+        }
+      }
+      if (ext.amount) setAmountInput(String(Math.round(ext.amount)));
+      if (ext.type) setTypeInput(ext.type);
+    }
+  }, [voiceResult]);
+
+  useEffect(() => {
+    if (voiceErrorProp) {
+      if (voiceErrorProp === 'limit') {
+        handleLimitError({ response: { status: 403 } });
+        onVoiceResultClear();
+      } else {
+        setVoiceError(voiceErrorProp);
+      }
+    }
+  }, [voiceErrorProp, onVoiceResultClear]);
 
   async function checkPending() {
     const pending = await getPendingTransactions();
@@ -143,116 +187,7 @@ function HomePage() {
     a.customer_name.toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
-  // ===== VOICE RECORDING =====
-  function handleMicPress() {
-    if (!canUse('ai_voice')) {
-      hapticImpact('medium');
-      navigate('/subscription');
-      return;
-    }
-    if (voiceStep === 'processing') return;
-    if (voiceStep === 'recording') stopRecording();
-    else startRecording();
-  }
-
-  useEffect(() => {
-    return () => {
-      const mediaRecorder = mediaRecorderRef.current;
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        mediaRecorder.onstop = null;
-        mediaRecorder.stop();
-      }
-    };
-  }, []);
-
-  async function startRecording() {
-    try {
-      hapticImpact('heavy');
-      setVoiceError('');
-
-      if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder === 'undefined') {
-        setVoiceError(t('home.micNotSupported'));
-        hapticNotification('error');
-        return;
-      }
-
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true },
-        });
-      } catch (err) {
-        console.error('[mic] getUserMedia failed', err);
-        const diag = await diagnoseMicDenial();
-        const platform = getTelegramPlatform();
-        if (diag === 'unsupported_platform') {
-          setVoiceError(`Telegram Desktop (${platform}) — mikrofon ishlamaydi. Iltimos, telefon yoki brauzerdan foydalaning.`);
-        } else if (diag === 'denied') {
-          setVoiceError('Mikrofn ruxsati rad etilgan. Iltimos, brauzer sozlamalaridan ruxsat bering.');
-        } else {
-          setVoiceError(t('home.micError'));
-        }
-        hapticNotification('error');
-        return;
-      }
-
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
-      mediaRecorderRef.current = mediaRecorder;
-      chunksRef.current = [];
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-
-      mediaRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        setVoiceStep('processing');
-        try {
-          const blob = new Blob(chunksRef.current, { type: 'audio/webm;codecs=opus' });
-          const result = await api.sendVoice(blob);
-          if (result?.extracted) {
-            const ext = result.extracted;
-            setTranscript(result.transcription || '');
-            if (ext.customer_name) {
-              setCustomerQuery(ext.customer_name);
-              if (ext.matched_customer) {
-                setSelectedCustomer({ id: ext.matched_customer.id, name: ext.matched_customer.name, phone: ext.matched_customer.phone });
-              }
-            }
-            if (ext.amount) setAmountInput(String(Math.round(ext.amount)));
-            if (ext.type) setTypeInput(ext.type);
-            setVoiceStep('result');
-          } else {
-            setVoiceError(t('home.nothingDetected'));
-            setVoiceStep('idle');
-          }
-        } catch (err: any) {
-          if (handleLimitError(err)) return;
-          setVoiceError(err?.message || t('home.voiceError'));
-          hapticNotification('error');
-          setVoiceStep('idle');
-        }
-      };
-
-      mediaRecorder.start();
-      setVoiceStep('recording');
-    } catch (err) {
-      console.error('[mic] startRecording', err);
-      setVoiceError(t('home.micError'));
-      hapticNotification('error');
-    }
-  }
-
-  function stopRecording() {
-    const mediaRecorder = mediaRecorderRef.current;
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      hapticImpact('medium');
-      mediaRecorder.stop();
-    }
-  }
-
   function resetVoice() {
-    setVoiceStep('idle');
     setTranscript('');
     setCustomerQuery('');
     setSelectedCustomer(null);
@@ -263,6 +198,7 @@ function HomePage() {
     setSaved(false);
     setVoiceError('');
     savingRef.current = false;
+    onVoiceResultClear();
   }
 
   async function handleConfirm() {
@@ -289,7 +225,7 @@ function HomePage() {
         amount,
         description: transcript || undefined,
       });
-      hapticNotification('success');
+      hapticImpact('heavy');
       setSaved(true);
       loadDashboard();
       loadRecentActivity();
@@ -298,7 +234,6 @@ function HomePage() {
     } catch (err: any) {
       if (handleLimitError(err)) return;
       setVoiceError(err?.message || t('toast.error'));
-      hapticNotification('error');
       setSaving(false);
       savingRef.current = false;
     }
@@ -338,7 +273,7 @@ function HomePage() {
         {/* ===== GREETING ===== */}
         <div>
           <h1 className="font-display text-[22px] font-bold text-ink leading-tight">
-            {t('home.greeting')} {userName} 👋
+            {t('home.greeting')} {userName}
           </h1>
           <p className="text-[13px] text-ink-soft mt-1">
             {t('home.greetingSubtitle') || 'Bugun ham ishlaringiz yurishsin'}
@@ -379,8 +314,8 @@ function HomePage() {
             {voiceStep === 'result' && (
               <section className="bg-white rounded-2xl p-5 shadow-card space-y-4 animate-fade-in">
                 {transcript && (
-                  <div className="bg-paper rounded-xl p-4 italic text-[14px] text-ink-soft" style={{ background: '#F1F5F9' }}>
-                    "{transcript}"
+                  <div className="bg-paper rounded-xl p-4 text-[14px] text-ink-soft" style={{ background: '#F1F5F9' }}>
+                    <TypewriterText text={`"${transcript}"`} />
                   </div>
                 )}
                 <div className="rounded-xl p-4 bg-primary/10">
@@ -431,6 +366,14 @@ function HomePage() {
               </section>
             )}
 
+            {/* Voice error outside result (e.g. limit) */}
+            {voiceStep !== 'result' && voiceError && (
+              <div className="flex items-start gap-2 bg-owed-bg rounded-xl p-3">
+                <span className="material-symbols-outlined text-owed text-base mt-0.5">error</span>
+                <span className="text-[13px] font-medium text-owed leading-relaxed">{voiceError}</span>
+              </div>
+            )}
+
             {/* ===== QUICK ACTIONS ===== */}
             <section>
               <h2 className="font-display font-bold text-[15px] text-ink mb-3">
@@ -458,7 +401,7 @@ function HomePage() {
                   </div>
                   <span className="text-[11px] font-semibold text-ink text-center leading-tight">{t('home.addPayment') || 'To\'lov kiritish'}</span>
                 </button>
-                <button onClick={() => navigate('/reports')}
+                <button onClick={() => navigate('/insights')}
                   className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
                   <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#CCFBF1' }}>
                     <span className="material-symbols-outlined text-primary text-xl">bar_chart</span>
@@ -564,15 +507,6 @@ function HomePage() {
 
         <FirstVisitHint pageKey="home" text={t('home.firstVisitHint') || "Ovoz yozish uchun pastdagi mikrofon tugmasini bosing"} />
       </div>
-
-      {/* FAB Mic */}
-      <VoiceFab onClick={handleMicPress} recording={voiceStep === 'recording'} />
-
-      {/* FAB Add */}
-      <button onClick={() => navigate('/add')} aria-label={t('home.addTransaction')}
-        className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-elevated active:scale-[0.95] transition-transform">
-        <span className="material-symbols-outlined text-[28px] fill-1">add</span>
-      </button>
     </div>
   );
 }

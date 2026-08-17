@@ -1,14 +1,15 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState, useCallback, useRef } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
 import FeatureGate from './components/FeatureGate';
-import { SubscriptionProvider } from './lib/subscription';
-import { showBackButton, hideBackButton } from './lib/telegram';
+import { SubscriptionProvider, useSubscription } from './lib/subscription';
+import { showBackButton, hideBackButton, hapticImpact, hapticNotification } from './lib/telegram';
 import { api } from './lib/api';
 import { setCurrency } from './lib/currency';
 import { PageSkeleton } from './components/ui';
+import { diagnoseMicDenial, getTelegramPlatform } from './lib/microphone';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const CustomersPage = lazy(() => import('./pages/CustomersPage'));
@@ -30,6 +31,8 @@ const ConverterPage = lazy(() => import('./pages/ConverterPage'));
 
 const TAB_ROOTS = ['/', '/customers', '/scan', '/ai', '/settings'];
 
+type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
+
 function LoadingScreen() {
   return (
     <div className="min-h-dvh bg-surface-bg flex items-center justify-center">
@@ -41,14 +44,149 @@ function LoadingScreen() {
   );
 }
 
-function App() {
+function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [checkingUser, setCheckingUser] = useState(true);
+  const [voiceStep, setVoiceStep] = useState<VoiceStep>('idle');
+  const [voiceResult, setVoiceResult] = useState<any>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const { canUse } = useSubscription();
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+
+  const handleMicToggle = useCallback(async () => {
+    if (voiceStep === 'recording') {
+      mediaRecorderRef.current?.stop();
+      return;
+    }
+    if (voiceStep === 'processing') return;
+
+    if (!canUse('ai_voice')) {
+      hapticImpact('medium');
+      navigate('/subscription');
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder === 'undefined') {
+      setVoiceError('Brauzeringiz mikrofonni qo\'llab-quvvatlamaydi.');
+      hapticNotification('error');
+      return;
+    }
+
+    setVoiceResult(null);
+    setVoiceError(null);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+      });
+      const mr = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
+      mediaRecorderRef.current = mr;
+      chunksRef.current = [];
+
+      mr.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        if (chunksRef.current.length === 0) { setVoiceStep('idle'); return; }
+
+        setVoiceStep('processing');
+        try {
+          const blob = new Blob(chunksRef.current, { type: 'audio/webm;codecs=opus' });
+          const result = await api.sendVoice(blob);
+          if (result?.extracted) {
+            setVoiceResult(result);
+            setVoiceStep('result');
+          } else {
+            setVoiceError('Hech narsa aniqlanmadi');
+            setVoiceStep('idle');
+          }
+        } catch (err: any) {
+          const msg = err?.response?.data?.error || err?.message || 'Xatolik';
+          if (msg.includes('limit')) {
+            setVoiceError('limit');
+          } else {
+            setVoiceError(msg);
+          }
+          setVoiceStep('idle');
+        }
+      };
+      mr.onerror = () => { stream.getTracks().forEach((t) => t.stop()); setVoiceStep('idle'); };
+
+      hapticImpact('heavy');
+      mr.start();
+      setVoiceStep('recording');
+    } catch (err: any) {
+      const diag = await diagnoseMicDenial();
+      const platform = getTelegramPlatform();
+      if (diag === 'unsupported_platform') {
+        setVoiceError(`Telegram Desktop (${platform}) — mikrofon ishlamaydi. Iltimos, telefon yoki brauzerdan foydalaning.`);
+      } else if (diag === 'denied') {
+        setVoiceError('Mikrofn ruxsati rad etilgan. Iltimos, brauzer sozlamalaridan ruxsat bering.');
+      } else {
+        setVoiceError('Mikrofon xatosi');
+      }
+      hapticNotification('error');
+    }
+  }, [voiceStep, canUse, navigate]);
 
   const isTabRoot = TAB_ROOTS.includes(location.pathname);
+
+  useEffect(() => {
+    if (isTabRoot) {
+      hideBackButton();
+      return;
+    }
+    const goBack = () => {
+      if (window.history.length > 1) navigate(-1);
+      else navigate('/');
+    };
+    showBackButton(goBack);
+    return () => hideBackButton();
+  }, [isTabRoot, navigate]);
+
+  return (
+    <div className="min-h-dvh bg-surface-bg text-text-primary">
+      <Header onMenuClick={() => setDrawerOpen(true)} />
+      <Suspense fallback={<PageSkeleton />}>
+        <div key={location.pathname} className="page-transition">
+          <Routes>
+            <Route path="/" element={
+              <HomePage
+                voiceStep={voiceStep}
+                onMicToggle={handleMicToggle}
+                voiceResult={voiceResult}
+                voiceError={voiceError}
+                onVoiceResultClear={() => { setVoiceResult(null); setVoiceError(null); setVoiceStep('idle'); }}
+              />
+            } />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/customers/:id" element={<CustomerDetailPage />} />
+            <Route path="/add-customer" element={<AddCustomerPage />} />
+            <Route path="/insights" element={<FeatureGate feature="analytics"><InsightsPage /></FeatureGate>} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/add" element={<AddTransactionPage />} />
+            <Route path="/ai" element={<FeatureGate feature="ai_chat"><AIChatPage /></FeatureGate>} />
+            <Route path="/scan" element={<FeatureGate feature="ai_receipt_scan"><ScanPage /></FeatureGate>} />
+            <Route path="/reputation" element={<ReputationPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/subscription" element={<SubscriptionPage />} />
+            <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
+            <Route path="/obligations" element={<ObligationsPage />} />
+            <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
+            <Route path="/convert" element={<ConverterPage />} />
+          </Routes>
+        </div>
+      </Suspense>
+      <BottomNav onMicClick={handleMicToggle} voiceStep={voiceStep} />
+      <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+    </div>
+  );
+}
+
+function App() {
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [checkingUser, setCheckingUser] = useState(true);
 
   useEffect(() => {
     if (localStorage.getItem('onboarding_done')) {
@@ -72,20 +210,6 @@ function App() {
       .finally(() => setCheckingUser(false));
   }, []);
 
-  useEffect(() => {
-    if (isTabRoot) {
-      hideBackButton();
-      return;
-    }
-
-    const goBack = () => {
-      if (window.history.length > 1) navigate(-1);
-      else navigate('/');
-    };
-    showBackButton(goBack);
-    return () => hideBackButton();
-  }, [isTabRoot, navigate]);
-
   if (checkingUser) return <LoadingScreen />;
 
   if (showOnboarding) {
@@ -98,35 +222,7 @@ function App() {
 
   return (
     <SubscriptionProvider>
-      <div className="min-h-dvh bg-surface-bg text-text-primary">
-        <Header
-          onMenuClick={() => setDrawerOpen(true)}
-        />
-        <Suspense fallback={<PageSkeleton />}>
-          <div key={location.pathname} className="page-transition">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/customers" element={<CustomersPage />} />
-              <Route path="/customers/:id" element={<CustomerDetailPage />} />
-              <Route path="/add-customer" element={<AddCustomerPage />} />
-              <Route path="/insights" element={<FeatureGate feature="analytics"><InsightsPage /></FeatureGate>} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/add" element={<AddTransactionPage />} />
-              <Route path="/ai" element={<FeatureGate feature="ai_chat"><AIChatPage /></FeatureGate>} />
-              <Route path="/scan" element={<FeatureGate feature="ai_receipt_scan"><ScanPage /></FeatureGate>} />
-              <Route path="/reputation" element={<ReputationPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/subscription" element={<SubscriptionPage />} />
-              <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
-              <Route path="/obligations" element={<ObligationsPage />} />
-              <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
-              <Route path="/convert" element={<ConverterPage />} />
-            </Routes>
-          </div>
-        </Suspense>
-        <BottomNav />
-        <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-      </div>
+      <AppShell />
     </SubscriptionProvider>
   );
 }

@@ -11,6 +11,7 @@ function AddCustomerPage() {
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [savedCustomer, setSavedCustomer] = useState<{ id: string; name: string } | null>(null);
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -30,13 +31,49 @@ function AddCustomerPage() {
         notes: form.notes.trim() || undefined,
       });
       hapticNotification('success');
-      navigate(`/customers/${customer.id}`);
+      setSavedCustomer({ id: customer.id, name: customer.name });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('addCustomer.saveError'));
       hapticNotification('error');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function resetForm() {
+    setSavedCustomer(null);
+    setForm({ name: '', phone: '', notes: '' });
+  }
+
+  if (savedCustomer) {
+    return (
+      <div className="px-5 pt-5 pb-28">
+        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6 animate-fade-in">
+          <div className="w-20 h-20 rounded-full bg-paid/10 flex items-center justify-center animate-success-pop">
+            <span className="material-symbols-outlined text-paid text-[40px]">check_circle</span>
+          </div>
+          <div className="text-center">
+            <h2 className="font-display text-[18px] font-bold text-ink">{t('addCustomer.saved') || 'Saqlandi!'}</h2>
+            <p className="text-[14px] text-ink-soft mt-1.5">{savedCustomer.name}</p>
+          </div>
+          <div className="flex flex-col gap-3 w-full max-w-[280px]">
+            <button
+              onClick={() => navigate(`/customers/${savedCustomer.id}`)}
+              className="w-full py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform"
+            >
+              {t('addCustomer.goToCustomer') || 'Mijozga o\'tish'}
+            </button>
+            <button
+              onClick={resetForm}
+              className="w-full py-3 font-medium text-[14px] text-ink-soft active:scale-[0.97] transition-transform"
+              style={{ background: '#F1F5F9', borderRadius: 12 }}
+            >
+              {t('addCustomer.addAnother') || 'Yana qo\'shish'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

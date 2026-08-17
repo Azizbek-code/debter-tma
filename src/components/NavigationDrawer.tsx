@@ -75,17 +75,12 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
   const userName = getUserName();
 
   const menuItems = [
-    { path: '/', icon: 'home', title: t('nav.home'), feature: undefined as string | undefined },
-    { path: '/customers', icon: 'people', title: t('nav.customers'), feature: undefined as string | undefined },
     { path: '/scan', icon: 'document_scanner', title: t('nav.scanner'), feature: 'ai_receipt_scan' },
     { path: '/ai', icon: 'smart_toy', title: t('nav.aiAssistant'), feature: 'ai_chat' },
     { path: '/insights', icon: 'insights', title: t('nav.statistics'), feature: 'analytics' },
-    { path: '/reputation', icon: 'verified', title: t('nav.reputation'), feature: undefined as string | undefined },
     { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), feature: 'reminders' },
     { path: '/obligations', icon: 'account_balance_wallet', title: t('nav.obligations'), feature: undefined as string | undefined },
-    { path: '/convert', icon: 'currency_exchange', title: t('nav.converter'), feature: undefined as string | undefined },
     { path: '/subscription', icon: 'workspace_premium', title: t('nav.subscription'), feature: undefined as string | undefined },
-    { path: '/export', icon: 'download', title: t('nav.export'), feature: 'export' },
   ];
 
   const bottomItems = [

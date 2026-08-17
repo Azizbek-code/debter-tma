@@ -9,17 +9,23 @@ const TABS = [
   { path: '/settings', icon: 'settings', label: 'settings' },
 ];
 
+type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
+
 interface BottomNavProps {
   onMicClick?: () => void;
+  voiceStep?: VoiceStep;
 }
 
-export default function BottomNav({ onMicClick }: BottomNavProps) {
+export default function BottomNav({ onMicClick, voiceStep = 'idle' }: BottomNavProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   const isTabRoot = ['/', '/customers', '/insights', '/settings'].includes(location.pathname);
   if (!isTabRoot) return null;
+
+  const isRecording = voiceStep === 'recording';
+  const isProcessing = voiceStep === 'processing';
 
   function isActive(path: string) {
     if (path === '/') return location.pathname === '/';
@@ -40,9 +46,7 @@ export default function BottomNav({ onMicClick }: BottomNavProps) {
                 key={tab.path}
                 onClick={() => { hapticSelection(); navigate(tab.path); }}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 min-w-[64px] rounded-lg transition-colors active:scale-95 ${
-                  active
-                    ? 'text-primary'
-                    : 'text-gray-400'
+                  active ? 'text-primary' : 'text-gray-400'
                 }`}
               >
                 <span className={`material-symbols-outlined text-[24px] leading-none ${active ? 'font-semibold' : ''}`}>
@@ -55,14 +59,50 @@ export default function BottomNav({ onMicClick }: BottomNavProps) {
             );
           })}
 
-          {/* Center Mic FAB */}
-          <button
-            onClick={onMicClick}
-            title={t('bottomNav.audio')}
-            className="flex items-center justify-center bg-primary text-white rounded-full w-14 h-14 -mt-5 shadow-fab active:scale-95 transition-transform"
-          >
-            <span className="material-symbols-outlined text-[28px]">microphone</span>
-          </button>
+          {/* Center Mic FAB — the ONE mic button */}
+          <div className="relative flex items-center justify-center">
+            {/* Waveform bars — visible during recording */}
+            {isRecording && (
+              <div className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-end gap-[3px] h-5">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <span
+                    key={i}
+                    className="w-[3px] rounded-full bg-primary"
+                    style={{
+                      animation: `waveform-bar 0.8s ease-in-out ${i * 0.1}s infinite alternate`,
+                      height: '100%',
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            <button
+              onClick={onMicClick}
+              disabled={isProcessing}
+              title={isRecording ? t('bottomNav.stopRecording', 'To\'xtatish') : t('bottomNav.audio')}
+              className={`flex items-center justify-center rounded-full w-14 h-14 -mt-5 shadow-fab active:scale-95 transition-all duration-200 ${
+                isRecording
+                  ? 'bg-owed text-white scale-110'
+                  : isProcessing
+                    ? 'bg-primary/60 text-white'
+                    : 'bg-primary text-white'
+              }`}
+            >
+              {isProcessing ? (
+                <span className="material-symbols-outlined text-[28px] animate-spin">sync</span>
+              ) : isRecording ? (
+                <span className="material-symbols-outlined text-[28px]">stop</span>
+              ) : (
+                <span className="material-symbols-outlined text-[28px]">mic</span>
+              )}
+            </button>
+
+            {/* Pulse ring — visible during recording */}
+            {isRecording && (
+              <span className="absolute inset-0 rounded-full border-2 border-owed/40 animate-pulse-ring pointer-events-none" />
+            )}
+          </div>
 
           {TABS.slice(2).map((tab) => {
             const active = isActive(tab.path);
@@ -71,9 +111,7 @@ export default function BottomNav({ onMicClick }: BottomNavProps) {
                 key={tab.path}
                 onClick={() => { hapticSelection(); navigate(tab.path); }}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 min-w-[64px] rounded-lg transition-colors active:scale-95 ${
-                  active
-                    ? 'text-primary'
-                    : 'text-gray-400'
+                  active ? 'text-primary' : 'text-gray-400'
                 }`}
               >
                 <span className={`material-symbols-outlined text-[24px] leading-none ${active ? 'font-semibold' : ''}`}>
