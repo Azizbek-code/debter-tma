@@ -126,10 +126,10 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
       setDashboard(data);
       setApiError('');
       cacheDashboard(data);
-    } catch {
+    } catch (err: any) {
       const cached = await getCachedDashboard();
       if (cached) setDashboard(cached);
-      setApiError('Dashboard yuklanmadi');
+      setApiError(err?.message || 'Dashboard yuklanmadi');
     } finally {
       setLoading(false);
     }
@@ -340,7 +340,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
         )}
 
         {apiError ? (
-          <ErrorBanner message={t('subscription.loadError')} onRetry={() => setReloadKey((k) => k + 1)} retryLabel={t('common.retry')} />
+          <ErrorBanner message={apiError} onRetry={() => setReloadKey((k) => k + 1)} retryLabel={t('common.retry')} />
         ) : (
           <>
             {/* Voice result */}
