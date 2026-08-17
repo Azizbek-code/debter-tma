@@ -6,7 +6,7 @@ import { formatMoneyWithCurrency } from '../lib/format';
 import { PageSkeleton, ErrorBanner, Badge, Modal } from '../components/ui';
 import { useSubscription } from '../lib/subscription';
 
-const ADMIN_USERNAME = 'Akam_bozor';
+const ADMIN_USERNAME = 'archai_biz';
 
 function SubscriptionPage() {
   const { t } = useTranslation();
