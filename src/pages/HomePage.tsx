@@ -244,14 +244,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
   const outstanding = dashboard ? Math.round(dashboard.outstanding_debt ?? 0) : 0;
   const userName = getUserName();
 
-  const statBoxes = dashboard
-    ? [
-        { label: t('home.outstandingDebt'), value: formatMoney(outstanding), color: 'text-owed' },
-        { label: t('home.totalDebt'), value: formatMoney(Math.round(dashboard.total_debt ?? 0)), color: 'text-ink' },
-        { label: t('home.totalPaid'), value: formatMoney(Math.round(dashboard.total_paid ?? 0)), color: 'text-paid' },
-        { label: t('home.todayIncome') || 'Bugungi tushum', value: formatMoney(Math.round(dashboard.today_paid ?? 0)), color: 'text-ink' },
-      ]
-    : [];
+
 
   return (
     <div
@@ -280,21 +273,61 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
           </p>
         </div>
 
-        {/* ===== STATS GRID ===== */}
+        {/* ===== STATS GRID (BANK CARD) ===== */}
         {dashboard && (
-          <div>
-            <p className="text-[12px] font-semibold text-ink-faint uppercase tracking-wider mb-3">
-              {t('home.totalBalance') || 'Umumiy balans'}
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {statBoxes.map((stat) => (
-                <div key={stat.label} className="bg-white rounded-2xl p-4 border border-border">
-                  <p className="text-[11px] text-ink-faint font-medium">{stat.label}</p>
-                  <p className={`font-display text-[20px] font-extrabold mt-1.5 tabular-nums ${stat.color}`}>
-                    {stat.value}
-                  </p>
+          <div className="relative overflow-hidden rounded-[24px] text-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.3)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.4)] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 group">
+            {/* Glossy/Glass effects */}
+            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/10 to-transparent opacity-50 pointer-events-none"></div>
+            <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/30 rounded-full blur-3xl group-hover:bg-primary/40 transition-colors duration-500 pointer-events-none"></div>
+            <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl group-hover:bg-blue-500/30 transition-colors duration-500 pointer-events-none"></div>
+
+            <div className="relative z-10">
+              {/* Top: Balance Text */}
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[13px] font-medium text-slate-300 uppercase tracking-widest">
+                  {t('home.totalBalance') || 'Balance'}
+                </span>
+                <span className="material-symbols-outlined text-slate-400 opacity-50">account_balance_wallet</span>
+              </div>
+
+              {/* Center: Large Balance Amount */}
+              <div className="mb-8 mt-1">
+                <span className="font-display text-[32px] sm:text-[36px] font-bold tracking-tight">
+                  {formatMoney(outstanding)} <span className="text-[16px] text-slate-400 font-medium ml-1">{currencySuffix()}</span>
+                </span>
+              </div>
+
+              {/* Bottom: Kirim and Chiqim */}
+              <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                {/* Kirim */}
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[12px] text-emerald-400">arrow_downward</span>
+                    </div>
+                    <span className="text-[12px] text-slate-400 font-medium">{t('home.income') || 'Kirim'}</span>
+                  </div>
+                  <span className="font-display text-[15px] font-semibold text-emerald-400 tabular-nums">
+                    {formatMoney(Math.round(dashboard.total_paid ?? 0))} <span className="text-[10px] opacity-70 ml-0.5">{currencySuffix()}</span>
+                  </span>
                 </div>
-              ))}
+
+                {/* Divider */}
+                <div className="w-[1px] h-8 bg-white/10"></div>
+
+                {/* Chiqim */}
+                <div className="flex flex-col items-end">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-[12px] text-slate-400 font-medium">{t('home.expense') || 'Chiqim'}</span>
+                    <div className="w-5 h-5 rounded-full bg-rose-500/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[12px] text-rose-400">arrow_upward</span>
+                    </div>
+                  </div>
+                  <span className="font-display text-[15px] font-semibold text-rose-400 tabular-nums">
+                    {formatMoney(Math.round(dashboard.total_debt ?? 0))} <span className="text-[10px] opacity-70 ml-0.5">{currencySuffix()}</span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         )}
