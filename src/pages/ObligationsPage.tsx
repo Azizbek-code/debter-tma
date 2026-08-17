@@ -161,7 +161,7 @@ function ObligationsPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-[18px] text-text-primary dark:text-white">{t('obligations.title')}</h1>
+        <h1 className="font-bold text-[18px] text-text-primary-white">{t('obligations.title')}</h1>
         <button
           onClick={openCreate}
           aria-label={t('obligations.addTooltip')}
@@ -175,9 +175,9 @@ function ObligationsPage() {
       </div>
 
       {/* Monthly Summary */}
-      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+      <section className="bg-white-dark-card rounded-2xl p-5 shadow-card">
         <p className="text-[10px] text-text-hint uppercase tracking-wider mb-1">{t('obligations.monthSummary')}</p>
-        <p className="font-bold text-[20px] text-text-primary dark:text-white tabular-nums break-words">
+        <p className="font-bold text-[20px] text-text-primary-white tabular-nums break-words">
           {formatMoney(summary.month_total)}
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-2">
@@ -192,8 +192,8 @@ function ObligationsPage() {
 
       {/* Create / Edit Form */}
       {showForm && (
-        <form onSubmit={handleSave} className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-4 shadow-card animate-fade-in">
-          <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">
+        <form onSubmit={handleSave} className="bg-white-dark-card rounded-2xl p-5 space-y-4 shadow-card animate-fade-in">
+          <h3 className="font-semibold text-[15px] text-text-primary-white">
             {editingId ? t('obligations.editTitle') : t('obligations.newTitle')}
           </h3>
 
@@ -206,7 +206,7 @@ function ObligationsPage() {
                 setFormError('');
               }}
               placeholder={t('obligations.namePlaceholder')}
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none"
+              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card-dark-input text-[14px] text-text-primary-white outline-none"
               required
             />
           </div>
@@ -222,7 +222,7 @@ function ObligationsPage() {
               inputMode="numeric"
               pattern="[0-9]*"
               placeholder="0"
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[16px] font-semibold tabular-nums text-text-primary dark:text-white outline-none"
+              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card-dark-input text-[16px] font-semibold tabular-nums text-text-primary-white outline-none"
               required
             />
             {formError && (
@@ -236,7 +236,7 @@ function ObligationsPage() {
               value={formData.category}
               onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
               placeholder={t('obligations.categoryPlaceholder')}
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none"
+              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card-dark-input text-[14px] text-text-primary-white outline-none"
             />
           </div>
 
@@ -248,7 +248,7 @@ function ObligationsPage() {
               inputMode="numeric"
               pattern="[0-9]*"
               placeholder="1"
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none"
+              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card-dark-input text-[14px] text-text-primary-white outline-none"
             />
             <p className="text-[11px] text-text-hint mt-1">{t('obligations.dueDayHint')}</p>
           </div>
@@ -258,7 +258,7 @@ function ObligationsPage() {
               type="button"
               onClick={closeForm}
               disabled={saving}
-              className="flex-1 py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform disabled:opacity-50"
+              className="flex-1 py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card-dark-input active:scale-[0.97] transition-transform disabled:opacity-50"
             >
               {t('obligations.cancel')}
             </button>
@@ -286,12 +286,12 @@ function ObligationsPage() {
           {obligations.map((obligation) => (
             <div
               key={obligation.id}
-              className={`bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card ${!obligation.active ? 'opacity-50' : ''}`}
+              className={`bg-white-dark-card rounded-2xl p-4 shadow-card ${!obligation.active ? 'opacity-50' : ''}`}
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-medium text-[14px] text-text-primary dark:text-white truncate">
+                    <p className="font-medium text-[14px] text-text-primary-white truncate">
                       {obligation.name}
                     </p>
                     {!obligation.active && (
@@ -306,7 +306,7 @@ function ObligationsPage() {
                   </p>
                 </div>
                 <div className="text-right shrink-0 min-w-0">
-                  <p className="font-bold text-[15px] text-text-primary dark:text-white tabular-nums">
+                  <p className="font-bold text-[15px] text-text-primary-white tabular-nums">
                     {formatMoney(obligation.amount)}
                   </p>
                   <Badge tone={obligation.paid_this_month ? 'success' : 'warning'}>
@@ -320,7 +320,7 @@ function ObligationsPage() {
                   <button
                     onClick={() => handleUnpay(obligation.id)}
                     disabled={toggling === obligation.id}
-                    className="px-4 py-2.5 bg-surface-card dark:bg-dark-input text-text-secondary text-[13px] font-medium rounded-lg active:scale-[0.97] transition-transform disabled:opacity-50 min-h-[44px]"
+                    className="px-4 py-2.5 bg-surface-card-dark-input text-text-secondary text-[13px] font-medium rounded-lg active:scale-[0.97] transition-transform disabled:opacity-50 min-h-[44px]"
                   >
                     {t('obligations.markUnpaid')}
                   </button>

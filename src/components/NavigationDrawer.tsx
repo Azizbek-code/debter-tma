@@ -112,7 +112,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors z-10"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-text-hint hover:bg-surface-muted hover:text-text-primary transition-colors z-10"
           aria-label="Close menu"
         >
           <span className="material-symbols-outlined text-[20px]">close</span>
@@ -121,19 +121,19 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         {/* User Info */}
         <div className="px-5 pt-12 pb-5">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px] text-gray-400">person</span>
+            <div className="w-11 h-11 rounded-full bg-surface-muted flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[22px] text-text-hint">person</span>
             </div>
             <div className="min-w-0">
-              <p className="font-semibold text-[15px] text-gray-900 truncate">{userName}</p>
+              <p className="font-semibold text-[15px] text-text-primary truncate">{userName}</p>
               {businessName && (
-                <p className="text-[13px] text-gray-400 truncate mt-0.5">{businessName}</p>
+                <p className="text-[13px] text-text-hint truncate mt-0.5">{businessName}</p>
               )}
             </div>
           </div>
         </div>
 
-        <div className="h-px bg-gray-100 mx-5" />
+        <div className="h-px bg-border mx-5" />
 
         {/* Menu Items */}
         <nav className="flex-1 px-3 py-3 space-y-0.5">
@@ -150,19 +150,19 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
                 aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors text-left ${
                   active
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-primary text-white'
+                    : 'text-text-secondary hover:bg-surface-muted'
                 }`}
               >
                 <span className={`material-symbols-outlined text-[20px] ${
-                  active ? 'text-white' : 'text-gray-400'
+                  active ? 'text-white' : 'text-text-hint'
                 }`}>
                   {item.icon}
                 </span>
                 <span className="font-medium text-[14px] flex-1">{item.title}</span>
                 {locked && (
                   <span className={`material-symbols-outlined text-[16px] ${
-                    active ? 'text-white/50' : 'text-gray-300'
+                    active ? 'text-white/50' : 'text-text-hint'
                   }`}>
                     lock
                   </span>
@@ -172,7 +172,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
           })}
         </nav>
 
-        <div className="h-px bg-gray-100 mx-5" />
+        <div className="h-px bg-border mx-5" />
 
         {/* Bottom Items */}
         <div className="px-3 py-3 space-y-0.5">
@@ -185,12 +185,12 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
                 aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors text-left ${
                   active
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-primary text-white'
+                    : 'text-text-secondary hover:bg-surface-muted'
                 }`}
               >
                 <span className={`material-symbols-outlined text-[20px] ${
-                  active ? 'text-white' : 'text-gray-400'
+                  active ? 'text-white' : 'text-text-hint'
                 }`}>
                   {item.icon}
                 </span>

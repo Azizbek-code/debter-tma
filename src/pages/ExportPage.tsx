@@ -45,7 +45,7 @@ function ExportPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('export.title')}</h1>
+      <h1 className="font-bold text-xl text-text-primary-white">{t('export.title')}</h1>
       <p className="text-[14px] text-text-hint">{t('export.subtitle')}</p>
 
       {exportError && <ErrorBanner message={exportError} />}
@@ -58,13 +58,13 @@ function ExportPage() {
       )}
 
       {/* Transactions Export */}
-      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+      <section className="bg-white-dark-card rounded-2xl p-5 shadow-card">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
             <span className="material-symbols-outlined text-primary text-xl">receipt_long</span>
           </div>
           <div>
-            <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('export.transactions')}</h3>
+            <h3 className="font-semibold text-[15px] text-text-primary-white">{t('export.transactions')}</h3>
             <p className="text-[12px] text-text-hint">{t('export.transactionsHint')}</p>
           </div>
         </div>
@@ -72,7 +72,7 @@ function ExportPage() {
           <button
             onClick={() => handleExport('transactions', 'csv')}
             disabled={!!exporting}
-            className="flex-1 min-h-[44px] py-3 bg-surface-card dark:bg-dark-input rounded-xl text-[14px] font-medium text-text-primary dark:text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="flex-1 min-h-[44px] py-3 bg-surface-card-dark-input rounded-xl text-[14px] font-medium text-text-primary-white active:scale-[0.97] transition-transform disabled:opacity-50"
           >
             {exporting === 'transactions-csv' ? t('export.exporting') : 'CSV'}
           </button>
@@ -87,13 +87,13 @@ function ExportPage() {
       </section>
 
       {/* Customers Export */}
-      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+      <section className="bg-white-dark-card rounded-2xl p-5 shadow-card">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
             <span className="material-symbols-outlined text-success text-xl">people</span>
           </div>
           <div>
-            <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('export.customers')}</h3>
+            <h3 className="font-semibold text-[15px] text-text-primary-white">{t('export.customers')}</h3>
             <p className="text-[12px] text-text-hint">{t('export.customersHint')}</p>
           </div>
         </div>
@@ -101,7 +101,7 @@ function ExportPage() {
           <button
             onClick={() => handleExport('customers', 'csv')}
             disabled={!!exporting}
-            className="flex-1 min-h-[44px] py-3 bg-surface-card dark:bg-dark-input rounded-xl text-[14px] font-medium text-text-primary dark:text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="flex-1 min-h-[44px] py-3 bg-surface-card-dark-input rounded-xl text-[14px] font-medium text-text-primary-white active:scale-[0.97] transition-transform disabled:opacity-50"
           >
             {exporting === 'customers-csv' ? t('export.exporting') : 'CSV'}
           </button>

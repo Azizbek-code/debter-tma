@@ -18,7 +18,7 @@ const toneStyles: Record<ToastTone, string> = {
   success: 'bg-success-text text-white',
   error: 'bg-error-dark text-white',
   warning: 'bg-amber-600 text-white',
-  info: 'bg-text-primary dark:bg-white text-white dark:text-text-primary',
+  info: 'bg-surface-muted text-text-primary border border-border',
 };
 
 const toneIcons: Record<ToastTone, string> = {

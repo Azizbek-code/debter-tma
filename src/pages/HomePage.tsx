@@ -321,14 +321,14 @@ function HomePage() {
   return (
     <div
       className="min-h-dvh pb-28"
-      style={{ background: '#EDEAE0' }}
+      style={{ background: '#F8FAFC' }}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
       {pullDistance > 0 && (
         <div className="flex justify-center py-2" style={{ height: pullDistance }}>
-          <span className={`material-symbols-outlined text-teal-700 ${refreshing ? 'animate-spin' : ''}`}>
+          <span className={`material-symbols-outlined text-primary ${refreshing ? 'animate-spin' : ''}`}>
             {refreshing ? 'sync' : 'refresh'}
           </span>
         </div>
@@ -379,12 +379,12 @@ function HomePage() {
             {voiceStep === 'result' && (
               <section className="bg-white rounded-2xl p-5 shadow-card space-y-4 animate-fade-in">
                 {transcript && (
-                  <div className="bg-paper rounded-xl p-4 italic text-[14px] text-ink-soft" style={{ background: '#F7F6F1' }}>
+                  <div className="bg-paper rounded-xl p-4 italic text-[14px] text-ink-soft" style={{ background: '#F1F5F9' }}>
                     "{transcript}"
                   </div>
                 )}
-                <div className="rounded-xl p-4" style={{ background: '#E7F1F0' }}>
-                  <p className="text-[11px] font-bold text-teal-700 uppercase tracking-wider mb-2.5">{t('home.extractedData')}</p>
+                <div className="rounded-xl p-4 bg-primary/10">
+                  <p className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2.5">{t('home.extractedData')}</p>
                   <div className="space-y-2">
                     <div className="flex justify-between text-[13px]">
                       <span className="text-ink-soft">{t('home.customerLabel')}</span>
@@ -418,11 +418,11 @@ function HomePage() {
                 <div className="flex gap-3">
                   <button onClick={resetVoice} disabled={saving}
                     className="flex-1 py-3 rounded-xl font-medium text-[14px] text-ink-soft active:scale-[0.97] transition-transform disabled:opacity-50"
-                    style={{ background: '#F0EDE4' }}>
+                    style={{ background: '#F1F5F9' }}>
                     {t('common.cancel')}
                   </button>
                   <button onClick={handleConfirm} disabled={saving}
-                    className="flex-1 py-3 bg-teal-700 text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform flex items-center justify-center gap-2 disabled:opacity-50">
+                    className="flex-1 py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform flex items-center justify-center gap-2 disabled:opacity-50">
                     {saving ? <span className="material-symbols-outlined text-lg animate-spin">sync</span>
                       : <span className="material-symbols-outlined text-lg">check</span>}
                     {t('common.confirm')}
@@ -460,8 +460,8 @@ function HomePage() {
                 </button>
                 <button onClick={() => navigate('/reports')}
                   className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#E7F1F0' }}>
-                    <span className="material-symbols-outlined text-teal-700 text-xl">bar_chart</span>
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#CCFBF1' }}>
+                    <span className="material-symbols-outlined text-primary text-xl">bar_chart</span>
                   </div>
                   <span className="text-[11px] font-semibold text-ink text-center leading-tight">{t('home.reports') || 'Hisobotlar'}</span>
                 </button>
@@ -475,7 +475,7 @@ function HomePage() {
                   <h2 className="font-display font-bold text-[15px] text-ink">
                     {t('home.debtorsTitle') || 'Eng ko\'p qarzdorlar'}
                   </h2>
-                  <button onClick={() => navigate('/customers')} className="text-[12px] font-semibold text-saffron-600">
+                  <button onClick={() => navigate('/customers')} className="text-[12px] font-semibold text-primary">
                     {t('home.viewAll') || 'Barchasi'} →
                   </button>
                 </div>
@@ -485,7 +485,7 @@ function HomePage() {
                       onClick={() => navigate(`/customers/${d.id}`)}
                       className="flex items-center gap-3 px-4 py-3.5 active:bg-surface-input transition-colors cursor-pointer">
                       <div className="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0 font-display font-bold text-[14px]"
-                        style={{ background: '#E7F1F0', color: '#14505E' }}>
+                        style={{ background: '#CCFBF1', color: '#0F766E' }}>
                         {d.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -515,15 +515,15 @@ function HomePage() {
                 <h2 className="font-display font-bold text-[15px] text-ink">
                   {t('home.recentTitle') || 'So\'nggi faoliyat'}
                 </h2>
-                <button onClick={() => navigate('/customers')} className="text-[12px] font-semibold text-saffron-600">
+                <button onClick={() => navigate('/customers')} className="text-[12px] font-semibold text-primary">
                   {t('home.viewAll') || 'Barchasi'} →
                 </button>
               </div>
 
               {filteredRecent.length === 0 ? (
                 <div className="bg-white rounded-2xl p-8 text-center border border-border">
-                  <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3" style={{ background: '#E7F1F0' }}>
-                    <span className="material-symbols-outlined text-teal-500 text-2xl">receipt_long</span>
+                  <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3 bg-primary/10">
+                    <span className="material-symbols-outlined text-primary text-2xl">receipt_long</span>
                   </div>
                   <p className="text-[14px] text-ink-soft">{t('home.noRecentActivity')}</p>
                   <p className="text-[12px] text-ink-faint mt-1">{t('home.plusHint')}</p>
@@ -570,7 +570,7 @@ function HomePage() {
 
       {/* FAB Add */}
       <button onClick={() => navigate('/add')} aria-label={t('home.addTransaction')}
-        className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-full bg-teal-700 text-white flex items-center justify-center shadow-elevated active:scale-[0.95] transition-transform">
+        className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-elevated active:scale-[0.95] transition-transform">
         <span className="material-symbols-outlined text-[28px] fill-1">add</span>
       </button>
     </div>

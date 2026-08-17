@@ -634,7 +634,7 @@ function AddTransactionPage() {
 
       {/* Submit — fixed bottom */}
       <div
-        className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-paper/90 backdrop-blur-xl border-t border-border z-40"
+        className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-white/90 backdrop-blur-xl border-t border-border z-40"
         style={keyboardHeight > 0 ? { bottom: keyboardHeight + 80 } : undefined}
       >
         <button

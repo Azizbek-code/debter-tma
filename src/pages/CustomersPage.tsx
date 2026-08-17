@@ -78,7 +78,7 @@ function CustomersPage() {
   ];
 
   return (
-    <div className="min-h-dvh pb-28" style={{ background: '#EDEAE0' }}>
+    <div className="min-h-dvh pb-28" style={{ background: '#F8FAFC' }}>
       <div className="max-w-lg mx-auto">
         <FirstVisitHint pageKey="customers" text={t('hints.customers')} />
 
@@ -87,8 +87,7 @@ function CustomersPage() {
           <h1 className="font-display font-bold text-[22px] text-ink">{t('customers.title', 'Mijozlar')}</h1>
           <button
             onClick={() => navigate('/add-customer')}
-            className="flex items-center gap-1 px-4 py-2 rounded-full text-[14px] font-semibold text-white active:scale-[0.97] transition-transform"
-            style={{ background: '#14505E' }}
+            className="flex items-center gap-1 px-4 py-2 rounded-full text-[14px] font-semibold text-white active:scale-[0.97] transition-transform bg-primary"
           >
             <span className="material-symbols-outlined text-[18px] leading-none">add</span>
             {t('customers.new', 'Yangi')}
@@ -115,8 +114,7 @@ function CustomersPage() {
               placeholder={t('customers.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-11 pl-11 pr-4 rounded-xl text-ink placeholder:text-ink-faint text-[14px] outline-none focus:ring-2 focus:ring-teal-700/20 transition-all"
-              style={{ background: '#F7F6F1' }}
+              className="w-full h-11 pl-11 pr-4 rounded-xl text-ink placeholder:text-ink-faint text-[14px] outline-none focus:ring-2 focus:ring-primary/30 transition-all bg-white border border-border"
             />
           </div>
         </div>
@@ -133,7 +131,7 @@ function CustomersPage() {
                   : 'text-ink-soft'
               }`}
               style={{
-                background: activeTab === tab.key ? '#14505E' : '#F7F6F1',
+                background: activeTab === tab.key ? '#0F766E' : '#F1F5F9',
               }}
             >
               {tab.label}
@@ -151,11 +149,11 @@ function CustomersPage() {
             />
           </div>
         ) : (
-          <div className="mx-5 bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #E4E1D6' }}>
+          <div className="mx-5 bg-white rounded-2xl overflow-hidden border border-border">
             {filtered.length === 0 ? (
               <div className="py-12 text-center">
-                <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3" style={{ background: '#E7F1F0' }}>
-                  <span className="material-symbols-outlined text-teal-600 text-2xl">person_search</span>
+                <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3 bg-primary/10">
+                  <span className="material-symbols-outlined text-primary text-2xl">person_search</span>
                 </div>
                 <p className="text-[14px] text-ink-faint">{t('customers.notFound')}</p>
               </div>
@@ -166,13 +164,13 @@ function CustomersPage() {
                   onClick={() => handleCustomerClick(customer)}
                   className="w-full flex items-center gap-3 px-4 py-3.5 active:bg-black/[0.03] transition-colors text-left"
                   style={{
-                    borderBottom: index < filtered.length - 1 ? '1px solid #F0EDE5' : 'none',
+                    borderBottom: index < filtered.length - 1 ? '1px solid #F1F5F9' : 'none',
                   }}
                 >
                   {/* Avatar */}
                   <span
                     className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-[14px] shrink-0 select-none"
-                    style={{ background: '#14505E' }}
+                    style={{ background: '#0F766E' }}
                   >
                     {customer.name.charAt(0).toUpperCase()}
                   </span>
@@ -189,7 +187,7 @@ function CustomersPage() {
                   <div className="shrink-0 text-right">
                     <p
                       className={`font-semibold text-[15px] tabular-nums ${
-                        customer.total_debt > 0 ? 'text-red-500' : 'text-emerald-600'
+                        customer.total_debt > 0 ? 'text-owed' : 'text-paid'
                       }`}
                     >
                       {formatMoney(customer.total_debt)}

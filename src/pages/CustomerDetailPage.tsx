@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import QRCode from 'qrcode';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, Customer, Transaction } from '../lib/api';
@@ -213,6 +214,10 @@ function CustomerDetailPage() {
     }
   }
 
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [qrLoading, setQrLoading] = useState(false);
+
   const [addingPhone, setAddingPhone] = useState(false);
   const [newPhone, setNewPhone] = useState('');
 
@@ -233,12 +238,32 @@ function CustomerDetailPage() {
     }
   }
 
+  const handleShowQR = useCallback(async () => {
+    if (!id) return;
+    setQrOpen(true);
+    setQrLoading(true);
+    try {
+      const { link } = await api.generatePortalLink(id);
+      const dataUrl = await QRCode.toDataURL(link, {
+        width: 280,
+        margin: 2,
+        color: { dark: '#0F172A', light: '#FFFFFF' },
+      });
+      setQrDataUrl(dataUrl);
+    } catch {
+      toast(t('customerDetail.portalError'), 'error');
+      setQrOpen(false);
+    } finally {
+      setQrLoading(false);
+    }
+  }, [id, toast, t]);
+
   if (loading) return <PageSkeleton />;
 
   if (!customer) {
     if (error) {
       return (
-        <div style={{ background: '#EDEAE0' }} className="min-h-dvh">
+        <div style={{ background: '#F8FAFC' }} className="min-h-dvh">
           <ErrorBanner
             message={t('customerDetail.loadError')}
             onRetry={() => setReloadKey((k) => k + 1)}
@@ -248,7 +273,7 @@ function CustomerDetailPage() {
       );
     }
     return (
-      <div className="min-h-dvh px-5 pt-12 text-center" style={{ background: '#EDEAE0' }}>
+      <div className="min-h-dvh px-5 pt-12 text-center" style={{ background: '#F8FAFC' }}>
         <span className="material-symbols-outlined text-ink-faint/40 text-4xl">person_off</span>
         <p className="text-ink-faint text-[14px] mt-3">{t('customerDetail.customerNotFound')}</p>
       </div>
@@ -259,14 +284,14 @@ function CustomerDetailPage() {
   const hasDebt = remaining > 0;
 
   return (
-    <div className="min-h-dvh pb-28" style={{ background: '#EDEAE0' }}>
+    <div className="min-h-dvh pb-28" style={{ background: '#F8FAFC' }}>
       <div className="px-5 pt-4 space-y-5 max-w-lg mx-auto">
         <FirstVisitHint pageKey="customerDetail" text={t('hints.customerDetail')} />
 
         {/* Back Button */}
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-1.5 text-teal-700 active:scale-[0.97] transition-transform"
+          className="flex items-center gap-1.5 text-primary active:scale-[0.97] transition-transform"
         >
           <span className="material-symbols-outlined text-xl">arrow_back</span>
           <span className="text-[15px] font-medium">{t('customerDetail.back')}</span>
@@ -278,7 +303,7 @@ function CustomerDetailPage() {
             {/* Avatar */}
             <div
               className="w-[72px] h-[72px] rounded-full flex items-center justify-center font-display font-bold text-[28px] text-white shrink-0"
-              style={{ background: '#14505E' }}
+              style={{ background: '#0F766E' }}
             >
               {customer.name.charAt(0).toUpperCase()}
             </div>
@@ -294,7 +319,7 @@ function CustomerDetailPage() {
             ) : !addingPhone ? (
               <button
                 onClick={() => setAddingPhone(true)}
-                className="text-[14px] text-teal-700 mt-1 flex items-center gap-1"
+                className="text-[14px] text-primary mt-1 flex items-center gap-1"
               >
                 <span className="material-symbols-outlined text-sm">add</span>
                 {t('customerDetail.phoneLabel')}
@@ -310,14 +335,13 @@ function CustomerDetailPage() {
                   value={newPhone}
                   onChange={(e) => setNewPhone(formatPhoneInput(e.target.value))}
                   placeholder="+998 90 123 45 67"
-                  className="flex-1 h-10 px-3 rounded-xl text-[14px] text-ink outline-none focus:ring-2 focus:ring-teal-700/20"
-                  style={{ background: '#F7F6F1' }}
+                  className="flex-1 h-10 px-3 rounded-xl text-[14px] text-ink outline-none focus:ring-2 focus:ring-primary/30 bg-surface-muted"
                   autoFocus
                 />
                 <button
                   onClick={handleQuickAddPhone}
                   disabled={saving || !newPhone.trim()}
-                  className="h-10 px-4 bg-teal-700 text-white rounded-xl text-[13px] font-medium disabled:opacity-50 active:scale-[0.97] transition-transform"
+                  className="h-10 px-4 bg-primary text-white rounded-xl text-[13px] font-medium disabled:opacity-50 active:scale-[0.97] transition-transform"
                 >
                   {saving ? t('customerDetail.saving') : t('customerDetail.save')}
                 </button>
@@ -334,12 +358,12 @@ function CustomerDetailPage() {
             <div
               className="inline-flex items-center gap-1.5 mt-3 px-3.5 py-1 rounded-full text-[13px] font-semibold"
               style={hasDebt
-                ? { background: '#FBE6E2', color: '#C1483A' }
-                : { background: '#E4F2E7', color: '#3E8E5A' }}
+                ? { background: '#FEF2F2', color: '#DC2626' }
+                : { background: '#F0FDF4', color: '#16A34A' }}
             >
               <span
                 className="w-1.5 h-1.5 rounded-full"
-                style={{ background: hasDebt ? '#C1483A' : '#3E8E5A' }}
+                style={{ background: hasDebt ? '#DC2626' : '#16A34A' }}
               />
               {hasDebt ? t('customerDetail.debt') : t('customerDetail.paid')}
             </div>
@@ -354,7 +378,7 @@ function CustomerDetailPage() {
             {/* Edit Button */}
             <button
               onClick={startEdit}
-              className="mt-3 flex items-center gap-1.5 text-[13px] text-teal-700 font-medium active:scale-[0.97] transition-transform"
+              className="mt-3 flex items-center gap-1.5 text-[13px] text-primary font-medium active:scale-[0.97] transition-transform"
             >
               <span className="material-symbols-outlined text-[16px]">edit</span>
               {t('customerDetail.editTitle')}
@@ -378,8 +402,7 @@ function CustomerDetailPage() {
                 value={editForm.name}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder={t('customerDetail.namePlaceholder')}
-                className="w-full h-12 mt-1 px-4 rounded-xl text-[15px] text-ink outline-none focus:ring-2 focus:ring-teal-700/20"
-                style={{ background: '#F7F6F1' }}
+                className="w-full h-12 mt-1 px-4 rounded-xl text-[15px] text-ink outline-none focus:ring-2 focus:ring-primary/30 bg-surface-muted"
               />
             </div>
             <div>
@@ -390,8 +413,7 @@ function CustomerDetailPage() {
                 value={editForm.phone}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, phone: formatPhoneInput(e.target.value) }))}
                 placeholder="+998 90 123 45 67"
-                className="w-full h-12 mt-1 px-4 rounded-xl text-[15px] text-ink outline-none focus:ring-2 focus:ring-teal-700/20"
-                style={{ background: '#F7F6F1' }}
+                className="w-full h-12 mt-1 px-4 rounded-xl text-[15px] text-ink outline-none focus:ring-2 focus:ring-primary/30 bg-surface-muted"
               />
             </div>
             <div>
@@ -401,8 +423,7 @@ function CustomerDetailPage() {
                 onChange={(e) => setEditForm((prev) => ({ ...prev, notes: e.target.value }))}
                 placeholder={t('customerDetail.notesPlaceholder')}
                 rows={2}
-                className="w-full mt-1 px-4 py-3 rounded-xl text-[14px] text-ink outline-none resize-none focus:ring-2 focus:ring-teal-700/20"
-                style={{ background: '#F7F6F1' }}
+                className="w-full mt-1 px-4 py-3 rounded-xl text-[14px] text-ink outline-none resize-none focus:ring-2 focus:ring-primary/30 bg-surface-muted"
               />
             </div>
             {saveError && (
@@ -414,15 +435,14 @@ function CustomerDetailPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setEditing(false)}
-                className="flex-1 py-3.5 rounded-xl font-medium text-[15px] text-ink-soft active:scale-[0.97] transition-transform"
-                style={{ background: '#F0EDE4' }}
+                className="flex-1 py-3.5 rounded-xl font-medium text-[15px] text-ink-soft active:scale-[0.97] transition-transform bg-surface-muted"
               >
                 {t('customerDetail.cancel')}
               </button>
               <button
                 onClick={handleSaveEdit}
                 disabled={saving || !editForm.name.trim()}
-                className="flex-1 py-3.5 bg-teal-700 text-white rounded-xl font-medium text-[15px] disabled:opacity-50 active:scale-[0.97] transition-transform shadow-button"
+                className="flex-1 py-3.5 bg-primary text-white rounded-xl font-medium text-[15px] disabled:opacity-50 active:scale-[0.97] transition-transform shadow-button"
               >
                 {saving ? t('customerDetail.saving') : t('customerDetail.save')}
               </button>
@@ -436,7 +456,7 @@ function CustomerDetailPage() {
             <p className="text-[12px] text-ink-faint font-medium uppercase tracking-wider">
               {t('customerDetail.remainingDebt')}
             </p>
-            <p className="font-display font-bold text-[20px] tabular-nums mt-1 break-words" style={{ color: '#C1483A' }}>
+            <p className="font-display font-bold text-[20px] tabular-nums mt-1 break-words text-owed">
               {formatMoney(remaining)}
             </p>
           </div>
@@ -454,7 +474,7 @@ function CustomerDetailPage() {
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => navigate(`/add?customer=${id}&type=payment`)}
-            className="h-12 bg-teal-700 text-white rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-button"
+            className="h-12 bg-primary text-white rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform shadow-button"
           >
             <span className="material-symbols-outlined text-lg">payments</span>
             {t('customerDetail.addPaymentBtn')}
@@ -462,8 +482,7 @@ function CustomerDetailPage() {
           <button
             onClick={handleNotify}
             disabled={notifying}
-            className="h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform disabled:opacity-50"
-            style={{ background: '#F0EDE4', color: '#1E2A2C' }}
+            className="h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform disabled:opacity-50 bg-surface-muted text-text-secondary"
           >
             {notifying ? (
               <span className="material-symbols-outlined text-lg animate-spin">sync</span>
@@ -476,8 +495,7 @@ function CustomerDetailPage() {
           </button>
           <button
             onClick={() => navigate(`/add?customer=${id}&type=debt`)}
-            className="h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform"
-            style={{ background: '#FBE6E2', color: '#C1483A' }}
+            className="h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform bg-owed-bg text-owed"
           >
             <span className="material-symbols-outlined text-lg">add</span>
             {t('customerDetail.addDebtBtn')}
@@ -485,8 +503,7 @@ function CustomerDetailPage() {
           <button
             onClick={handleSendDebtLink}
             disabled={sendingLink}
-            className="h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform disabled:opacity-50"
-            style={{ background: '#E7F1F0', color: '#14505E' }}
+            className="h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform disabled:opacity-50 bg-primary/10 text-primary"
           >
             {sendingLink ? (
               <span className="material-symbols-outlined text-lg animate-spin">sync</span>
@@ -499,9 +516,44 @@ function CustomerDetailPage() {
           </button>
         </div>
 
+        {/* QR Code Button */}
+        <button
+          onClick={handleShowQR}
+          className="w-full h-12 rounded-2xl font-medium text-[14px] flex items-center justify-center gap-2 active:scale-[0.97] transition-transform border border-border bg-white text-text-secondary"
+        >
+          <span className="material-symbols-outlined text-lg">qr_code_2</span>
+          {t('customerDetail.showQR', 'QR ko\'rish')}
+        </button>
+
+        {/* QR Modal */}
+        {qrOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setQrOpen(false)}>
+            <div className="bg-white rounded-3xl p-6 mx-5 max-w-sm w-full space-y-4 animate-slide-up" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-lg text-text-primary">{customer?.name}</h3>
+                <button onClick={() => setQrOpen(false)} className="w-9 h-9 flex items-center justify-center rounded-xl text-text-hint hover:bg-surface-muted active:scale-[0.97] transition-all">
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </div>
+              <div className="flex justify-center">
+                {qrLoading ? (
+                  <div className="w-[280px] h-[280px] rounded-2xl bg-surface-muted flex items-center justify-center">
+                    <span className="material-symbols-outlined text-4xl text-text-hint animate-spin">sync</span>
+                  </div>
+                ) : qrDataUrl ? (
+                  <img src={qrDataUrl} alt="QR Code" className="w-[280px] h-[280px] rounded-2xl" />
+                ) : null}
+              </div>
+              <p className="text-center text-[13px] text-text-hint">
+                {t('customerDetail.qrHint', 'Mijoz QR kodni skanerlash orqali portalga kirishi mumkin')}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Digital receipt result */}
         {receipt.mode === 'bot' && !notifying && (
-          <div className="rounded-2xl p-4 flex items-center gap-3 animate-fade-in" style={{ background: '#E4F2E7' }}>
+          <div className="rounded-2xl p-4 flex items-center gap-3 animate-fade-in bg-paid-bg">
             <span className="material-symbols-outlined text-paid text-lg">check_circle</span>
             <p className="text-[14px] font-semibold text-paid flex-1">{t('receipt.sentToBot')}</p>
             <button onClick={() => receipt.reset()} className="p-1 text-ink-faint" aria-label={t('common.close')}>
@@ -513,7 +565,7 @@ function CustomerDetailPage() {
         {receipt.mode === 'share' && receipt.imageUrl && receipt.shareText && (
           <div className="bg-white rounded-2xl p-4 shadow-card space-y-3 animate-fade-in">
             <div className="flex items-center gap-3">
-              <span className="material-symbols-outlined text-teal-700 text-lg">check_circle</span>
+              <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
               <p className="text-[14px] font-semibold text-ink flex-1">{t('receipt.shareReady')}</p>
               <button onClick={() => receipt.reset()} className="p-1 text-ink-faint" aria-label={t('common.close')}>
                 <span className="material-symbols-outlined text-lg">close</span>
@@ -522,7 +574,7 @@ function CustomerDetailPage() {
             <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
               <button
                 onClick={() => openReceiptShare(buildShareLinks(receipt.imageUrl!, receipt.shareText!).telegram)}
-                className="h-11 rounded-xl bg-teal-700 text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform shadow-button"
+                className="h-11 rounded-xl bg-primary text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform shadow-button"
               >
                 <span className="material-symbols-outlined text-lg">send</span>
                 {t('receipt.sendInTelegram')}
@@ -544,8 +596,7 @@ function CustomerDetailPage() {
                   toast(t('receipt.error'), 'error');
                 }
               }}
-              className="w-full h-11 rounded-xl text-[13px] font-medium text-ink-soft flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
-              style={{ background: '#F0EDE4' }}
+              className="w-full h-11 rounded-xl text-[13px] font-medium text-ink-soft flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform bg-surface-muted"
             >
               <span className="material-symbols-outlined text-lg">content_copy</span>
               {t('receipt.copyLink')}
@@ -570,8 +621,8 @@ function CustomerDetailPage() {
                   onClick={() => setFilter(tab.key)}
                   className="px-4 py-2 rounded-full text-[13px] font-medium active:scale-[0.97] transition-all"
                   style={filter === tab.key
-                    ? { background: '#14505E', color: '#FFFFFF' }
-                    : { background: '#F0EDE4', color: '#5C6B6C' }}
+                    ? { background: '#0F766E', color: '#FFFFFF' }
+                    : { background: '#F1F5F9', color: '#475569' }}
                 >
                   {tab.label}
                 </button>
@@ -581,8 +632,8 @@ function CustomerDetailPage() {
 
           {filteredTransactions.length === 0 ? (
             <div className="bg-white rounded-2xl p-10 text-center shadow-card">
-              <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3" style={{ background: '#E7F1F0' }}>
-                <span className="material-symbols-outlined text-teal-500 text-2xl">receipt_long</span>
+              <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3 bg-primary/10">
+                <span className="material-symbols-outlined text-primary text-2xl">receipt_long</span>
               </div>
               <p className="text-[14px] text-ink-soft mt-1">{t('customerDetail.noActions')}</p>
             </div>
@@ -598,7 +649,7 @@ function CustomerDetailPage() {
                     <div className="flex items-center gap-3">
                       <div
                         className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                        style={{ background: isDebt ? '#FBE6E2' : '#E4F2E7' }}
+                        style={{ background: isDebt ? '#FEF2F2' : '#F0FDF4' }}
                       >
                         <span className={`material-symbols-outlined text-lg ${isDebt ? 'text-owed' : 'text-paid'}`}>
                           {isDebt ? 'arrow_upward' : 'arrow_downward'}

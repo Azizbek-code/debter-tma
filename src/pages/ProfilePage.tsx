@@ -81,14 +81,14 @@ function ProfilePage() {
   const roleLabel = profile?.role === 'shop_owner' ? t('profile.roleShopOwner') : t('profile.roleUser');
 
   return (
-    <div style={{ background: '#EDEAE0' }} className="min-h-screen">
+    <div style={{ background: '#F8FAFC' }} className="min-h-screen">
       <div className="px-4 pt-4 space-y-4 max-w-lg mx-auto pb-28">
 
         {/* ── Profile Header ── */}
         <section className="bg-white rounded-2xl p-6 shadow-card flex flex-col items-center text-center">
           <div
             className="w-20 h-20 rounded-full flex items-center justify-center font-display font-bold text-[28px] mb-3"
-            style={{ background: '#E7F1F0', color: '#14505E' }}
+            style={{ background: '#CCFBF1', color: '#0F766E' }}
           >
             {displayName.charAt(0).toUpperCase()}
           </div>
@@ -105,9 +105,9 @@ function ProfilePage() {
             aria-expanded={editing}
             className="mt-4 w-full h-10 rounded-xl flex items-center justify-center gap-2 text-[13px] font-medium transition-all active:scale-[0.97]"
             style={{
-              background: editing ? '#E7F1F0' : '#F7F6F1',
-              color: '#14505E',
-              border: '1px solid #E4E1D6',
+              background: editing ? '#F0FDFA' : '#F1F5F9',
+              color: '#0F766E',
+              border: '1px solid #E2E8F0',
             }}
           >
             <span className="material-symbols-outlined text-lg">
@@ -184,29 +184,29 @@ function ProfilePage() {
           <h3 className="px-1 mb-2 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
             {t('profile.accountInfo')}
           </h3>
-          <div className="bg-white rounded-2xl shadow-card overflow-hidden divide-y" style={{ borderColor: '#E4E1D6' }}>
+          <div className="bg-white rounded-2xl shadow-card overflow-hidden divide-y">
             {profile?.phone && (
               <div className="flex items-center gap-3 p-4">
-                <span className="material-symbols-outlined text-teal-700 text-xl">phone</span>
+                <span className="material-symbols-outlined text-primary text-xl">phone</span>
                 <p className="text-[15px] text-ink">{profile.phone}</p>
               </div>
             )}
             {profile?.email && !profile.email.startsWith('tg_') && (
               <div className="flex items-center gap-3 p-4">
-                <span className="material-symbols-outlined text-teal-700 text-xl">email</span>
+                <span className="material-symbols-outlined text-primary text-xl">email</span>
                 <p className="text-[15px] text-ink truncate">{profile.email}</p>
               </div>
             )}
             <div className="flex items-center justify-between gap-3 p-4">
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">telegram</span>
+                <span className="material-symbols-outlined text-primary text-xl">telegram</span>
                 <p className="text-[15px] text-ink">{t('profile.connectedTelegram')}</p>
               </div>
               <Badge tone="success">{t('profile.active')}</Badge>
             </div>
             {profile?.created_at && (
               <div className="flex items-center gap-3 p-4">
-                <span className="material-symbols-outlined text-teal-700 text-xl">calendar_today</span>
+                <span className="material-symbols-outlined text-primary text-xl">calendar_today</span>
                 <div>
                   <p className="text-[15px] text-ink">{t('profile.registered')}</p>
                   <p className="text-[12px] text-ink-faint">{formatDateLocale(profile.created_at)}</p>
@@ -221,13 +221,13 @@ function ProfilePage() {
           <h3 className="px-1 mb-2 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
             {t('profile.quickLinks')}
           </h3>
-          <div className="bg-white rounded-2xl shadow-card overflow-hidden divide-y" style={{ borderColor: '#E4E1D6' }}>
+          <div className="bg-white rounded-2xl shadow-card overflow-hidden divide-y">
             <button
               onClick={() => navigate('/settings')}
               className="w-full flex items-center justify-between p-4 min-h-[52px] active:bg-surface-input transition-colors text-left"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">settings</span>
+                <span className="material-symbols-outlined text-primary text-xl">settings</span>
                 <p className="text-[15px] text-ink">{t('profile.settings')}</p>
               </div>
               <span className="material-symbols-outlined text-ink-faint text-xl">chevron_right</span>
@@ -237,7 +237,7 @@ function ProfilePage() {
               className="w-full flex items-center justify-between p-4 min-h-[52px] active:bg-surface-input transition-colors text-left"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">verified_user</span>
+                <span className="material-symbols-outlined text-primary text-xl">verified_user</span>
                 <p className="text-[15px] text-ink">{t('profile.reputation')}</p>
               </div>
               <span className="material-symbols-outlined text-ink-faint text-xl">chevron_right</span>
@@ -247,7 +247,7 @@ function ProfilePage() {
               className="w-full flex items-center justify-between p-4 min-h-[52px] active:bg-surface-input transition-colors text-left"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">analytics</span>
+                <span className="material-symbols-outlined text-primary text-xl">analytics</span>
                 <p className="text-[15px] text-ink">{t('profile.aiInsights')}</p>
               </div>
               <span className="material-symbols-outlined text-ink-faint text-xl">chevron_right</span>
