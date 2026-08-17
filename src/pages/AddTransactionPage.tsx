@@ -138,7 +138,7 @@ function AddTransactionPage() {
   const showAmountError = amount.length > 0 && !amountValid;
 
   const selectedCustomer = customers.find(c => c.id === customerId);
-  const outstanding = Math.max((selectedCustomer?.total_debt ?? 0) - (selectedCustomer?.total_paid ?? 0), 0);
+  const outstanding = Math.round(Math.max((selectedCustomer?.total_debt ?? 0) - (selectedCustomer?.total_paid ?? 0), 0));
   const activeDebts = customerDebts
     .filter(d => d.debt_status !== 'paid' && (d.amount - (d.paid_amount ?? 0)) > 0)
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());

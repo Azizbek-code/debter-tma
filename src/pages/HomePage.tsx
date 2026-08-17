@@ -53,6 +53,18 @@ function HomePage() {
     loadDebtors();
   }, []);
 
+  useEffect(() => {
+    function onVisibility() {
+      if (document.visibilityState === 'visible') {
+        loadDashboard();
+        loadRecentActivity();
+        loadDebtors();
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
   async function checkPending() {
     const pending = await getPendingTransactions();
     setPendingCount(pending.length);

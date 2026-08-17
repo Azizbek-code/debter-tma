@@ -14,7 +14,7 @@ function getLocale(): string {
 export function formatMoney(amount: number | string): string {
   const value = typeof amount === 'string' ? parseFloat(amount) : amount;
   if (!Number.isFinite(value)) return '0';
-  return new Intl.NumberFormat(getLocale()).format(value);
+  return new Intl.NumberFormat(getLocale()).format(Math.round(value));
 }
 
 export function formatMoneyWithCurrency(amount: number | string, currency?: string): string {
