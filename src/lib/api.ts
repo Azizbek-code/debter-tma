@@ -271,6 +271,15 @@ export interface Customer {
   created_at?: string;
 }
 
+export interface Debtor {
+  id: string;
+  name: string;
+  phone?: string;
+  total_debt: number;
+  paid: number;
+  outstanding: number;
+}
+
 export interface Transaction {
   id: string;
   customer_id: string;
@@ -477,6 +486,7 @@ export const api = {
   getDailyPayments: (days = 30) => request<DailyPayment[]>(`/dashboard/daily-payments?days=${days}`),
 
   getRecentActivity: (limit = 10) => request<RecentActivity[]>(`/dashboard/recent-activity?limit=${limit}`),
+  getTopDebtors: (limit = 5) => request<Debtor[]>(`/dashboard/debtors?limit=${limit}`),
 
   // ===== CUSTOMERS =====
   getCustomers: (search?: string) =>

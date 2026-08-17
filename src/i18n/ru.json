@@ -53,6 +53,8 @@
   "home.totalPaid": "Всего оплачено",
   "home.searchPlaceholder": "Поиск клиента по имени или номеру...",
   "home.recentTitle": "Последние операции",
+  "home.debtorsTitle": "Должники",
+  "home.pay": "Оплатить",
   "home.noRecentActivity": "Операций пока нет",
   "home.addTransaction": "Добавить долг/оплату",
   "home.searchGoToCustomers": "Показать всех клиентов",

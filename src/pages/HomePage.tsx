@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, DashboardData, VoiceCandidate, Customer, RecentActivity, handleLimitError } from '../lib/api';
+import { api, DashboardData, VoiceCandidate, Customer, RecentActivity, Debtor, handleLimitError } from '../lib/api';
 import { getUserName, hapticNotification, hapticImpact } from '../lib/telegram';
 import { diagnoseMicDenial, getTelegramPlatform, MicIssueReason } from '../lib/microphone';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
@@ -21,6 +21,7 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [debtors, setDebtors] = useState<Debtor[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [pullDistance, setPullDistance] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -49,6 +50,7 @@ function HomePage() {
     loadDashboard();
     checkPending();
     loadRecentActivity();
+    loadDebtors();
   }, []);
 
   async function checkPending() {
@@ -85,10 +87,19 @@ function HomePage() {
     }
   }
 
+  async function loadDebtors() {
+    try {
+      const list = await api.getTopDebtors(5);
+      setDebtors(list);
+    } catch {
+      setDebtors([]);
+    }
+  }
+
   async function handleRefresh() {
     setRefreshing(true);
     setPullDistance(0);
-    await Promise.all([loadDashboard(), loadRecentActivity(), checkPending()]);
+    await Promise.all([loadDashboard(), loadRecentActivity(), loadDebtors(), checkPending()]);
     setRefreshing(false);
   }
 
@@ -752,6 +763,42 @@ function HomePage() {
           </div>
         </button>
       </section>
+
+      {/* Top Debtors — Quick Pay */}
+      {debtors.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold text-[17px] text-text-primary dark:text-white">{t('home.debtorsTitle')}</h2>
+            <button onClick={() => navigate('/customers')} className="text-[13px] font-medium text-primary">
+              {t('home.viewAll')}
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {debtors.map((d) => (
+              <div key={d.id} className="bg-surface-card dark:bg-dark-card rounded-2xl p-3.5 border border-border/30 dark:border-dark-border/30 flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-error-bg flex items-center justify-center shrink-0">
+                  <span className="text-[15px] font-semibold text-error-dark">
+                    {d.name.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[15px] font-semibold text-text-primary dark:text-white truncate">{d.name}</p>
+                  <p className="text-[12px] text-text-hint mt-0.5">
+                    {formatMoney(d.outstanding)}
+                    <span className="text-[11px] font-medium ml-1">{currencySuffix()}</span>
+                  </p>
+                </div>
+                <button
+                  onClick={() => navigate(`/add?customer=${d.id}&type=payment`)}
+                  className="px-4 py-2 rounded-xl bg-success text-white text-[13px] font-medium shadow-button active:scale-[0.95] transition-transform shrink-0"
+                >
+                  {t('home.pay')}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Recent Activity */}
       <section>
