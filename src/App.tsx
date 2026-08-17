@@ -98,7 +98,7 @@ function App() {
 
   return (
     <SubscriptionProvider>
-      <div className="min-h-dvh bg-surface-bg dark:bg-dark-bg text-text-primary dark:text-white pb-20">
+      <div className="min-h-dvh bg-surface-bg text-text-primary pb-20">
         <Header
           onMenuClick={() => setDrawerOpen(true)}
         />
