@@ -5,39 +5,64 @@
 @tailwind utilities;
 
 :root {
-  --brand: #F97316;
-  --brand-light: #FFEDD5;
-  --primary: #0EA5E9;
-  --primary-light: #E0F2FE;
-  --owed: #EF4444;
-  --owed-bg: #FEE2E2;
-  --paid: #22C55E;
-  --paid-bg: #DCFCE7;
-  --paper: #F9FAFB;
+  /* PREMIUM EMERALD PRIMARY */
+  --primary: #0F766E;
+  --primary-hover: #0D665F;
+  --primary-active: #115E59;
+  --primary-soft: #CCFBF1;
+  --primary-light: #F0FDFA;
+
+  /* BRAND IDENTITY */
+  --brand: #0F766E;
+  --brand-light: #F0FDFA;
+
+  /* FINANCIAL COLORS */
+  --owed: #DC2626;
+  --owed-bg: #FEF2F2;
+  --paid: #16A34A;
+  --paid-bg: #F0FDF4;
+
+  /* BACKGROUNDS */
+  --paper: #F8FAFC;
   --card: #FFFFFF;
-  --ink: #111827;
-  --ink-soft: #6B7280;
-  --ink-faint: #9CA3AF;
-  --border: #E5E7EB;
+  --surface: #F8FAFC;
+  --surface-muted: #F1F5F9;
+
+  /* TEXT (SLATE) */
+  --ink: #0F172A;
+  --ink-soft: #475569;
+  --ink-faint: #94A3B8;
+
+  /* BORDERS */
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+
+  /* SEMANTIC */
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+  --info: #2563EB;
+
+  /* RADIUS */
   --radius-lg: 24px;
   --radius-md: 20px;
-  --radius-sm: 12px;
+  --radius-sm: 16px;
 
   /* Legacy support */
-  --teal-900: #0369A1;
-  --teal-700: #0284C7;
-  --teal-500: #0EA5E9;
-  --teal-100: #E0F2FE;
-  --saffron-600: #EA580C;
-  --saffron-500: #F97316;
-  --saffron-100: #FFEDD5;
+  --teal-900: #115E59;
+  --teal-700: #0D9488;
+  --teal-500: #14B8A6;
+  --teal-100: #CCFBF1;
+  --saffron-600: #D97706;
+  --saffron-500: #F59E0B;
+  --saffron-100: #FEF3C7;
 }
 
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #F9FAFB;
-    color: #111827;
+    background-color: #F8FAFC;
+    color: #0F172A;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
@@ -45,10 +70,11 @@
     overflow-x: hidden;
     min-height: 100vh;
     min-height: 100dvh;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   :focus-visible {
-    outline: 2px solid #F97316;
+    outline: 2px solid #0F766E;
     outline-offset: 2px;
     border-radius: 8px;
   }

@@ -3,11 +3,11 @@ import { ReactNode } from 'react';
 export type BadgeTone = 'primary' | 'success' | 'error' | 'warning' | 'neutral';
 
 const toneClasses: Record<BadgeTone, string> = {
-  primary: 'bg-primary-100 text-primary-700',
-  success: 'bg-success-100 text-success-700',
-  error: 'bg-error-100 text-error-700',
-  warning: 'bg-brand-100 text-brand-700',
-  neutral: 'bg-gray-100 text-gray-700 dark:bg-dark-input dark:text-white',
+  primary: 'bg-primary-100 text-primary-800',
+  success: 'bg-success-100 text-success-800',
+  error: 'bg-error-100 text-error-800',
+  warning: 'bg-warning-100 text-warning-800',
+  neutral: 'bg-surface-muted text-text-secondary dark:bg-dark-input dark:text-white',
 };
 
 export interface BadgeProps {
