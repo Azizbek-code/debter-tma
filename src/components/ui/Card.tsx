@@ -11,7 +11,7 @@ function Card({ children, interactive = false, padded = true, className = '', ..
     <div
       className={`bg-white dark:bg-dark-card rounded-2xl shadow-card ${
         padded ? 'p-5' : ''
-      } ${interactive ? 'active:scale-[0.98] transition-transform' : ''} ${className}`}
+      } ${interactive ? 'active:scale-[0.98] transition-all hover:shadow-card-hover' : ''} ${className}`}
       {...rest}
     >
       {children}

@@ -1,7 +1,7 @@
 import { forwardRef, InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from 'react';
 
 const inputBase =
-  'w-full bg-surface-card dark:bg-dark-input text-text-primary dark:text-white outline-none focus:ring-2 focus:ring-primary/40 transition-all';
+  'w-full bg-white dark:bg-dark-input text-text-primary dark:text-white border border-border dark:border-dark-border outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400 transition-all';
 
 interface FieldShellProps {
   label?: string;
@@ -40,9 +40,9 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const inputSizeClasses = {
-  sm: 'h-10 px-3.5 text-[13px] rounded-lg',
+  sm: 'h-10 px-3.5 text-[13px] rounded-xl',
   md: 'h-12 px-4 text-[15px] rounded-xl',
-  lg: 'h-14 px-4 text-[16px] rounded-xl',
+  lg: 'h-14 px-5 text-[16px] rounded-2xl',
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(

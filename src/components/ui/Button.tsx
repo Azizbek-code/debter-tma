@@ -17,12 +17,12 @@ const baseClasses =
   'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all active:scale-[0.96] disabled:opacity-40 disabled:pointer-events-none select-none min-h-[44px]';
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-primary text-white shadow-button',
-  secondary: 'bg-surface-card dark:bg-dark-input text-text-secondary dark:text-white',
-  ghost: 'bg-transparent text-primary',
-  danger: 'bg-error text-white shadow-button',
-  success: 'bg-success text-white shadow-button',
-  outline: 'border border-border dark:border-dark-border text-text-primary dark:text-white bg-transparent',
+  primary: 'bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white shadow-button',
+  secondary: 'bg-primary-100 hover:bg-primary-200 text-primary-700 dark:bg-dark-input dark:text-white',
+  ghost: 'bg-transparent hover:bg-surface-muted text-text-secondary',
+  danger: 'bg-error-500 hover:bg-error-600 text-white shadow-button',
+  success: 'bg-success-500 hover:bg-success-600 text-white shadow-button',
+  outline: 'border-2 border-brand-500 text-brand-500 hover:bg-brand-50 bg-transparent',
 };
 
 const sizeClasses: Record<Size, string> = {
