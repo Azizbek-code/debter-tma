@@ -13,7 +13,7 @@ export function SkeletonList({ count = 3, className = '' }: SkeletonProps) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl p-4 shadow-card flex items-center gap-3"
+          className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card flex items-center gap-3"
         >
           <Skeleton className="w-11 h-11 rounded-full shrink-0" />
           <div className="flex-1 space-y-2">
@@ -35,7 +35,7 @@ export function PageSkeleton() {
         <Skeleton className="h-10 w-10 rounded-full" />
       </div>
 
-      <div className="bg-white rounded-2xl p-5 shadow-card space-y-3">
+      <div className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-3">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-8 w-48" />
         <div className="flex gap-4 pt-3">

@@ -32,16 +32,16 @@ function Header({ onMenuClick }: HeaderProps) {
   if (location.pathname === '/scan') return null;
 
   return (
-    <header className="sticky top-0 z-30 grid grid-cols-[auto_1fr_auto] items-center h-14 px-4 bg-paper/90 backdrop-blur-xl border-b border-border/60">
+    <header className="sticky top-0 z-30 grid grid-cols-[auto_1fr_auto] items-center h-14 px-4 bg-surface-bg/90 dark:bg-dark-bg/90 backdrop-blur-xl border-b border-border/40 dark:border-dark-border/40">
       <button
         onClick={onMenuClick}
         aria-label={t('nav.menu')}
         className="w-9 h-9 shrink-0 flex items-center justify-center rounded-full active:scale-[0.95] transition-transform"
       >
-        <span className="material-symbols-outlined text-text-primary text-[22px] fill-1">menu</span>
+        <span className="material-symbols-outlined text-text-primary dark:text-white text-[22px] fill-1">menu</span>
       </button>
 
-      <h1 className="font-bold text-[18px] text-text-primary tracking-tight truncate text-center">
+      <h1 className="font-bold text-[18px] text-text-primary dark:text-white tracking-tight truncate text-center">
         {getTitle()}
       </h1>
 
@@ -50,7 +50,7 @@ function Header({ onMenuClick }: HeaderProps) {
         aria-label={t('header.close')}
         className="w-9 h-9 flex items-center justify-center rounded-full active:scale-[0.95] transition-transform"
       >
-        <span className="material-symbols-outlined text-text-hint text-[22px]">close</span>
+        <span className="material-symbols-outlined text-text-hint dark:text-text-hint/70 text-[22px]">close</span>
       </button>
     </header>
   );

@@ -16,7 +16,7 @@ export function LockScreen({ onUpgrade }: LockScreenProps) {
       <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-5">
         <span className="material-symbols-outlined text-primary text-[40px] fill-1">lock</span>
       </div>
-      <h2 className="text-xl font-bold text-text-primary mb-2">
+      <h2 className="text-xl font-bold text-text-primary dark:text-white mb-2">
         {t('lock.title')}
       </h2>
       <p className="text-[14px] text-text-hint leading-relaxed mb-6 max-w-[300px]">

@@ -37,7 +37,7 @@ function FirstVisitHint({ pageKey, text, className = '', variant = 'light' }: Fi
       className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 animate-fade-in ${
         dark
           ? 'bg-[#2d3436]/60 backdrop-blur-xl text-white'
-          : 'bg-surface-muted text-text-primary'
+          : 'bg-surface-muted text-text-primary dark:text-white'
       } ${className}`}
     >
       <span

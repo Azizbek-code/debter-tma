@@ -132,7 +132,7 @@ function RemindersPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-xl text-text-primary">{t('reminders.title')}</h1>
+        <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('reminders.title')}</h1>
         <button
           onClick={() => setShowForm(!showForm)}
           aria-label={t('reminders.addTooltip')}
@@ -147,15 +147,15 @@ function RemindersPage() {
 
       {/* Create Form */}
       {showForm && (
-        <form onSubmit={handleCreate} className="bg-white rounded-2xl p-5 space-y-4 shadow-card animate-fade-in">
-          <h3 className="font-semibold text-[15px] text-text-primary">{t('reminders.newTitle')}</h3>
+        <form onSubmit={handleCreate} className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-4 shadow-card animate-fade-in">
+          <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('reminders.newTitle')}</h3>
 
           <div>
             <label className="text-[12px] text-text-hint uppercase tracking-wider">{t('reminders.customerLabel')}</label>
             <select
               value={formData.customer_id}
               onChange={(e) => setFormData(prev => ({ ...prev, customer_id: e.target.value }))}
-              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card text-[14px] text-text-primary outline-none"
+              className="w-full h-12 mt-1 px-4 rounded-xl bg-surface-card dark:bg-dark-input text-[14px] text-text-primary dark:text-white outline-none"
               required
             >
               <option value="">{t('reminders.selectPlaceholder')}</option>
@@ -196,7 +196,7 @@ function RemindersPage() {
                 className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-[13px] font-medium transition-all ${
                   formData.channel === 'telegram'
                     ? 'bg-primary text-white'
-                    : 'bg-surface-card text-text-hint'
+                    : 'bg-surface-card dark:bg-dark-input text-text-hint'
                 }`}
               >
                 Telegram
@@ -207,7 +207,7 @@ function RemindersPage() {
                 className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-[13px] font-medium transition-all ${
                   formData.channel === 'sms'
                     ? 'bg-primary text-white'
-                    : 'bg-surface-card text-text-hint'
+                    : 'bg-surface-card dark:bg-dark-input text-text-hint'
                 }`}
               >
                 SMS
@@ -236,10 +236,10 @@ function RemindersPage() {
       ) : (
         <div className="space-y-2">
           {reminders.map((reminder) => (
-            <div key={reminder.id} className="bg-white rounded-2xl p-4 shadow-card">
+            <div key={reminder.id} className="bg-white dark:bg-dark-card rounded-2xl p-4 shadow-card">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <p className="font-medium text-[14px] text-text-primary">
+                  <p className="font-medium text-[14px] text-text-primary dark:text-white">
                     {reminder.customer_name || t('reminders.customer')}
                   </p>
                   <p className="text-[12px] text-text-hint mt-0.5">
@@ -251,7 +251,7 @@ function RemindersPage() {
                 </Badge>
               </div>
 
-              <p className="text-[13px] text-text-secondary mb-3 line-clamp-2">
+              <p className="text-[13px] text-text-secondary dark:text-gray-300 mb-3 line-clamp-2">
                 {reminder.message}
               </p>
 

@@ -18,7 +18,7 @@ const baseClasses =
 
 const variantClasses: Record<Variant, string> = {
   primary: 'bg-primary hover:bg-primary-hover active:bg-primary-active text-white shadow-button shadow-primary/40',
-  secondary: 'bg-surface-muted hover:bg-border-light text-text-secondary border border-border',
+  secondary: 'bg-surface-card/50 hover:bg-surface-card text-text-secondary border border-border backdrop-blur-sm',
   ghost: 'bg-transparent hover:bg-surface-muted/50 text-text-secondary',
   danger: 'bg-error hover:bg-error-700 text-white shadow-button',
   success: 'bg-success hover:bg-success-700 text-white shadow-button',
