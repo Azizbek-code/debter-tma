@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { api, SubscriptionPlan, UsageInfo } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatMoneyWithCurrency } from '../lib/format';
-import { PageSkeleton, ErrorBanner, Badge } from '../components/ui';
+import { PageSkeleton, ErrorBanner, Badge, Modal } from '../components/ui';
 import { useSubscription } from '../lib/subscription';
+
+const ADMIN_USERNAME = 'Akam_bozor';
 
 function SubscriptionPage() {
   const { t } = useTranslation();
@@ -17,6 +19,8 @@ function SubscriptionPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [subscribing, setSubscribing] = useState<string | null>(null);
   const [subscribeError, setSubscribeError] = useState('');
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
 
   useEffect(() => {
     loadData();
@@ -42,6 +46,12 @@ function SubscriptionPage() {
   }
 
   async function handleSubscribe(planId: string) {
+    const plan = plans.find(p => p.id === planId);
+    if (plan && parseInt(plan.price_monthly) > 0) {
+      setSelectedPlan(plan);
+      setShowContactModal(true);
+      return;
+    }
     setSubscribing(planId);
     setSubscribeError('');
     try {
@@ -247,6 +257,37 @@ function SubscriptionPage() {
           </section>
         </>
       )}
+
+      {/* Admin Contact Modal */}
+      <Modal open={showContactModal} onClose={() => setShowContactModal(false)}>
+        <div className="p-6 text-center space-y-4">
+          <div className="w-14 h-14 rounded-full bg-primary/10 mx-auto flex items-center justify-center">
+            <span className="material-symbols-outlined text-primary text-2xl">support_agent</span>
+          </div>
+          <h3 className="font-bold text-lg text-text-primary dark:text-white">{t('subscription.contactAdminTitle')}</h3>
+          <p className="text-[14px] text-text-hint leading-relaxed">
+            {t('subscription.contactAdminDesc', { plan: selectedPlan?.display_name || '' })}
+          </p>
+          <div className="bg-surface-muted dark:bg-dark-input rounded-xl p-4 space-y-2">
+            <p className="text-[13px] text-text-hint">{t('subscription.adminTelegram')}</p>
+            <a
+              href={`https://t.me/${ADMIN_USERNAME}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-medium text-[14px] shadow-button active:scale-[0.97] transition-transform"
+            >
+              <span className="material-symbols-outlined text-[18px]">telegram</span>
+              @{ADMIN_USERNAME}
+            </a>
+          </div>
+          <button
+            onClick={() => setShowContactModal(false)}
+            className="w-full py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform"
+          >
+            {t('subscription.close')}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
