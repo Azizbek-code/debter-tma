@@ -309,6 +309,15 @@ function HomePage() {
   const outstanding = dashboard ? Math.round(dashboard.outstanding_debt ?? 0) : 0;
   const userName = getUserName();
 
+  const statBoxes = dashboard
+    ? [
+        { label: t('home.outstandingDebt'), value: formatMoney(outstanding), color: 'text-owed' },
+        { label: t('home.totalDebt'), value: formatMoney(Math.round(dashboard.total_debt ?? 0)), color: 'text-ink' },
+        { label: t('home.totalPaid'), value: formatMoney(Math.round(dashboard.total_paid ?? 0)), color: 'text-paid' },
+        { label: t('home.todayIncome') || 'Bugungi tushum', value: formatMoney(Math.round(dashboard.today_paid ?? 0)), color: 'text-ink' },
+      ]
+    : [];
+
   return (
     <div
       className="min-h-dvh pb-28"
@@ -325,38 +334,32 @@ function HomePage() {
         </div>
       )}
 
-      <div className="px-5 pt-4 space-y-5 max-w-lg mx-auto">
-        {/* Greeting */}
-        <p className="text-sm font-medium text-ink-soft">
-          {t('home.greeting')} <b className="text-ink">{userName}</b> 👋
-        </p>
+      <div className="px-5 pt-5 space-y-6 max-w-lg mx-auto">
+        {/* ===== GREETING ===== */}
+        <div>
+          <h1 className="font-display text-[22px] font-bold text-ink leading-tight">
+            {t('home.greeting')} {userName} 👋
+          </h1>
+          <p className="text-[13px] text-ink-soft mt-1">
+            {t('home.greetingSubtitle') || 'Bugun ham ishlaringiz yurishsin'}
+          </p>
+        </div>
 
-        {/* ===== BALANCE CARD ===== */}
+        {/* ===== STATS GRID ===== */}
         {dashboard && (
-          <div className="relative overflow-hidden rounded-2xl p-5" style={{ background: 'linear-gradient(135deg, #14505E 0%, #1F6E7D 100%)' }}>
-            <div className="absolute right-[-10px] top-[-10px] w-[90px] h-[90px] opacity-10"
-              style={{
-                background: 'repeating-linear-gradient(45deg, #fff 0 6px, transparent 6px 14px)',
-                borderRadius: '50%',
-              }}
-            />
-            <p className="text-[12px] text-white/70 font-medium">{t('home.outstandingDebt')}</p>
-            <p className="font-display text-[32px] font-extrabold text-white mt-1.5 tabular-nums">
-              {formatMoney(outstanding)} <span className="text-[16px] font-semibold">{currencySuffix()}</span>
+          <div>
+            <p className="text-[12px] font-semibold text-ink-faint uppercase tracking-wider mb-3">
+              {t('home.totalBalance') || 'Umumiy balans'}
             </p>
-            <div className="flex gap-2.5 mt-4">
-              <div className="flex-1 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.12)' }}>
-                <p className="text-[11px] text-white/80">{t('home.totalDebt')}</p>
-                <p className="font-display text-[15px] font-bold text-white mt-0.5 tabular-nums">
-                  {formatMoney(Math.round(dashboard.total_debt ?? 0))}
-                </p>
-              </div>
-              <div className="flex-1 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.12)' }}>
-                <p className="text-[11px] text-white/80">{t('home.totalPaid')}</p>
-                <p className="font-display text-[15px] font-bold text-white mt-0.5 tabular-nums">
-                  {formatMoney(Math.round(dashboard.total_paid ?? 0))}
-                </p>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              {statBoxes.map((stat) => (
+                <div key={stat.label} className="bg-white rounded-2xl p-4 border border-border">
+                  <p className="text-[11px] text-ink-faint font-medium">{stat.label}</p>
+                  <p className={`font-display text-[20px] font-extrabold mt-1.5 tabular-nums ${stat.color}`}>
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -428,55 +431,77 @@ function HomePage() {
               </section>
             )}
 
-            {/* Quick Actions */}
-            <section className="grid grid-cols-2 gap-3">
-              <button onClick={() => navigate('/add?type=debt')}
-                className="flex items-center gap-3 p-4 bg-white rounded-2xl active:scale-[0.97] transition-transform shadow-card">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#FBE6E2' }}>
-                  <span className="material-symbols-outlined text-owed text-xl">add</span>
-                </div>
-                <div className="text-left">
-                  <p className="font-semibold text-[14px] text-ink">{t('home.addDebt')}</p>
-                  <p className="text-[11px] text-ink-faint">{t('home.newDebt')}</p>
-                </div>
-              </button>
-              <button onClick={() => navigate('/add?type=payment')}
-                className="flex items-center gap-3 p-4 bg-white rounded-2xl active:scale-[0.97] transition-transform shadow-card">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#E4F2E7' }}>
-                  <span className="material-symbols-outlined text-paid text-xl">payments</span>
-                </div>
-                <div className="text-left">
-                  <p className="font-semibold text-[14px] text-ink">{t('home.payment')}</p>
-                  <p className="text-[11px] text-ink-faint">{t('home.addPayment')}</p>
-                </div>
-              </button>
+            {/* ===== QUICK ACTIONS ===== */}
+            <section>
+              <h2 className="font-display font-bold text-[15px] text-ink mb-3">
+                {t('home.quickActions') || 'Tezkor amallar'}
+              </h2>
+              <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1">
+                <button onClick={() => navigate('/add?type=debt')}
+                  className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#FBE6E2' }}>
+                    <span className="material-symbols-outlined text-owed text-xl">person_add</span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-ink text-center leading-tight">{t('home.addCustomer') || 'Yangi mijoz'}</span>
+                </button>
+                <button onClick={() => navigate('/add?type=debt')}
+                  className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#FBE6E2' }}>
+                    <span className="material-symbols-outlined text-owed text-xl">add</span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-ink text-center leading-tight">{t('home.addRecord') || 'Yozuv qo\'shish'}</span>
+                </button>
+                <button onClick={() => navigate('/add?type=payment')}
+                  className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#E4F2E7' }}>
+                    <span className="material-symbols-outlined text-paid text-xl">payments</span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-ink text-center leading-tight">{t('home.addPayment') || 'To\'lov kiritish'}</span>
+                </button>
+                <button onClick={() => navigate('/reports')}
+                  className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#E7F1F0' }}>
+                    <span className="material-symbols-outlined text-teal-700 text-xl">bar_chart</span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-ink text-center leading-tight">{t('home.reports') || 'Hisobotlar'}</span>
+                </button>
+              </div>
             </section>
 
-            {/* Debtors */}
+            {/* ===== TOP DEBTORS ===== */}
             {debtors.length > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-display font-bold text-[15px] text-ink">{t('home.debtorsTitle')}</h2>
+                  <h2 className="font-display font-bold text-[15px] text-ink">
+                    {t('home.debtorsTitle') || 'Eng ko\'p qarzdorlar'}
+                  </h2>
                   <button onClick={() => navigate('/customers')} className="text-[12px] font-semibold text-saffron-600">
-                    {t('home.viewAll')} →
+                    {t('home.viewAll') || 'Barchasi'} →
                   </button>
                 </div>
-                <div className="space-y-2.5">
+                <div className="bg-white rounded-2xl border border-border divide-y divide-border overflow-hidden">
                   {debtors.map((d) => (
-                    <div key={d.id} className="bg-white rounded-2xl p-3.5 border flex items-center gap-3" style={{ borderColor: '#E4E1D6' }}>
-                      <div className="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0 font-display font-bold text-[14px]"
+                    <div key={d.id}
+                      onClick={() => navigate(`/customers/${d.id}`)}
+                      className="flex items-center gap-3 px-4 py-3.5 active:bg-surface-input transition-colors cursor-pointer">
+                      <div className="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0 font-display font-bold text-[14px]"
                         style={{ background: '#E7F1F0', color: '#14505E' }}>
                         {d.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[14px] font-semibold text-ink truncate">{d.name}</p>
-                        <p className="text-[11.5px] text-ink-faint mt-0.5">
-                          {formatMoney(d.outstanding)} {currencySuffix()}
-                        </p>
+                        {d.phone && (
+                          <p className="text-[11px] text-ink-faint mt-0.5 truncate">
+                            {d.phone}
+                          </p>
+                        )}
                       </div>
-                      <button onClick={() => navigate(`/add?customer=${d.id}&type=payment`)}
-                        className="px-4 py-2 rounded-xl bg-paid text-white text-[13px] font-medium active:scale-[0.95] transition-transform shrink-0">
-                        {t('home.pay')}
+                      <p className="text-[14px] font-bold text-owed tabular-nums font-display shrink-0">
+                        {formatMoney(d.outstanding)} <span className="text-[10px] font-medium text-ink-faint">{currencySuffix()}</span>
+                      </p>
+                      <button onClick={(e) => { e.stopPropagation(); navigate(`/add?customer=${d.id}&type=payment`); }}
+                        className="px-3 py-1.5 rounded-lg bg-paid text-white text-[12px] font-medium active:scale-[0.95] transition-transform shrink-0">
+                        {t('home.pay') || 'Tolash'}
                       </button>
                     </div>
                   ))}
@@ -484,17 +509,19 @@ function HomePage() {
               </section>
             )}
 
-            {/* Recent Activity */}
+            {/* ===== RECENT ACTIVITY ===== */}
             <section>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-display font-bold text-[15px] text-ink">{t('home.recentTitle')}</h2>
+                <h2 className="font-display font-bold text-[15px] text-ink">
+                  {t('home.recentTitle') || 'So\'nggi faoliyat'}
+                </h2>
                 <button onClick={() => navigate('/customers')} className="text-[12px] font-semibold text-saffron-600">
-                  {t('home.viewAll')} →
+                  {t('home.viewAll') || 'Barchasi'} →
                 </button>
               </div>
 
               {filteredRecent.length === 0 ? (
-                <div className="bg-white rounded-2xl p-8 text-center shadow-card">
+                <div className="bg-white rounded-2xl p-8 text-center border border-border">
                   <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3" style={{ background: '#E7F1F0' }}>
                     <span className="material-symbols-outlined text-teal-500 text-2xl">receipt_long</span>
                   </div>
@@ -502,18 +529,17 @@ function HomePage() {
                   <p className="text-[12px] text-ink-faint mt-1">{t('home.plusHint')}</p>
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="bg-white rounded-2xl border border-border divide-y divide-border overflow-hidden">
                   {filteredRecent.map((item) => {
                     const isPayment = item.type === 'payment';
                     return (
-                      <div key={item.id} className="bg-white rounded-2xl p-3.5 border flex items-center gap-3" style={{ borderColor: '#E4E1D6' }}>
-                        <div className="relative w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0"
+                      <div key={item.id} className="flex items-center gap-3 px-4 py-3.5">
+                        <div className="relative w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0"
                           style={{ background: isPayment ? '#E4F2E7' : '#FBE6E2' }}>
-                          <span className={`text-[15px] font-semibold ${isPayment ? 'text-paid' : 'text-owed'}`}>
+                          <span className={`text-[14px] font-semibold ${isPayment ? 'text-paid' : 'text-owed'}`}>
                             {item.customer_name.charAt(0).toUpperCase()}
                           </span>
-                          <span className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full ${isPayment ? 'bg-paid' : 'bg-owed'} flex items-center justify-center border-2`}
-                            style={{ borderColor: '#F7F6F1' }}>
+                          <span className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full ${isPayment ? 'bg-paid' : 'bg-owed'} flex items-center justify-center border-2 border-white`}>
                             <span className="material-symbols-outlined text-white text-[9px] fill-1">
                               {isPayment ? 'arrow_downward' : 'arrow_upward'}
                             </span>

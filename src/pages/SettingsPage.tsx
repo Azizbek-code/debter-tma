@@ -148,153 +148,158 @@ function SettingsPage() {
 
   return (
     <div style={{ background: '#EDEAE0' }} className="min-h-screen">
-      <div className="px-5 pt-4 space-y-5 max-w-lg mx-auto pb-28">
+      <div className="px-5 pt-5 pb-28 max-w-lg mx-auto">
+        {/* Page Title */}
+        <h1 className="text-[22px] font-bold text-ink mb-5">{t('settings.title')}</h1>
+
         {/* Success Toast */}
         {success && (
-          <div className="rounded-2xl p-3.5 flex items-center gap-2.5 animate-fade-in" style={{ background: '#E4F2E7' }} role="status">
+          <div className="rounded-2xl p-3.5 flex items-center gap-2.5 animate-fade-in mb-4" style={{ background: '#E4F2E7' }} role="status">
             <span className="material-symbols-outlined text-paid fill-1 text-lg">check_circle</span>
             <span className="text-[13px] font-medium text-paid">{success}</span>
           </div>
         )}
 
-        {/* Security Section */}
-        <div className="space-y-2">
-          <h3 className="px-1 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
-            {t('settings.security')}
-          </h3>
-          <div className="bg-white rounded-2xl shadow-card overflow-hidden" style={{ borderColor: '#E4E1D6' }}>
-            {/* Encryption status */}
-            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid #E4E1D6' }}>
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">lock</span>
-                <div>
-                  <p className="font-medium text-[15px] text-ink">{t('settings.encryption')}</p>
-                  <p className="text-[12px] text-ink-faint mt-0.5">
-                    {hasKeys ? t('settings.keysActive') : t('settings.keysNotSet')}
-                  </p>
-                </div>
-              </div>
-              <Badge tone={hasKeys ? 'success' : 'error'}>
-                {hasKeys ? t('settings.active') : t('settings.inactive')}
-              </Badge>
-            </div>
+        {/* Error Toast */}
+        {error && (
+          <div className="rounded-2xl p-3.5 flex items-center gap-2.5 mb-4" style={{ background: '#FBE6E2' }} role="alert">
+            <span className="material-symbols-outlined text-owed text-lg">error</span>
+            <span className="text-[13px] font-medium text-owed">{error}</span>
+          </div>
+        )}
 
-            {!hasKeys ? (
-              <>
-                <button
-                  onClick={() => { setShowPassphraseModal('setup'); setError(''); }}
-                  className="w-full flex items-center justify-between p-4 transition-colors text-left"
-                  style={{ background: '#F7F6F1' }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-teal-700 text-xl">add_circle</span>
-                    <p className="font-medium text-[15px] text-ink">{t('settings.createKeys')}</p>
-                  </div>
-                  <span className="material-symbols-outlined text-ink-faint/50 text-lg">chevron_right</span>
-                </button>
-                <button
-                  onClick={() => { setShowPassphraseModal('recover'); setError(''); }}
-                  className="w-full flex items-center justify-between p-4 transition-colors text-left"
-                  style={{ background: '#F7F6F1' }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-teal-700 text-xl">key</span>
-                    <p className="font-medium text-[15px] text-ink">{t('settings.recoverKeys')}</p>
-                  </div>
-                  <span className="material-symbols-outlined text-ink-faint/50 text-lg">chevron_right</span>
-                </button>
-              </>
-            ) : (
+        {/* ── Security ── */}
+        <p className="text-[11px] font-semibold text-ink-faint uppercase tracking-wider mb-2 px-1">
+          {t('settings.security')}
+        </p>
+        <div className="bg-white rounded-2xl overflow-hidden mb-5">
+          {/* Encryption row */}
+          <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: '1px solid #E4E1D6' }}>
+            <div className="flex items-center gap-3">
+              <span className="material-symbols-outlined text-teal-700 text-[20px]">lock</span>
+              <div>
+                <p className="text-[15px] font-medium text-ink">{t('settings.encryption')}</p>
+                <p className="text-[12px] text-ink-faint mt-px">
+                  {hasKeys ? t('settings.keysActive') : t('settings.keysNotSet')}
+                </p>
+              </div>
+            </div>
+            <Badge tone={hasKeys ? 'success' : 'error'}>
+              {hasKeys ? t('settings.active') : t('settings.inactive')}
+            </Badge>
+          </div>
+
+          {!hasKeys ? (
+            <>
               <button
-                onClick={handleClearKeys}
-                className="w-full flex items-center justify-between p-4 transition-colors text-left"
-                style={{ background: '#FBE6E2' }}
+                onClick={() => { setShowPassphraseModal('setup'); setError(''); }}
+                className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-black/[.03]"
+                style={{ borderBottom: '1px solid #E4E1D6' }}
               >
                 <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-owed text-xl">delete</span>
-                  <p className="font-medium text-[15px] text-owed">{t('settings.deleteKeys')}</p>
+                  <span className="material-symbols-outlined text-teal-700 text-[20px]">add_circle</span>
+                  <p className="text-[15px] font-medium text-ink">{t('settings.createKeys')}</p>
                 </div>
+                <span className="material-symbols-outlined text-ink-faint/40 text-xl">chevron_right</span>
               </button>
-            )}
-          </div>
-        </div>
-
-        {/* Sync Section */}
-        <div className="space-y-2">
-          <h3 className="px-1 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
-            {t('settings.sync')}
-          </h3>
-          <div className="bg-white rounded-2xl shadow-card overflow-hidden" style={{ borderColor: '#E4E1D6' }}>
-            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid #E4E1D6' }}>
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">sync</span>
-                <div>
-                  <p className="font-medium text-[15px] text-ink">{t('settings.pendingActions')}</p>
-                  <p className="text-[12px] text-ink-faint mt-0.5">{t('settings.offlineTransactions')}</p>
-                </div>
-              </div>
-              <span className={`font-display font-bold text-[15px] tabular-nums ${pendingCount > 0 ? 'text-owed' : 'text-paid'}`}>
-                {pendingCount}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid #E4E1D6' }}>
-              <div className="flex items-center gap-3">
-                <span className={`material-symbols-outlined text-xl ${navigator.onLine ? 'text-paid' : 'text-owed'}`}>
-                  {navigator.onLine ? 'wifi' : 'wifi_off'}
-                </span>
-                <p className="font-medium text-[15px] text-ink">{t('settings.internetStatus')}</p>
-              </div>
-              <Badge tone={navigator.onLine ? 'success' : 'error'}>
-                {navigator.onLine ? t('settings.internetYes') : t('settings.internetNo')}
-              </Badge>
-            </div>
-
-            {pendingCount > 0 && (
               <button
-                onClick={handleSync}
-                disabled={syncing || !navigator.onLine}
-                className="w-full flex items-center justify-center gap-2 p-4 min-h-[44px] text-teal-700 font-medium text-[14px] disabled:opacity-40"
+                onClick={() => { setShowPassphraseModal('recover'); setError(''); }}
+                className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-black/[.03]"
               >
-                <span className={`material-symbols-outlined text-lg ${syncing ? 'animate-spin' : ''}`}>sync</span>
-                {syncing ? t('settings.syncing') : t('settings.syncNow')}
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-teal-700 text-[20px]">key</span>
+                  <p className="text-[15px] font-medium text-ink">{t('settings.recoverKeys')}</p>
+                </div>
+                <span className="material-symbols-outlined text-ink-faint/40 text-xl">chevron_right</span>
               </button>
-            )}
-          </div>
-        </div>
-
-        {/* Language Section */}
-        <div className="space-y-2">
-          <h3 className="px-1 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
-            {t('settings.language')}
-          </h3>
-          <div className="bg-white rounded-2xl shadow-card p-4">
-            <div className="flex items-center justify-between gap-3">
+            </>
+          ) : (
+            <button
+              onClick={handleClearKeys}
+              className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-black/[.03]"
+            >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">language</span>
-                <p className="font-medium text-[15px] text-ink">{t('settings.language')}</p>
+                <span className="material-symbols-outlined text-owed text-[20px]">delete</span>
+                <p className="text-[15px] font-medium text-owed">{t('settings.deleteKeys')}</p>
               </div>
-              <select
-                value={i18n.language}
-                onChange={(e) => changeLanguage(e.target.value)}
-                aria-label={t('settings.language')}
-                className="min-h-[44px] rounded-lg px-3 py-1.5 text-[14px] text-ink outline-none"
-                style={{ background: '#F7F6F1' }}
-              >
-                <option value="ru">Русский</option>
-                <option value="uz">O'zbekcha</option>
-              </select>
+            </button>
+          )}
+        </div>
+
+        {/* ── Sync ── */}
+        <p className="text-[11px] font-semibold text-ink-faint uppercase tracking-wider mb-2 px-1">
+          {t('settings.sync')}
+        </p>
+        <div className="bg-white rounded-2xl overflow-hidden mb-5">
+          <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: '1px solid #E4E1D6' }}>
+            <div className="flex items-center gap-3">
+              <span className="material-symbols-outlined text-teal-700 text-[20px]">sync</span>
+              <div>
+                <p className="text-[15px] font-medium text-ink">{t('settings.pendingActions')}</p>
+                <p className="text-[12px] text-ink-faint mt-px">{t('settings.offlineTransactions')}</p>
+              </div>
             </div>
+            <span className={`font-display font-bold text-[15px] tabular-nums ${pendingCount > 0 ? 'text-owed' : 'text-paid'}`}>
+              {pendingCount}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: '1px solid #E4E1D6' }}>
+            <div className="flex items-center gap-3">
+              <span className={`material-symbols-outlined text-[20px] ${navigator.onLine ? 'text-paid' : 'text-owed'}`}>
+                {navigator.onLine ? 'wifi' : 'wifi_off'}
+              </span>
+              <p className="text-[15px] font-medium text-ink">{t('settings.internetStatus')}</p>
+            </div>
+            <Badge tone={navigator.onLine ? 'success' : 'error'}>
+              {navigator.onLine ? t('settings.internetYes') : t('settings.internetNo')}
+            </Badge>
+          </div>
+
+          {pendingCount > 0 && (
+            <button
+              onClick={handleSync}
+              disabled={syncing || !navigator.onLine}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3.5 min-h-[44px] text-teal-700 font-medium text-[14px] disabled:opacity-40 active:bg-black/[.03]"
+            >
+              <span className={`material-symbols-outlined text-lg ${syncing ? 'animate-spin' : ''}`}>sync</span>
+              {syncing ? t('settings.syncing') : t('settings.syncNow')}
+            </button>
+          )}
+        </div>
+
+        {/* ── Language ── */}
+        <p className="text-[11px] font-semibold text-ink-faint uppercase tracking-wider mb-2 px-1">
+          {t('settings.language')}
+        </p>
+        <div className="bg-white rounded-2xl overflow-hidden mb-5">
+          <div className="flex items-center justify-between px-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <span className="material-symbols-outlined text-teal-700 text-[20px]">language</span>
+              <p className="text-[15px] font-medium text-ink">{t('settings.language')}</p>
+            </div>
+            <select
+              value={i18n.language}
+              onChange={(e) => changeLanguage(e.target.value)}
+              aria-label={t('settings.language')}
+              className="min-h-[44px] rounded-xl px-3 py-1.5 text-[14px] font-medium text-ink outline-none"
+              style={{ background: '#F7F6F1' }}
+            >
+              <option value="ru">Русский</option>
+              <option value="uz">O'zbekcha</option>
+            </select>
           </div>
         </div>
 
-        {/* Currency Section */}
-        <div className="space-y-2">
-          <h3 className="px-1 text-[12px] font-medium text-ink-faint uppercase tracking-wider">Currency</h3>
-          <div className="bg-white rounded-2xl shadow-card p-4">
+        {/* ── Currency ── */}
+        <p className="text-[11px] font-semibold text-ink-faint uppercase tracking-wider mb-2 px-1">
+          {t('settings.currency')}
+        </p>
+        <div className="bg-white rounded-2xl overflow-hidden mb-5">
+          <div className="px-4 py-3.5">
             <div className="flex items-center gap-3 mb-3">
-              <span className="material-symbols-outlined text-teal-700 text-xl">currency_exchange</span>
-              <p className="font-medium text-[15px] text-ink">Currency</p>
+              <span className="material-symbols-outlined text-teal-700 text-[20px]">currency_exchange</span>
+              <p className="text-[15px] font-medium text-ink">{t('settings.currency')}</p>
             </div>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Currency">
               {CURRENCY_OPTIONS.map((option) => {
@@ -306,14 +311,14 @@ function SettingsPage() {
                     aria-checked={selected}
                     disabled={savingCurrency}
                     onClick={() => handleCurrencyChange(option.value)}
-                    className={`flex items-center justify-center gap-1 min-h-[44px] rounded-xl border-2 transition-all active:scale-[0.97] disabled:opacity-50 ${
+                    className={`flex items-center justify-center gap-1 min-h-[44px] rounded-xl border-2 text-[14px] font-semibold transition-all active:scale-[0.97] disabled:opacity-50 ${
                       selected
                         ? 'border-teal-700 bg-teal-700/10 text-teal-700'
                         : 'text-ink-faint'
                     }`}
                     style={!selected ? { borderColor: '#E4E1D6' } : undefined}
                   >
-                    <span className="text-[14px] font-semibold">{option.value}</span>
+                    {option.value}
                   </button>
                 );
               })}
@@ -321,15 +326,15 @@ function SettingsPage() {
           </div>
         </div>
 
-        {/* Theme Section */}
-        <div className="space-y-2">
-          <h3 className="px-1 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
-            {t('settings.theme')}
-          </h3>
-          <div className="bg-white rounded-2xl shadow-card p-4">
+        {/* ── Theme ── */}
+        <p className="text-[11px] font-semibold text-ink-faint uppercase tracking-wider mb-2 px-1">
+          {t('settings.theme')}
+        </p>
+        <div className="bg-white rounded-2xl overflow-hidden mb-5">
+          <div className="px-4 py-3.5">
             <div className="flex items-center gap-3 mb-3">
-              <span className="material-symbols-outlined text-teal-700 text-xl">palette</span>
-              <p className="font-medium text-[15px] text-ink">{t('settings.theme')}</p>
+              <span className="material-symbols-outlined text-teal-700 text-[20px]">palette</span>
+              <p className="text-[15px] font-medium text-ink">{t('settings.theme')}</p>
             </div>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('settings.theme')}>
               {themeOptions.map((option) => {
@@ -356,23 +361,21 @@ function SettingsPage() {
           </div>
         </div>
 
-        {/* App Info */}
-        <div className="space-y-2">
-          <h3 className="px-1 text-[12px] font-medium text-ink-faint uppercase tracking-wider">
-            {t('settings.aboutApp')}
-          </h3>
-          <div className="bg-white rounded-2xl shadow-card p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-teal-700 text-xl">info</span>
-                <p className="font-medium text-[15px] text-ink">{t('settings.version')}</p>
-              </div>
-              <span className="text-[14px] text-ink-faint tabular-nums">2.1.0</span>
+        {/* ── About ── */}
+        <p className="text-[11px] font-semibold text-ink-faint uppercase tracking-wider mb-2 px-1">
+          {t('settings.aboutApp')}
+        </p>
+        <div className="bg-white rounded-2xl overflow-hidden mb-5">
+          <div className="flex items-center justify-between px-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <span className="material-symbols-outlined text-teal-700 text-[20px]">info</span>
+              <p className="text-[15px] font-medium text-ink">{t('settings.version')}</p>
             </div>
+            <span className="text-[14px] text-ink-faint tabular-nums">2.1.0</span>
           </div>
         </div>
 
-        <p className="text-center text-[12px] text-ink-faint pt-4">
+        <p className="text-center text-[12px] text-ink-faint pt-2">
           {t('settings.footer')}
         </p>
       </div>
