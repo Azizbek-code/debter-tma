@@ -1,22 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import HomePage from './pages/HomePage';
-import CustomersPage from './pages/CustomersPage';
-import CustomerDetailPage from './pages/CustomerDetailPage';
-import InsightsPage from './pages/InsightsPage';
-import SettingsPage from './pages/SettingsPage';
-import AddTransactionPage from './pages/AddTransactionPage';
-import AddCustomerPage from './pages/AddCustomerPage';
-import AIChatPage from './pages/AIChatPage';
-import ScanPage from './pages/ScanPage';
-import ReputationPage from './pages/ReputationPage';
-import ProfilePage from './pages/ProfilePage';
-import SubscriptionPage from './pages/SubscriptionPage';
-import RemindersPage from './pages/RemindersPage';
-import ObligationsPage from './pages/ObligationsPage';
-import ExportPage from './pages/ExportPage';
-import OnboardingPage from './pages/OnboardingPage';
-import ConverterPage from './pages/ConverterPage';
 import BottomNav from './components/BottomNav';
 import Header from './components/Header';
 import NavigationDrawer from './components/NavigationDrawer';
@@ -25,8 +8,38 @@ import { SubscriptionProvider } from './lib/subscription';
 import { showBackButton, hideBackButton } from './lib/telegram';
 import { api } from './lib/api';
 import { setCurrency } from './lib/currency';
+import { PageSkeleton } from './components/ui';
+
+const HomePage = lazy(() => import('./pages/HomePage'));
+const CustomersPage = lazy(() => import('./pages/CustomersPage'));
+const CustomerDetailPage = lazy(() => import('./pages/CustomerDetailPage'));
+const InsightsPage = lazy(() => import('./pages/InsightsPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const AddTransactionPage = lazy(() => import('./pages/AddTransactionPage'));
+const AddCustomerPage = lazy(() => import('./pages/AddCustomerPage'));
+const AIChatPage = lazy(() => import('./pages/AIChatPage'));
+const ScanPage = lazy(() => import('./pages/ScanPage'));
+const ReputationPage = lazy(() => import('./pages/ReputationPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage'));
+const RemindersPage = lazy(() => import('./pages/RemindersPage'));
+const ObligationsPage = lazy(() => import('./pages/ObligationsPage'));
+const ExportPage = lazy(() => import('./pages/ExportPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const ConverterPage = lazy(() => import('./pages/ConverterPage'));
 
 const TAB_ROOTS = ['/', '/customers', '/scan', '/ai', '/settings'];
+
+function LoadingScreen() {
+  return (
+    <div className="min-h-dvh bg-surface-bg dark:bg-dark-bg flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <span className="text-sm text-text-secondary">Yuklanmoqda...</span>
+      </div>
+    </div>
+  );
+}
 
 function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -42,11 +55,9 @@ function App() {
       setCheckingUser(false);
       return;
     }
-    // Load the user's currency preference for amount formatting.
     api.getProfile()
       .then((p: any) => p?.currency && setCurrency(p.currency))
       .catch(() => null);
-    // Check if user is new (no customers yet)
     api.getDashboard()
       .then((data) => {
         if (data.customer_count > 0) {
@@ -75,10 +86,14 @@ function App() {
     return () => hideBackButton();
   }, [isTabRoot, navigate]);
 
-  if (checkingUser) return null;
+  if (checkingUser) return <LoadingScreen />;
 
   if (showOnboarding) {
-    return <OnboardingPage onComplete={() => setShowOnboarding(false)} />;
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <OnboardingPage onComplete={() => setShowOnboarding(false)} />
+      </Suspense>
+    );
   }
 
   return (
@@ -87,26 +102,28 @@ function App() {
         <Header
           onMenuClick={() => setDrawerOpen(true)}
         />
-        <div key={location.pathname} className="page-transition">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/customers" element={<CustomersPage />} />
-            <Route path="/customers/:id" element={<CustomerDetailPage />} />
-            <Route path="/add-customer" element={<AddCustomerPage />} />
-            <Route path="/insights" element={<FeatureGate feature="analytics"><InsightsPage /></FeatureGate>} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/add" element={<AddTransactionPage />} />
-            <Route path="/ai" element={<FeatureGate feature="ai_chat"><AIChatPage /></FeatureGate>} />
-            <Route path="/scan" element={<FeatureGate feature="ai_receipt_scan"><ScanPage /></FeatureGate>} />
-            <Route path="/reputation" element={<ReputationPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/subscription" element={<SubscriptionPage />} />
-            <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
-            <Route path="/obligations" element={<ObligationsPage />} />
-            <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
-            <Route path="/convert" element={<ConverterPage />} />
-          </Routes>
-        </div>
+        <Suspense fallback={<PageSkeleton />}>
+          <div key={location.pathname} className="page-transition">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/customers/:id" element={<CustomerDetailPage />} />
+              <Route path="/add-customer" element={<AddCustomerPage />} />
+              <Route path="/insights" element={<FeatureGate feature="analytics"><InsightsPage /></FeatureGate>} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/add" element={<AddTransactionPage />} />
+              <Route path="/ai" element={<FeatureGate feature="ai_chat"><AIChatPage /></FeatureGate>} />
+              <Route path="/scan" element={<FeatureGate feature="ai_receipt_scan"><ScanPage /></FeatureGate>} />
+              <Route path="/reputation" element={<ReputationPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/subscription" element={<SubscriptionPage />} />
+              <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
+              <Route path="/obligations" element={<ObligationsPage />} />
+              <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
+              <Route path="/convert" element={<ConverterPage />} />
+            </Routes>
+          </div>
+        </Suspense>
         <BottomNav />
         <NavigationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       </div>
