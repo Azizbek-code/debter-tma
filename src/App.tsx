@@ -32,7 +32,7 @@ const TAB_ROOTS = ['/', '/customers', '/scan', '/ai', '/settings'];
 
 function LoadingScreen() {
   return (
-    <div className="min-h-dvh bg-surface-bg dark:bg-dark-bg flex items-center justify-center">
+    <div className="min-h-dvh bg-paper flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         <span className="text-sm text-text-secondary">Yuklanmoqda...</span>
@@ -98,7 +98,7 @@ function App() {
 
   return (
     <SubscriptionProvider>
-      <div className="min-h-dvh bg-surface-bg text-text-primary pb-20">
+      <div className="min-h-dvh bg-paper text-text-primary pb-20">
         <Header
           onMenuClick={() => setDrawerOpen(true)}
         />

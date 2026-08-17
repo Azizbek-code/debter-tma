@@ -263,7 +263,7 @@ function AddTransactionPage() {
   if (savedTx) {
     const isDebt = savedTx.type === 'debt';
     return (
-      <div className="min-h-dvh bg-surface-bg page-transition">
+      <div className="min-h-dvh bg-paper page-transition">
         <div className="px-5 pt-12 pb-10 flex flex-col items-center text-center">
           <div className={`w-20 h-20 rounded-full flex items-center justify-center mb-6 ${isDebt ? 'bg-owed/10' : 'bg-paid/10'}`}>
             <span className={`material-symbols-outlined text-[40px] ${isDebt ? 'text-owed' : 'text-paid'}`}>
@@ -350,7 +350,7 @@ function AddTransactionPage() {
 
   if (loading) {
     return (
-      <div className="min-h-dvh bg-surface-bg page-transition">
+      <div className="min-h-dvh bg-paper page-transition">
         <div className="px-5 pt-5 space-y-4">
           <div className="skeleton h-10 w-32 rounded-xl" />
           <div className="skeleton h-12 w-full rounded-2xl" />
@@ -372,7 +372,7 @@ function AddTransactionPage() {
 
   if (error && customers.length === 0) {
     return (
-      <div className="min-h-dvh bg-surface-bg page-transition">
+      <div className="min-h-dvh bg-paper page-transition">
         <div className="px-5 pt-5">
           <button
             onClick={() => navigate(-1)}
@@ -392,7 +392,7 @@ function AddTransactionPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-surface-bg page-transition">
+    <div className="min-h-dvh bg-paper page-transition">
       <div className="px-5 pt-5 pb-32" style={{ paddingBottom: keyboardHeight + 128 }}>
         <FirstVisitHint pageKey="add" text={t('hints.add')} className="mb-4" />
 
@@ -634,7 +634,7 @@ function AddTransactionPage() {
 
       {/* Submit — fixed bottom */}
       <div
-        className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-paper/90 backdrop-blur-xl border-t border-border z-40"
+        className="fixed bottom-20 left-0 right-0 px-5 py-3 bg-paper/95 backdrop-blur-xl border-t border-border z-40"
         style={keyboardHeight > 0 ? { bottom: keyboardHeight + 80 } : undefined}
       >
         <button

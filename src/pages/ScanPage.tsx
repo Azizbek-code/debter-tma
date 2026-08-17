@@ -257,9 +257,9 @@ function ScanPage() {
               <>
                 <div className="space-y-2 mt-3">
                   {results.map((item, idx) => (
-                    <div key={item.id || idx} className="p-4 bg-surface-card dark:bg-dark-card rounded-2xl flex items-center justify-between gap-3">
+                    <div key={item.id || idx} className="p-4 bg-surface-card rounded-2xl flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-medium text-[15px] text-text-primary dark:text-white truncate">{item.customerName}</p>
+                        <p className="font-medium text-[15px] text-text-primary truncate">{item.customerName}</p>
                         {item.description && (
                           <p className="text-[13px] text-text-hint mt-0.5 truncate">{item.description}</p>
                         )}

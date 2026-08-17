@@ -61,9 +61,9 @@ function ConverterPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <h1 className="font-bold text-[20px] text-text-primary dark:text-white">{t('converter.title')}</h1>
+      <h1 className="font-bold text-[20px] text-text-primary">{t('converter.title')}</h1>
 
-      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-4 shadow-card">
+      <section className="bg-white rounded-2xl p-5 space-y-4 shadow-card">
         <div>
           <p className="text-[12px] text-text-hint font-medium mb-1">{t('converter.amount')}</p>
           <Input
@@ -83,7 +83,7 @@ function ConverterPage() {
               value={from}
               onChange={(e) => setFrom(e.target.value as typeof from)}
               aria-label={t('converter.from')}
-              className="w-full min-h-[44px] bg-surface-card dark:bg-dark-input rounded-lg px-3 py-1.5 text-[15px] font-semibold text-text-primary dark:text-white outline-none"
+              className="w-full min-h-[44px] bg-surface-card rounded-lg px-3 py-1.5 text-[15px] font-semibold text-text-primary outline-none"
             >
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -92,7 +92,7 @@ function ConverterPage() {
           <button
             onClick={handleSwap}
             aria-label={t('converter.swap')}
-            className="w-11 h-11 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center active:scale-[0.95] transition-transform mt-5"
+            className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center active:scale-[0.95] transition-transform mt-5"
           >
             <span className="material-symbols-outlined text-primary text-xl">swap_horiz</span>
           </button>
@@ -103,7 +103,7 @@ function ConverterPage() {
               value={to}
               onChange={(e) => setTo(e.target.value as typeof to)}
               aria-label={t('converter.to')}
-              className="w-full min-h-[44px] bg-surface-card dark:bg-dark-input rounded-lg px-3 py-1.5 text-[15px] font-semibold text-text-primary dark:text-white outline-none"
+              className="w-full min-h-[44px] bg-surface-card rounded-lg px-3 py-1.5 text-[15px] font-semibold text-text-primary outline-none"
             >
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -111,7 +111,7 @@ function ConverterPage() {
         </div>
       </section>
 
-      <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card">
+      <section className="bg-white rounded-2xl p-5 shadow-card">
         <p className="text-[12px] text-text-hint font-medium uppercase tracking-wider">{t('converter.result')}</p>
 
         {from === to ? (

@@ -92,7 +92,7 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
 
   if (showRegister) {
     return (
-      <div className="fixed inset-0 z-[100] bg-white dark:bg-dark-bg flex flex-col">
+      <div className="fixed inset-0 z-[100] bg-white flex flex-col">
         <div className="flex justify-end p-5">
           <button
             onClick={finish}
@@ -107,7 +107,7 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
             <span className="material-symbols-outlined text-primary text-3xl fill-1">person</span>
           </div>
 
-          <h1 className="text-[24px] font-bold text-text-primary dark:text-white leading-tight">
+          <h1 className="text-[24px] font-bold text-text-primary leading-tight">
             {t('onboarding.infoTitle')}
           </h1>
           <p className="text-[14px] text-text-hint mt-2 leading-relaxed">
@@ -154,7 +154,7 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
   const slide = slides[current];
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white dark:bg-dark-bg flex flex-col">
+    <div className="fixed inset-0 z-[100] bg-white flex flex-col">
       {/* Skip */}
       <div className="flex justify-end p-5">
         <button
@@ -170,7 +170,7 @@ function OnboardingPage({ onComplete }: OnboardingProps) {
         <div className={`w-28 h-28 rounded-[32px] ${slide.color} flex items-center justify-center shadow-elevated mb-8`}>
           <span className="material-symbols-outlined text-white text-5xl fill-1">{slide.icon}</span>
         </div>
-        <h1 className="text-[24px] font-bold text-text-primary dark:text-white text-center leading-tight">
+        <h1 className="text-[24px] font-bold text-text-primary text-center leading-tight">
           {slide.title}
         </h1>
         <p className="text-[15px] text-text-hint text-center mt-3 max-w-[280px] leading-relaxed">

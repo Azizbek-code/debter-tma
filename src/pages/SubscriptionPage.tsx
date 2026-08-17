@@ -96,7 +96,7 @@ function SubscriptionPage() {
         />
       ) : (
         <>
-          <h1 className="font-bold text-xl text-text-primary dark:text-white">{t('subscription.title')}</h1>
+          <h1 className="font-bold text-xl text-text-primary">{t('subscription.title')}</h1>
 
           {/* Trial Banner */}
           {isTrialActive && (
@@ -123,18 +123,18 @@ function SubscriptionPage() {
 
           {/* Usage Stats */}
           {usage && (
-            <section className="bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card space-y-4">
-              <h3 className="font-semibold text-[15px] text-text-primary dark:text-white">{t('subscription.currentUsage')}</h3>
+            <section className="bg-white rounded-2xl p-5 shadow-card space-y-4">
+              <h3 className="font-semibold text-[15px] text-text-primary">{t('subscription.currentUsage')}</h3>
 
               <div className="space-y-3">
                 <div>
                   <div className="flex justify-between text-[13px] mb-1">
                     <span className="text-text-hint">{t('subscription.customers')}</span>
-                    <span className="font-medium text-text-primary dark:text-white">
+                    <span className="font-medium text-text-primary">
                       {usage.usage.customers_count} / {usage.limits.max_customers === -1 ? '∞' : usage.limits.max_customers}
                     </span>
                   </div>
-                  <div className="h-2.5 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+                  <div className="h-2.5 bg-surface-card rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${getUsageColor(usage.usage.customers_count, usage.limits.max_customers)}`}
                       style={{ width: `${usage.limits.max_customers === -1 ? 5 : getUsagePercent(usage.usage.customers_count, usage.limits.max_customers)}%` }}
@@ -145,11 +145,11 @@ function SubscriptionPage() {
                 <div>
                   <div className="flex justify-between text-[13px] mb-1">
                     <span className="text-text-hint">{t('subscription.transactions')}</span>
-                    <span className="font-medium text-text-primary dark:text-white">
+                    <span className="font-medium text-text-primary">
                       {usage.usage.transactions_count} / {usage.limits.max_transactions_monthly === -1 ? '∞' : usage.limits.max_transactions_monthly}
                     </span>
                   </div>
-                  <div className="h-2.5 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+                  <div className="h-2.5 bg-surface-card rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${getUsageColor(usage.usage.transactions_count, usage.limits.max_transactions_monthly)}`}
                       style={{ width: `${usage.limits.max_transactions_monthly === -1 ? 5 : getUsagePercent(usage.usage.transactions_count, usage.limits.max_transactions_monthly)}%` }}
@@ -160,11 +160,11 @@ function SubscriptionPage() {
                 <div>
                   <div className="flex justify-between text-[13px] mb-1">
                     <span className="text-text-hint">{t('subscription.aiCalls')}</span>
-                    <span className="font-medium text-text-primary dark:text-white">
+                    <span className="font-medium text-text-primary">
                       {usage.usage.ai_calls_count} / {usage.limits.max_ai_calls_monthly === -1 ? '∞' : usage.limits.max_ai_calls_monthly}
                     </span>
                   </div>
-                  <div className="h-2.5 bg-surface-card dark:bg-dark-input rounded-full overflow-hidden">
+                  <div className="h-2.5 bg-surface-card rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${getUsageColor(usage.usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}`}
                       style={{ width: `${usage.limits.max_ai_calls_monthly === -1 ? 5 : getUsagePercent(usage.usage.ai_calls_count, usage.limits.max_ai_calls_monthly)}%` }}
@@ -188,17 +188,17 @@ function SubscriptionPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`bg-white dark:bg-dark-card rounded-2xl p-5 shadow-card border-2 transition-all ${
+                  className={`bg-white rounded-2xl p-5 shadow-card border-2 transition-all ${
                     isCurrent ? 'border-primary' : isPro ? 'border-primary/30' : 'border-transparent'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h3 className="font-bold text-[18px] text-text-primary dark:text-white">
+                      <h3 className="font-bold text-[18px] text-text-primary">
                         {plan.display_name}
                       </h3>
                       <div className="flex items-baseline gap-1 mt-1">
-                        <span className="font-bold text-[26px] text-text-primary dark:text-white font-mono">
+                        <span className="font-bold text-[26px] text-text-primary font-mono">
                           {priceLabel}
                         </span>
                         {price > 0 && (
@@ -218,20 +218,20 @@ function SubscriptionPage() {
 
                   {/* Features */}
                   <div className="space-y-2 mb-4">
-                    <div className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                    <div className="flex items-center gap-2 text-[13px] text-text-secondary">
                       <span className="material-symbols-outlined text-primary text-[16px]">people</span>
                       <span>{plan.max_customers === -1 ? unlimited : t('subscription.customersCount', { count: plan.max_customers })}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                    <div className="flex items-center gap-2 text-[13px] text-text-secondary">
                       <span className="material-symbols-outlined text-primary text-[16px]">receipt_long</span>
                       <span>{plan.max_transactions_monthly === -1 ? unlimited : t('subscription.transactionsPerMonth', { count: plan.max_transactions_monthly })}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                    <div className="flex items-center gap-2 text-[13px] text-text-secondary">
                       <span className="material-symbols-outlined text-primary text-[16px]">smart_toy</span>
                       <span>{plan.max_ai_calls_monthly === -1 ? unlimited : t('subscription.aiCallsPerMonth', { count: plan.max_ai_calls_monthly })}</span>
                     </div>
                     {plan.features?.map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-[13px] text-text-secondary dark:text-gray-300">
+                      <div key={idx} className="flex items-center gap-2 text-[13px] text-text-secondary">
                         <span className="material-symbols-outlined text-success text-[16px]">check_circle</span>
                         <span>{feature}</span>
                       </div>
@@ -245,7 +245,7 @@ function SubscriptionPage() {
                       className={`w-full min-h-[44px] py-3 rounded-xl font-medium text-[14px] active:scale-[0.97] transition-all disabled:opacity-50 ${
                         isPro
                           ? 'bg-primary text-white shadow-button'
-                          : 'bg-surface-card dark:bg-dark-input text-text-primary dark:text-white'
+                          : 'bg-surface-card text-text-primary'
                       }`}
                     >
                       {subscribing === plan.id ? t('subscription.subscribing') : t('subscription.subscribe')}
@@ -264,11 +264,11 @@ function SubscriptionPage() {
           <div className="w-14 h-14 rounded-full bg-primary/10 mx-auto flex items-center justify-center">
             <span className="material-symbols-outlined text-primary text-2xl">support_agent</span>
           </div>
-          <h3 className="font-bold text-lg text-text-primary dark:text-white">{t('subscription.contactAdminTitle')}</h3>
+          <h3 className="font-bold text-lg text-text-primary">{t('subscription.contactAdminTitle')}</h3>
           <p className="text-[14px] text-text-hint leading-relaxed">
             {t('subscription.contactAdminDesc', { plan: selectedPlan?.display_name || '' })}
           </p>
-          <div className="bg-surface-muted dark:bg-dark-input rounded-xl p-4 space-y-2">
+          <div className="bg-surface-muted rounded-xl p-4 space-y-2">
             <p className="text-[13px] text-text-hint">{t('subscription.adminTelegram')}</p>
             <a
               href={`https://t.me/${ADMIN_USERNAME}`}
@@ -282,7 +282,7 @@ function SubscriptionPage() {
           </div>
           <button
             onClick={() => setShowContactModal(false)}
-            className="w-full py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card dark:bg-dark-input active:scale-[0.97] transition-transform"
+            className="w-full py-3 rounded-xl font-medium text-[14px] text-text-secondary bg-surface-card active:scale-[0.97] transition-transform"
           >
             {t('subscription.close')}
           </button>

@@ -43,10 +43,10 @@ function AddCustomerPage() {
     <div className="px-5 pt-5 pb-28">
       <FirstVisitHint pageKey="addCustomer" text={t('hints.addCustomer')} className="mb-5" />
 
-      <h1 className="font-bold text-xl text-text-primary dark:text-white mb-6">{t('addCustomer.title')}</h1>
+      <h1 className="font-bold text-xl text-text-primary mb-6">{t('addCustomer.title')}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="bg-white dark:bg-dark-card rounded-2xl p-5 space-y-4 shadow-card">
+        <div className="bg-white rounded-2xl p-5 space-y-4 shadow-card">
           <Input
             label={`${t('addCustomer.nameLabel')} *`}
             value={form.name}

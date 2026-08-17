@@ -77,17 +77,17 @@ function Modal({ open, onClose, title, children, footer, labelledBy, closeLabel 
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="w-full max-w-lg bg-white dark:bg-dark-bg rounded-t-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto animate-slide-up outline-none"
+        className="w-full max-w-lg bg-white rounded-t-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto animate-slide-up outline-none"
       >
         {title && (
           <div className="flex items-center justify-between pb-3">
-            <h3 id={labelledBy} className="font-bold text-lg text-text-primary dark:text-white">
+            <h3 id={labelledBy} className="font-bold text-lg text-text-primary">
               {title}
             </h3>
             <button
               onClick={onClose}
               aria-label={closeLabel}
-              className="w-11 h-11 flex items-center justify-center rounded-xl text-text-hint hover:bg-surface-card dark:hover:bg-dark-input active:scale-[0.97] transition-all"
+              className="w-11 h-11 flex items-center justify-center rounded-xl text-text-hint hover:bg-surface-muted active:scale-[0.97] transition-all"
             >
               <span className="material-symbols-outlined">close</span>
             </button>
