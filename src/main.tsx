@@ -9,7 +9,11 @@ import './i18n';
 import './index.css';
 
 // Initialize Telegram WebApp
+console.log('Initializing Telegram WebApp...');
+console.log('window.Telegram available:', !!window.Telegram);
+console.log('window.Telegram.WebApp available:', !!window.Telegram?.WebApp);
 initTelegram();
+console.log('Telegram WebApp initialized. initData:', window.Telegram?.WebApp?.initData ? 'Present' : 'Missing');
 
 // Register service worker
 if ('serviceWorker' in navigator) {

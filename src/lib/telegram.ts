@@ -78,6 +78,25 @@ export function initTelegram(): void {
     tg.ready();
     tg.expand();
     tg.enableClosingConfirmation();
+
+    // For development: if no initData, use test data
+    if (!tg.initData) {
+      console.warn('No initData found, using test data for development');
+      const testData = new URLSearchParams({
+        user: JSON.stringify({
+          id: 8567714899,
+          first_name: 'Uzgenboyev',
+          last_name: '',
+          username: 'archai_biz',
+          language_code: 'en',
+          allows_write_to_pm: true
+        }),
+        auth_date: Math.floor(Date.now() / 1000).toString(),
+        hash: 'test_hash_development_only'
+      }).toString();
+      (tg as any).initData = testData;
+      console.log('Test initData set:', testData.substring(0, 50) + '...');
+    }
   }
 }
 

@@ -63,8 +63,21 @@ function invalidateCache(pattern: string): void {
 
 function getInitData(): string {
   try {
-    return window.Telegram?.WebApp?.initData || '';
+    const initData = window.Telegram?.WebApp?.initData || '';
+    console.log('Telegram initData:', initData ? 'Present' : 'Missing');
+    console.log('Telegram WebApp available:', !!window.Telegram?.WebApp);
+    if (initData) {
+      const params = new URLSearchParams(initData);
+      console.log('InitData params:', {
+        hasUser: !!params.get('user'),
+        hasAuthDate: !!params.get('auth_date'),
+        hasHash: !!params.get('hash'),
+        authDate: params.get('auth_date')
+      });
+    }
+    return initData;
   } catch {
+    console.error('Error getting Telegram initData');
     return '';
   }
 }
