@@ -1,15 +1,26 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api, DashboardData, VoiceCandidate, RecentActivity, Debtor, handleLimitError } from '../lib/api';
+import { api, DashboardData, VoiceCandidate, VoiceEntry, RecentActivity, Debtor, handleLimitError } from '../lib/api';
 import { getUserName, hapticImpact } from '../lib/telegram';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
 import { PageSkeleton, FirstVisitHint } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
+import VoiceEntryCarousel from '../components/VoiceEntryCarousel';
 import { formatMoney, formatRelativeDay } from '../lib/format';
 import { currencySuffix } from '../lib/currency';
 
 type VoiceStep = 'idle' | 'recording' | 'processing' | 'result';
+
+interface PendingEntry {
+  id: string;
+  customer_query: string;
+  matched_customer: VoiceCandidate | null;
+  candidates: VoiceCandidate[];
+  resolution: string;
+  amount: string;
+  type: 'debt' | 'payment';
+}
 
 interface HomePageProps {
   voiceStep: VoiceStep;
@@ -18,6 +29,8 @@ interface HomePageProps {
   voiceError: string | null;
   onVoiceResultClear: () => void;
 }
+
+let entryIdCounter = 0;
 
 function TypewriterText({ text, speed = 30 }: { text: string; speed?: number }) {
   const [displayed, setDisplayed] = useState('');
@@ -53,15 +66,35 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
   const touchStartRef = useRef<number | null>(null);
 
   const [transcript, setTranscript] = useState('');
-  const [customerQuery, setCustomerQuery] = useState('');
-  const [selectedCustomer, setSelectedCustomer] = useState<VoiceCandidate | null>(null);
-  const [newCustomerName, setNewCustomerName] = useState<string | null>(null);
-  const [amountInput, setAmountInput] = useState('');
-  const [typeInput, setTypeInput] = useState<'debt' | 'payment'>('debt');
+  const [pendingEntries, setPendingEntries] = useState<PendingEntry[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const savingRef = useRef(false);
+
+  const buildPendingEntries = useCallback((res: any): PendingEntry[] => {
+    const ext = res?.extracted;
+    if (!ext) return [];
+    const rawEntries: VoiceEntry[] = Array.isArray(ext.entries) && ext.entries.length > 0
+      ? ext.entries
+      : [{ customer_name: ext.customer_name, amount: ext.amount, type: ext.type, matched_customer: ext.matched_customer, candidates: ext.candidates, resolution: ext.resolution }];
+
+    return rawEntries
+      .filter((e) => e?.amount && (e?.customer_name || e?.matched_customer || e?.candidates?.length))
+      .map((e) => {
+        const isResolved = e.resolution === 'exact' || e.resolution === 'fuzzy';
+        return {
+          id: `entry_${++entryIdCounter}`,
+          customer_query: e.customer_name || e.matched_customer?.name || e.candidates?.[0]?.name || '',
+          matched_customer: e.matched_customer && isResolved ? e.matched_customer : null,
+          candidates: e.candidates || [],
+          resolution: e.resolution || 'not_found',
+          amount: e.amount ? String(Math.round(e.amount)) : '',
+          type: e.type === 'payment' ? 'payment' : 'debt',
+        };
+      });
+  }, []);
 
   useEffect(() => {
     loadDashboard();
@@ -84,18 +117,13 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
 
   useEffect(() => {
     if (voiceResult?.extracted) {
-      const ext = voiceResult.extracted;
       setTranscript(voiceResult.transcription || '');
-      if (ext.customer_name) {
-        setCustomerQuery(ext.customer_name);
-        if (ext.matched_customer) {
-          setSelectedCustomer({ id: ext.matched_customer.id, name: ext.matched_customer.name, phone: ext.matched_customer.phone });
-        }
+      const newEntries = buildPendingEntries(voiceResult);
+      if (newEntries.length > 0) {
+        setPendingEntries((prev) => [...prev, ...newEntries]);
       }
-      if (ext.amount) setAmountInput(String(Math.round(ext.amount)));
-      if (ext.type) setTypeInput(ext.type);
     }
-  }, [voiceResult]);
+  }, [voiceResult, buildPendingEntries]);
 
   useEffect(() => {
     if (voiceErrorProp) {
@@ -189,11 +217,8 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
 
   function resetVoice() {
     setTranscript('');
-    setCustomerQuery('');
-    setSelectedCustomer(null);
-    setNewCustomerName(null);
-    setAmountInput('');
-    setTypeInput('debt');
+    setPendingEntries([]);
+    setActiveIndex(0);
     setSaving(false);
     setSaved(false);
     setVoiceError('');
@@ -201,30 +226,51 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
     onVoiceResultClear();
   }
 
+  function updateEntry(id: string, patch: Partial<PendingEntry>) {
+    setPendingEntries((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  }
+
+  function removeEntry(id: string) {
+    setPendingEntries((prev) => {
+      const next = prev.filter((e) => e.id !== id);
+      setActiveIndex((idx) => Math.max(0, Math.min(idx, next.length - 1)));
+      return next;
+    });
+  }
+
   async function handleConfirm() {
     if (savingRef.current) return;
-    const amount = parseInt(amountInput, 10);
-    if (!amount || amount <= 0) { setVoiceError(t('home.enterAmount')); return; }
-    if (!customerQuery.trim()) { setVoiceError(t('home.enterCustomerName')); return; }
+    if (pendingEntries.length === 0) { setVoiceError(t('home.enterCustomerName')); return; }
 
     savingRef.current = true;
     setSaving(true);
     setVoiceError('');
 
     try {
-      let customerId = selectedCustomer?.id || '';
-      if (!customerId && newCustomerName) {
-        const newCust = await api.createCustomer({ name: customerQuery.trim() });
-        customerId = newCust.id;
-      }
-      if (!customerId) { setVoiceError(t('home.selectCustomer')); setSaving(false); savingRef.current = false; return; }
+      const entries = pendingEntries
+        .map((e) => {
+          const amount = parseInt(e.amount, 10);
+          const name = e.customer_query.trim();
+          return { ...e, amount, name };
+        })
+        .filter((e) => e.amount > 0 && e.name);
 
-      await api.addTransaction({
-        customer_id: customerId,
-        type: typeInput,
-        amount,
+      if (entries.length !== pendingEntries.length) {
+        setVoiceError(t('voice.fillAll'));
+        setSaving(false);
+        savingRef.current = false;
+        return;
+      }
+
+      const payload = entries.map((e) => ({
+        customer_id: e.matched_customer?.id || undefined,
+        customer_name: e.name,
+        amount: e.amount,
+        type: e.type,
         description: transcript || undefined,
-      });
+      }));
+
+      await api.confirmBatch(payload);
       hapticImpact('heavy');
       setSaved(true);
       loadDashboard();
@@ -233,7 +279,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
       setTimeout(resetVoice, 1500);
     } catch (err: any) {
       if (handleLimitError(err)) return;
-      setVoiceError(err?.message || t('toast.error'));
+      setVoiceError(err?.response?.data?.error || err?.message || t('toast.error'));
       setSaving(false);
       savingRef.current = false;
     }
@@ -266,7 +312,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
         {/* ===== GREETING ===== */}
         <div>
           <h1 className="font-display text-[22px] font-bold text-ink leading-tight">
-            {t('home.greeting')} {userName}
+            {t('home.greeting', { name: userName })}
           </h1>
           <p className="text-[13px] text-ink-soft mt-1">
             {t('home.greetingSubtitle') || 'Bugun ham ishlaringiz yurishsin'}
@@ -335,7 +381,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
         {pendingCount > 0 && (
           <div className="flex items-center gap-2 bg-saffron-100 rounded-xl px-4 py-2.5">
             <span className="material-symbols-outlined text-saffron-600 text-base">sync</span>
-            <span className="text-[13px] font-medium text-saffron-700">{pendingCount} {t('home.pendingSync')}</span>
+            <span className="text-[13px] font-medium text-saffron-700">{t('home.pendingSync', { count: pendingCount })}</span>
           </div>
         )}
 
@@ -351,23 +397,105 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
                     <TypewriterText text={`"${transcript}"`} />
                   </div>
                 )}
-                <div className="rounded-xl p-4 bg-primary/10">
-                  <p className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2.5">{t('home.extractedData')}</p>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-[13px]">
-                      <span className="text-ink-soft">{t('home.customerLabel')}</span>
-                      <span className="font-bold font-display">{selectedCustomer?.name || customerQuery}</span>
+
+                {pendingEntries.length === 0 ? (
+                  <p className="text-[13px] text-ink-soft text-center py-2">{t('voice.nothing') || 'Hech narsa aniqlanmadi'}</p>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-primary uppercase tracking-wider">{t('voice.pendingEntries') || 'Tasdiqlanadigan yozuvlar'}</p>
+                      <span className="text-[12px] font-semibold text-ink-faint">{pendingEntries.length} ta</span>
                     </div>
-                    <div className="flex justify-between text-[13px]">
-                      <span className="text-ink-soft">{t('home.amountLabel')}</span>
-                      <span className="font-bold font-display">{amountInput ? `${formatMoney(parseInt(amountInput))} ${currencySuffix()}` : '—'}</span>
-                    </div>
-                    <div className="flex justify-between text-[13px]">
-                      <span className="text-ink-soft">{t('home.typeLabel')}</span>
-                      <span className="font-bold font-display">{typeInput === 'debt' ? t('home.debt') : t('home.payment')}</span>
-                    </div>
-                  </div>
-                </div>
+
+                    <VoiceEntryCarousel activeIndex={activeIndex} onIndexChange={setActiveIndex}>
+                      {pendingEntries.map((entry) => (
+                        <div key={entry.id} className="rounded-xl p-4 bg-primary/10 mr-3">
+                          {/* Customer */}
+                          <div className="mb-3">
+                            <input
+                              value={entry.customer_query}
+                              onChange={(e) => updateEntry(entry.id, { customer_query: e.target.value, matched_customer: null })}
+                              placeholder={t('voice.enterCustomer') || 'Mijoz ismi'}
+                              className="w-full px-3 py-2.5 rounded-lg bg-surface-card border border-border text-[14px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary/40"
+                            />
+                            <div className="flex items-center gap-2 mt-2">
+                              <span className="material-symbols-outlined text-[15px] text-ink-faint">person</span>
+                              {entry.matched_customer ? (
+                                <span className="text-[11px] font-semibold text-paid bg-paid-bg rounded-full px-2 py-0.5">{t('voice.exists') || 'Royxatda bor'}</span>
+                              ) : (
+                                <span className="text-[11px] font-semibold text-saffron-700 bg-saffron-100 rounded-full px-2 py-0.5">{t('voice.newCustomer') || 'Yangi mijoz'}</span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Fuzzy candidates / new customer */}
+                          {entry.resolution === 'not_found' && entry.candidates.length > 0 && (
+                            <div className="mb-3 flex flex-wrap gap-1.5">
+                              <span className="text-[11px] font-semibold text-ink-faint mr-1 self-center">{t('voice.similar') || 'O\'xshash:'}</span>
+                              {entry.candidates.map((c) => (
+                                <button
+                                  key={c.id}
+                                  onClick={() => updateEntry(entry.id, { matched_customer: c, customer_query: c.name })}
+                                  className="px-2.5 py-1 rounded-lg bg-surface-card border border-border text-[12px] font-medium text-ink active:scale-[0.96]"
+                                >
+                                  {c.name}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {entry.resolution === 'multiple' && (
+                            <div className="mb-3 flex flex-wrap gap-1.5">
+                              <span className="text-[11px] font-semibold text-ink-faint mr-1 self-center">{t('voice.whichOne') || 'Qaysi birini tanlaysiz?'}</span>
+                              {entry.candidates.map((c) => (
+                                <button
+                                  key={c.id}
+                                  onClick={() => updateEntry(entry.id, { matched_customer: c, customer_query: c.name })}
+                                  className={`px-2.5 py-1 rounded-lg text-[12px] font-medium border active:scale-[0.96] ${entry.matched_customer?.id === c.id ? 'bg-primary text-white border-primary' : 'bg-surface-card border-border text-ink'}`}
+                                >
+                                  {c.name}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Amount + type */}
+                          <div className="flex gap-2 mb-3">
+                            <input
+                              value={entry.amount}
+                              onChange={(e) => updateEntry(entry.id, { amount: e.target.value.replace(/\D/g, '') })}
+                              inputMode="numeric"
+                              placeholder={t('voice.amount') || 'Summa'}
+                              className="flex-1 px-3 py-2.5 rounded-lg bg-surface-card border border-border text-[14px] font-bold text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40 w-0"
+                            />
+                            <div className="flex rounded-lg overflow-hidden border border-border">
+                              <button
+                                onClick={() => updateEntry(entry.id, { type: 'debt' })}
+                                className={`px-3 py-2.5 text-[12px] font-semibold ${entry.type === 'debt' ? 'bg-owed text-white' : 'bg-surface-card text-ink-soft'}`}
+                              >
+                                {t('home.debt') || 'Qarz'}
+                              </button>
+                              <button
+                                onClick={() => updateEntry(entry.id, { type: 'payment' })}
+                                className={`px-3 py-2.5 text-[12px] font-semibold ${entry.type === 'payment' ? 'bg-paid text-white' : 'bg-surface-card text-ink-soft'}`}
+                              >
+                                {t('home.payment') || 'To\'lov'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Delete entry */}
+                          <button
+                            onClick={() => removeEntry(entry.id)}
+                            className="flex items-center gap-1 text-[12px] font-medium text-owed active:opacity-70"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">close</span>
+                            {t('voice.remove') || 'O\'chirish'}
+                          </button>
+                        </div>
+                      ))}
+                    </VoiceEntryCarousel>
+                  </>
+                )}
 
                 {voiceError && (
                   <div className="flex items-start gap-2 bg-owed-bg rounded-xl p-3">
@@ -389,7 +517,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
                     style={{ background: '#F1F5F9' }}>
                     {t('common.cancel')}
                   </button>
-                  <button onClick={handleConfirm} disabled={saving}
+                  <button onClick={handleConfirm} disabled={saving || pendingEntries.length === 0}
                     className="flex-1 py-3 bg-primary text-white font-medium text-[14px] rounded-xl shadow-button active:scale-[0.97] transition-transform flex items-center justify-center gap-2 disabled:opacity-50">
                     {saving ? <span className="material-symbols-outlined text-lg animate-spin">sync</span>
                       : <span className="material-symbols-outlined text-lg">check</span>}

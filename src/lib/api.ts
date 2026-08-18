@@ -329,9 +329,21 @@ export interface VoiceResponse {
     match_confidence?: number;
     candidates?: VoiceCandidate[];
     resolution?: 'exact' | 'multiple' | 'fuzzy' | 'not_found';
+    entries?: VoiceEntry[];
   };
   action_taken?: boolean;
   transaction?: Transaction;
+}
+
+export interface VoiceEntry {
+  customer_name?: string | null;
+  amount?: number | null;
+  type?: 'debt' | 'payment' | null;
+  matched_customer?: VoiceCandidate | null;
+  match_confidence?: number;
+  candidates?: VoiceCandidate[];
+  resolution?: 'exact' | 'multiple' | 'fuzzy' | 'not_found';
+  matn?: string | null;
 }
 
 export interface CustomerInsight {
