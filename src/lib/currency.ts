@@ -36,7 +36,11 @@ export function currencySuffix(currency: string = currentCurrency): string {
 export function formatMoneyWithCurrency(amount: number | string, currency: string = currentCurrency): string {
   const value = typeof amount === 'string' ? parseFloat(amount) : amount;
   if (!Number.isFinite(value)) return '0';
-  const grouped = new Intl.NumberFormat(getLocale()).format(Math.round(value));
+  const rounded = Math.round(value);
+  const locale = getLocale();
+  const grouped = locale.startsWith('uz')
+    ? String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    : new Intl.NumberFormat(locale).format(rounded);
   if (currency === 'USD') {
     return `$${grouped}`;
   }

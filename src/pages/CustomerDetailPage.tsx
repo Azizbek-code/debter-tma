@@ -80,20 +80,8 @@ function CustomerDetailPage() {
   const receipt = useDigitalReceipt();
 
   async function copyText(text: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(textarea);
-      if (!ok) throw new Error('Nusxalash muvaffaqiyatsiz');
-    }
+    const module = await import('../lib/clipboard');
+    return module.writeText(text);
   }
 
   async function handleNotify() {

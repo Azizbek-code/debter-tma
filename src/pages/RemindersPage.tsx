@@ -23,6 +23,7 @@ function RemindersPage() {
     channel: 'telegram' as 'telegram' | 'sms',
     scheduled_time: '',
   });
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -91,13 +92,20 @@ function RemindersPage() {
     const customer = customers.find(c => c.id === formData.customer_id);
     if (!customer) return;
     try {
+      setGenerating(true);
       const result = await api.generateReminder({
         customer_name: customer.name,
         amount: customer.total_debt,
       });
       setFormData(prev => ({ ...prev, message: result.text }));
-    } catch {
+      toast(t('reminders.generated'), 'success');
+    } catch (err: any) {
+      console.error('generateReminder error:', err);
       hapticNotification('error');
+      const msg = err?.message || t('reminders.generateErrorFallback');
+      toast(msg, 'error');
+    } finally {
+      setGenerating(false);
     }
   }
 
@@ -172,9 +180,11 @@ function RemindersPage() {
                 <button
                   type="button"
                   onClick={handleGenerateMessage}
-                  className="min-h-[44px] text-[12px] font-medium text-primary"
+                  disabled={generating}
+                  aria-busy={generating}
+                  className="min-h-[44px] text-[12px] font-medium text-primary disabled:opacity-50"
                 >
-                  {t('reminders.aiWrite')}
+                  {generating ? t('reminders.aiWriting') : t('reminders.aiWrite')}
                 </button>
               )}
             </div>

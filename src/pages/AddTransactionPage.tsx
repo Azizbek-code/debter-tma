@@ -8,6 +8,7 @@ import { formatMoney, formatDate } from '../lib/format';
 import { currencySuffix, getCurrency } from '../lib/currency';
 import { useDigitalReceipt } from '../lib/useDigitalReceipt';
 import { buildShareLinks, openReceiptShare } from '../lib/receipt';
+import { writeText } from '../lib/clipboard';
 import { ReceiptItem } from '../components/ReceiptTemplate';
 import { Card, ErrorBanner, useToast } from '../components/ui';
 
@@ -57,6 +58,47 @@ function AddTransactionPage() {
   } | null>(null);
   const receipt = useDigitalReceipt();
   const searchRef = useRef<HTMLInputElement>(null);
+  const amountRef = useRef<HTMLInputElement>(null);
+
+  function formatWithDots(raw: string): string {
+    if (!raw) return '';
+    return raw.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const el = e.target;
+    // current displayed value (may contain dots)
+    const displayed = el.value;
+    // count digits before cursor to preserve caret position
+    const cursorPos = el.selectionStart ?? displayed.length;
+    const digitsBeforeCursor = (displayed.slice(0, cursorPos).match(/\d/g) || []).length;
+
+    // extract raw digits
+    const raw = displayed.replace(/[^0-9]/g, '');
+    setAmount(raw);
+
+    // compute new formatted string and new cursor position
+    const newFormatted = formatWithDots(raw);
+    let newPos = 0;
+    if (digitsBeforeCursor === 0) {
+      newPos = 0;
+    } else {
+      let digitsCount = 0;
+      for (let i = 0; i < newFormatted.length; i++) {
+        if (/\d/.test(newFormatted[i])) digitsCount++;
+        if (digitsCount >= digitsBeforeCursor) { newPos = i + 1; break; }
+      }
+      if (digitsCount < digitsBeforeCursor) newPos = newFormatted.length;
+    }
+
+    // set selection after render
+    requestAnimationFrame(() => {
+      const input = amountRef.current;
+      if (input) {
+        try { input.setSelectionRange(newPos, newPos); } catch {}
+      }
+    });
+  }
 
   useEffect(() => {
     loadCustomers();
@@ -252,7 +294,7 @@ function AddTransactionPage() {
   async function copyReceiptShare(): Promise<void> {
     if (!receipt.imageUrl || !receipt.shareText) return;
     try {
-      await navigator.clipboard.writeText(`${receipt.shareText}\n${receipt.imageUrl}`);
+      await writeText(`${receipt.shareText}\n${receipt.imageUrl}`);
       toast(t('receipt.copied'), 'success');
     } catch {
       toast(t('receipt.error'), 'error');
@@ -513,12 +555,13 @@ function AddTransactionPage() {
 
             <div className="relative mt-3">
               <input
+                ref={amountRef}
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
                 placeholder="0"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))}
+                value={formatWithDots(amount)}
+                onChange={handleAmountChange}
                 className={`w-full h-16 px-5 pr-20 bg-surface-input rounded-2xl text-ink text-[32px] font-bold tabular-nums outline-none transition-all placeholder:text-ink-faint/50 ${
                   showAmountError || overPayment
                     ? 'ring-2 ring-owed/40'

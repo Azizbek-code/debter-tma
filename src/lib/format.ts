@@ -14,7 +14,13 @@ function getLocale(): string {
 export function formatMoney(amount: number | string): string {
   const value = typeof amount === 'string' ? parseFloat(amount) : amount;
   if (!Number.isFinite(value)) return '0';
-  return new Intl.NumberFormat(getLocale()).format(Math.round(value));
+  const rounded = Math.round(value);
+  const locale = getLocale();
+  // For Uzbek locale prefer dot as thousands separator for readability
+  if (locale.startsWith('uz')) {
+    return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  return new Intl.NumberFormat(locale).format(rounded);
 }
 
 export function formatMoneyWithCurrency(amount: number | string, currency?: string): string {
@@ -30,9 +36,11 @@ export function formatDate(dateStr: string, options?: Intl.DateTimeFormatOptions
 export function formatDateTime(dateStr: string): string {
   const date = new Date(dateStr);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(getLocale(), {
+  // Include day, month, year and time for full timestamp
+  return date.toLocaleString(getLocale(), {
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
   });
