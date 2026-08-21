@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api, PendingChatAction, handleLimitError } from '../lib/api';
 import { formatMoney } from '../lib/format';
 import { currencySuffix } from '../lib/currency';
-import { FirstVisitHint } from '../components/ui';
+// FirstVisitHint moved to header
 
 interface ChatMessage {
   role: 'user' | 'ai';
@@ -71,7 +71,6 @@ function AIChatPage() {
       {/* AI Welcome */}
       {messages.length === 0 && (
         <div className="px-5 pt-5 pb-2 space-y-3">
-          <FirstVisitHint pageKey="ai" text={t('hints.ai')} />
           <div className="bg-white-dark-card rounded-2xl p-5 flex items-center gap-4 shadow-card">
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined text-white text-xl fill-1">smart_toy</span>

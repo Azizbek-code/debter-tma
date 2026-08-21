@@ -9,7 +9,7 @@ import { currencySuffix, getCurrency } from '../lib/currency';
 import { useDigitalReceipt } from '../lib/useDigitalReceipt';
 import { buildShareLinks, openReceiptShare } from '../lib/receipt';
 import { ReceiptItem } from '../components/ReceiptTemplate';
-import { Card, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
+import { Card, ErrorBanner, useToast } from '../components/ui';
 
 const QUICK_AMOUNTS = [10000, 50000, 100000, 500000, 1000000];
 
@@ -394,8 +394,6 @@ function AddTransactionPage() {
   return (
     <div className="min-h-dvh bg-surface-bg page-transition">
       <div className="px-5 pt-5 pb-32" style={{ paddingBottom: keyboardHeight + 128 }}>
-        <FirstVisitHint pageKey="add" text={t('hints.add')} className="mb-4" />
-
         {/* Back */}
         <button
           onClick={() => navigate(-1)}

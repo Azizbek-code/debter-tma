@@ -7,7 +7,7 @@ import { cacheCustomers, getCachedCustomers } from '../lib/offline';
 import { formatPhoneDisplay } from '../lib/phone';
 import { formatMoney } from '../lib/format';
 import { currencySuffix } from '../lib/currency';
-import { PageSkeleton, ErrorBanner, FirstVisitHint } from '../components/ui';
+import { PageSkeleton, ErrorBanner } from '../components/ui';
 
 type FilterTab = 'all' | 'debtors' | 'settled';
 
@@ -80,8 +80,6 @@ function CustomersPage() {
   return (
     <div className="min-h-dvh pb-28" style={{ background: '#F8FAFC' }}>
       <div className="max-w-lg mx-auto">
-        <FirstVisitHint pageKey="customers" text={t('hints.customers')} />
-
         {/* Header */}
         <div className="px-5 pt-4 pb-1 flex items-center justify-between">
           <h1 className="font-display font-bold text-[22px] text-ink">{t('customers.title', 'Mijozlar')}</h1>

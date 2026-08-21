@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api, Reminder, Customer } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatDateTime, formatMoneyWithCurrency } from '../lib/format';
-import { Button, EmptyState, ErrorBanner, TextArea, Badge, useToast, FirstVisitHint } from '../components/ui';
+import { Button, EmptyState, ErrorBanner, TextArea, Badge, useToast } from '../components/ui';
 import { PageSkeleton } from '../components/ui';
 
 function RemindersPage() {
@@ -121,7 +121,7 @@ function RemindersPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <FirstVisitHint pageKey="reminders" text={t('hints.reminders')} />
+      {/* FirstVisitHint now rendered in header */}
 
       {error && (
         <ErrorBanner

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ReputationScore } from '../lib/api';
 import { formatDate } from '../lib/format';
-import { PageSkeleton, ErrorBanner, FirstVisitHint } from '../components/ui';
+import { PageSkeleton, ErrorBanner } from '../components/ui';
 
 export default function ReputationPage() {
   const { t } = useTranslation();
@@ -58,7 +58,7 @@ export default function ReputationPage() {
 
   return (
     <div className="px-5 pt-5 pb-28 space-y-5">
-      <FirstVisitHint pageKey="reputation" text={t('hints.reputation')} />
+      {/* FirstVisitHint now rendered in header */}
 
       {error ? (
         <ErrorBanner

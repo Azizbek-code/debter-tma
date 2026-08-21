@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
 import { formatPhoneInput } from '../lib/phone';
-import { Button, Input, TextArea, ErrorBanner, FirstVisitHint } from '../components/ui';
+import { Button, Input, TextArea, ErrorBanner } from '../components/ui';
 
 function AddCustomerPage() {
   const { t } = useTranslation();
@@ -78,8 +78,6 @@ function AddCustomerPage() {
 
   return (
     <div className="px-5 pt-5 pb-28">
-      <FirstVisitHint pageKey="addCustomer" text={t('hints.addCustomer')} className="mb-5" />
-
       <h1 className="font-bold text-xl text-text-primary mb-6">{t('addCustomer.title')}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">

@@ -9,7 +9,7 @@ import { useDigitalReceipt } from '../lib/useDigitalReceipt';
 import { buildShareLinks, formatMoney, openReceiptShare } from '../lib/receipt';
 import { currencySuffix } from '../lib/currency';
 import { ReceiptItem } from '../components/ReceiptTemplate';
-import { PageSkeleton, ErrorBanner, useToast, FirstVisitHint } from '../components/ui';
+import { PageSkeleton, ErrorBanner, useToast } from '../components/ui';
 
 type FilterTab = 'all' | 'debt' | 'payment';
 
@@ -286,8 +286,6 @@ function CustomerDetailPage() {
   return (
     <div className="min-h-dvh pb-28" style={{ background: '#F8FAFC' }}>
       <div className="px-5 pt-4 space-y-5 max-w-lg mx-auto">
-        <FirstVisitHint pageKey="customerDetail" text={t('hints.customerDetail')} />
-
         {/* Back Button */}
         <button
           onClick={() => navigate(-1)}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, DashboardData, VoiceCandidate, VoiceEntry, RecentActivity, Debtor, handleLimitError } from '../lib/api';
 import { getUserName, hapticImpact } from '../lib/telegram';
 import { cacheDashboard, getCachedDashboard, getPendingTransactions, syncPendingTransactions } from '../lib/offline';
-import { PageSkeleton, FirstVisitHint } from '../components/ui';
+import { PageSkeleton } from '../components/ui';
 import ErrorBanner from '../components/ui/ErrorBanner';
 import VoiceEntryCarousel from '../components/VoiceEntryCarousel';
 import { formatMoney, formatRelativeDay } from '../lib/format';
@@ -666,7 +666,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
           </>
         )}
 
-        <FirstVisitHint pageKey="home" text={t('home.firstVisitHint') || "Ovoz yozish uchun pastdagi mikrofon tugmasini bosing"} />
+        {/* FirstVisitHint now rendered in header */}
       </div>
     </div>
   );
