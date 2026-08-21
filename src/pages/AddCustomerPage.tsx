@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
 import { hapticNotification } from '../lib/telegram';
@@ -9,6 +9,8 @@ import { Button, Input, TextArea, ErrorBanner } from '../components/ui';
 function AddCustomerPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get('next') || '';
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [savedCustomer, setSavedCustomer] = useState<{ id: string; name: string } | null>(null);
@@ -32,6 +34,17 @@ function AddCustomerPage() {
       });
       hapticNotification('success');
       setSavedCustomer({ id: customer.id, name: customer.name });
+      // If a next path was provided, navigate there with the created customer prefilled
+      if (next) {
+        try {
+          const url = new URL(next, window.location.origin);
+          url.searchParams.set('customer', customer.id);
+          navigate(url.pathname + url.search);
+          return;
+        } catch {
+          // ignore and stay on saved screen
+        }
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('addCustomer.saveError'));
       hapticNotification('error');

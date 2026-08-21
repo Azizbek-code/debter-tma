@@ -541,7 +541,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
                 {t('home.quickActions') || 'Tezkor amallar'}
               </h2>
               <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1">
-                <button onClick={() => navigate('/add?type=debt')}
+                <button onClick={() => navigate(`/add-customer?next=${encodeURIComponent('/add?type=debt')}`)}
                   className="flex flex-col items-center gap-2 min-w-[72px] py-3 px-2 bg-white rounded-2xl border border-border active:scale-[0.97] transition-transform">
                   <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: '#FBE6E2' }}>
                     <span className="material-symbols-outlined text-owed text-xl">person_add</span>
