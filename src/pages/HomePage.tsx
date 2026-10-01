@@ -351,7 +351,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
                     <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center">
                       <span className="material-symbols-outlined text-[12px] text-emerald-400">arrow_downward</span>
                     </div>
-                    <span className="text-[12px] text-slate-400 font-medium">{t('home.income') || 'Kirim'}</span>
+                    <span className="text-[12px] text-slate-400 font-medium">{t('home.customerPayments')}</span>
                   </div>
                   <span className="font-display text-[15px] font-semibold text-emerald-400 tabular-nums">
                     {formatMoney(Math.round(dashboard.total_paid ?? 0))} <span className="text-[10px] opacity-70 ml-0.5">{currencySuffix()}</span>
@@ -364,7 +364,7 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
                 {/* Chiqim */}
                 <div className="flex flex-col items-end">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-[12px] text-slate-400 font-medium">{t('home.expense') || 'Chiqim'}</span>
+                    <span className="text-[12px] text-slate-400 font-medium">{t('home.debtIssued')}</span>
                     <div className="w-5 h-5 rounded-full bg-rose-500/20 flex items-center justify-center">
                       <span className="material-symbols-outlined text-[12px] text-rose-400">arrow_upward</span>
                     </div>
@@ -376,6 +376,39 @@ function HomePage({ voiceStep, onMicToggle: _onMicToggle, voiceResult, voiceErro
               </div>
             </div>
           </div>
+        )}
+
+        {dashboard && (
+          <section className="bg-white rounded-2xl border border-border px-4 py-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-semibold text-[14px] text-ink">{t('finances.ownerCash')}</h2>
+                <p className="text-[11px] text-ink-faint mt-0.5">{t('finances.ownerCashHint')}</p>
+              </div>
+              <button
+                onClick={() => navigate('/finances')}
+                aria-label={t('finances.open')}
+                title={t('finances.open')}
+                className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-surface-input text-primary"
+              >
+                <span className="material-symbols-outlined">arrow_forward</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-4">
+              <div className="min-w-0">
+                <p className="text-[10px] text-ink-faint leading-tight">{t('finances.income')}</p>
+                <p className="text-[13px] font-bold text-emerald-700 tabular-nums mt-1 break-words">{formatMoney(dashboard.cash_income ?? 0)}</p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-ink-faint leading-tight">{t('finances.expenses')}</p>
+                <p className="text-[13px] font-bold text-rose-700 tabular-nums mt-1 break-words">{formatMoney(dashboard.cash_expenses ?? 0)}</p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-ink-faint leading-tight">{t('finances.balance')}</p>
+                <p className="text-[13px] font-bold text-ink tabular-nums mt-1 break-words">{formatMoney(dashboard.cash_balance ?? 0)}</p>
+              </div>
+            </div>
+          </section>
         )}
 
         {pendingCount > 0 && (

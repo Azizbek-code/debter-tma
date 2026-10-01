@@ -238,6 +238,9 @@ async function uploadFile<T>(endpoint: string, formData: FormData): Promise<T> {
 export interface DashboardData {
   total_debt: number;
   total_paid: number;
+  cash_income?: number;
+  cash_expenses?: number;
+  cash_balance?: number;
   outstanding_debt?: number;
   overdue_debt?: number;
   today_paid?: number;
@@ -246,6 +249,24 @@ export interface DashboardData {
   obligation_month_total?: number;
   obligation_month_paid?: number;
   obligation_month_remaining?: number;
+}
+
+export type OwnerCashType = 'income' | 'expense';
+
+export interface OwnerCashEntry {
+  id: string;
+  type: OwnerCashType;
+  amount: number;
+  category: string;
+  description?: string | null;
+  occurred_on: string;
+  created_at: string;
+}
+
+export interface OwnerCashSummary {
+  income: number;
+  expenses: number;
+  balance: number;
 }
 
 export interface DashboardStats {
@@ -505,6 +526,48 @@ export const api = {
 
   // ===== DASHBOARD =====
   getDashboard: () => request<DashboardData>('/dashboard'),
+
+  getOwnerCashEntries: async (params: { type?: OwnerCashType; from?: string; to?: string; limit?: number } = {}) => {
+    const query = new URLSearchParams();
+    if (params.type) query.set('type', params.type);
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    if (params.limit) query.set('limit', params.limit.toString());
+    const qs = query.toString();
+    const response = await request<OwnerCashEntry[] | { entries?: OwnerCashEntry[] }>(
+      `/finances/entries${qs ? `?${qs}` : ''}`
+    );
+    return Array.isArray(response) ? response : response.entries || [];
+  },
+
+  getOwnerCashSummary: async (params: { from?: string; to?: string } = {}): Promise<OwnerCashSummary> => {
+    const query = new URLSearchParams();
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    const qs = query.toString();
+    const response = await request<Record<string, unknown>>(`/finances/summary${qs ? `?${qs}` : ''}`);
+    const income = Number(response.income ?? response.cash_income ?? response.total_income ?? 0);
+    const expenses = Number(response.expenses ?? response.expense ?? response.cash_expenses ?? response.total_expenses ?? 0);
+    return {
+      income,
+      expenses,
+      balance: Number(response.balance ?? response.net_balance ?? response.cash_balance ?? income - expenses),
+    };
+  },
+
+  createOwnerCashEntry: (data: {
+    type: OwnerCashType;
+    amount: number;
+    category: string;
+    description?: string;
+    occurred_on?: string;
+  }) => request<OwnerCashEntry>('/finances/entries', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+
+  deleteOwnerCashEntry: (id: string) =>
+    request<void>(`/finances/entries/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
   getDashboardStats: () => request<DashboardStats>('/dashboard/stats'),
 

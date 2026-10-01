@@ -25,6 +25,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage'));
 const RemindersPage = lazy(() => import('./pages/RemindersPage'));
 const ObligationsPage = lazy(() => import('./pages/ObligationsPage'));
+const FinancesPage = lazy(() => import('./pages/FinancesPage'));
 const ExportPage = lazy(() => import('./pages/ExportPage'));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const ConverterPage = lazy(() => import('./pages/ConverterPage'));
@@ -173,6 +174,7 @@ function AppShell() {
             <Route path="/subscription" element={<SubscriptionPage />} />
             <Route path="/reminders" element={<FeatureGate feature="reminders"><RemindersPage /></FeatureGate>} />
             <Route path="/obligations" element={<ObligationsPage />} />
+            <Route path="/finances" element={<FinancesPage />} />
             <Route path="/export" element={<FeatureGate feature="export"><ExportPage /></FeatureGate>} />
             <Route path="/convert" element={<ConverterPage />} />
           </Routes>

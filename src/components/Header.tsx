@@ -25,6 +25,7 @@ function Header({ onMenuClick }: HeaderProps) {
       case '/subscription': return t('header.subscription');
       case '/reminders': return t('header.reminders');
       case '/export': return t('header.export');
+      case '/finances': return t('header.finances');
       case '/add-customer': return t('header.addCustomer');
       default: return 'Debter AI';
     }

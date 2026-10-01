@@ -80,6 +80,7 @@ function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
     { path: '/insights', icon: 'insights', title: t('nav.statistics'), feature: 'analytics' },
     { path: '/reminders', icon: 'notifications', title: t('nav.reminders'), feature: 'reminders' },
     { path: '/obligations', icon: 'account_balance_wallet', title: t('nav.obligations'), feature: undefined as string | undefined },
+    { path: '/finances', icon: 'payments', title: t('nav.finances'), feature: undefined as string | undefined },
     { path: '/subscription', icon: 'workspace_premium', title: t('nav.subscription'), feature: undefined as string | undefined },
   ];
 
